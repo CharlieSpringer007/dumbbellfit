@@ -1,7 +1,7 @@
 {
-  "name": "DumbbellFit: Dumbbell & Peloton HSR Workouts",
+  "name": "DumbbellFit: Dumbbell & Bodyweight HSR Workouts",
   "short_name": "DumbbellFit",
-  "description": "Dumbbell, bench, mat and Peloton workouts at a slow 5-second tempo. Works offline.",
+  "description": "Dumbbell, bench, mat and bodyweight workouts at a slow 5-second tempo. Works offline.",
   "start_url": "./dumbbell_workout_ios_app.html",
   "scope": "./",
   "display": "standalone",

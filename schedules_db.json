@@ -1,4 +1,133 @@
 {
+  "chou_family_boo_week1": {
+    "id": "chou_family_boo_week1",
+    "title": "Chou Family — Boo (06:30–07:00)",
+    "subtitle": "Starts Wed 9 Dec • 30-Min Fasted Strength, Peloton & Pull-Ups (No Yoga)",
+    "durationWeeks": 8,
+    "durationMonths": "1–2 Months (8 Weeks • 06:30–07:00)",
+    "tier": "Beginner",
+    "category": "Beginner",
+    "badgeColor": "border-sky-500/50 bg-sky-500/10 text-sky-400",
+    "accentColor": "from-sky-600/30 to-ios-card",
+    "icon": "🏋️",
+    "desc": "Jack's 30-minute daily 06:30–07:00 plan for Boo (170 cm, 80 kg → 70 kg). Combines simple dumbbell strength, pull-up bar progressions, Peloton intervals/endurance, and easy no-yoga recovery.",
+    "weeklySplit": "3 Days Dumbbell + Pull-Up • 2 Days Peloton + Core • 2 Days Easy Recovery",
+    "days": [
+      {
+        "day": 1,
+        "dayName": "Day 1 (Wed 9 Dec)",
+        "title": "Full-Body Dumbbell Strength A + Pull-Up Foundation",
+        "tag": "💪 Strength + 🪜 Dead Hang",
+        "isRest": false,
+        "duration": "30 min",
+        "exercises": [
+          "wu_air_squats",
+          "goblet_squat",
+          "floor_press",
+          "back_tripod_single_arm_row",
+          "pb_dead_hang",
+          "core_bodyweight_dead_bug_slow",
+          "cd_chest_stretch",
+          "cd_quad_stretch"
+        ]
+      },
+      {
+        "day": 2,
+        "dayName": "Day 2 (Thu 10 Dec)",
+        "title": "Peloton Intervals (15m) + Simple Core",
+        "tag": "🚴 Peloton + 🔥 Core",
+        "isRest": false,
+        "duration": "30 min",
+        "exercises": [
+          "bw_plank",
+          "glute_bridge",
+          "calves_standing_calves",
+          "cd_hamstring_stretch",
+          "cd_quad_stretch"
+        ]
+      },
+      {
+        "day": 3,
+        "dayName": "Day 3 (Fri 11 Dec)",
+        "title": "Full-Body Dumbbell Strength B + Pull-Up Negatives",
+        "tag": "💪 Strength + 🪜 Negatives",
+        "isRest": false,
+        "duration": "30 min",
+        "exercises": [
+          "glutes_dumbbell_romanian_deadlift",
+          "delts_dumbbell_seated_shoulder_press",
+          "pb_negative_pull_up",
+          "legs_dumbbell_split_squat",
+          "bw_side_plank",
+          "calves_standing_calves",
+          "cd_quad_stretch",
+          "cd_shoulder_stretch"
+        ]
+      },
+      {
+        "day": 4,
+        "dayName": "Day 4 (Sat 12 Dec)",
+        "title": "Active Recovery: Gentle Peloton (20m) + Stretches",
+        "tag": "🚴 Gentle Ride + 🩹 Stretch",
+        "isRest": false,
+        "duration": "30 min",
+        "exercises": [
+          "calves_standing_calves",
+          "cd_quad_stretch",
+          "cd_hamstring_stretch",
+          "cd_chest_stretch",
+          "cd_knee_hug"
+        ]
+      },
+      {
+        "day": 5,
+        "dayName": "Day 5 (Sun 13 Dec)",
+        "title": "Peloton Low-Impact Endurance (18m) + Simple Core",
+        "tag": "🚴 Endurance + 🔥 Core",
+        "isRest": false,
+        "duration": "30 min",
+        "exercises": [
+          "core_seated_bench_knee_tuck",
+          "bw_superman",
+          "cd_quad_stretch",
+          "cd_hamstring_stretch"
+        ]
+      },
+      {
+        "day": 6,
+        "dayName": "Day 6 (Mon 14 Dec)",
+        "title": "Easy Recovery (No Yoga): Gentle Spin or Walk + Stretches",
+        "tag": "🚶 Easy Spin/Walk + 🩹 Stretch",
+        "isRest": true,
+        "duration": "30 min",
+        "exercises": [
+          "calves_standing_calves",
+          "cd_quad_stretch",
+          "cd_hamstring_stretch",
+          "cd_chest_stretch",
+          "cd_shoulder_stretch"
+        ]
+      },
+      {
+        "day": 7,
+        "dayName": "Day 7 (Tue 15 Dec)",
+        "title": "Full-Body Dumbbell Strength C + Pull-Up & Core",
+        "tag": "💪 Strength + 🪜 Scap Pulls",
+        "isRest": false,
+        "duration": "30 min",
+        "exercises": [
+          "wu_air_squats",
+          "cardio_dumbbell_squat_to_press",
+          "bent_row",
+          "bw_push_up",
+          "pb_scap_pull",
+          "core_bird_dog",
+          "cd_chest_stretch",
+          "cd_quad_stretch"
+        ]
+      }
+    ]
+  },
   "beginner_foundation": {
     "id": "beginner_foundation",
     "title": "Beginner Muscle & Tendon Foundation",
