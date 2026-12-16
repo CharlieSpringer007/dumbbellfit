@@ -331,10 +331,10 @@
         .stage {
             position: relative; background: #fff; border-radius: var(--radius);
             height: 27vh; min-height: 170px; max-height: 300px;
-            display: grid; place-items: center; overflow: hidden;
+            display: flex; align-items: center; justify-content: center; overflow: hidden;
         }
         @media (max-height: 720px) { .stage { height: 21vh; min-height: 130px; } }
-        .stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+        .stage img { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
         .stage-overlay {
             position: absolute; inset: 0; background: rgba(10, 10, 12, .88);
             display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
@@ -8901,134 +8901,159 @@
         // Strictly limited to: Dumbbells (KG), Mat, Bench, and Peloton Bike.
         // =========================================================================
         const multiMonthPrograms = {
- "chou_family_boo_week1": {
-  "id": "chou_family_boo_week1",
-  "title": "Chou Family — Boo (06:30–07:00)",
-  "subtitle": "Starts Wed 9 Dec • 30-Min Fasted Strength, Peloton & Pull-Ups (No Yoga)",
-  "durationWeeks": 8,
-  "durationMonths": "1–2 Months (8 Weeks • 06:30–07:00)",
-  "tier": "Beginner",
-  "category": "Beginner",
-  "badgeColor": "border-sky-500/50 bg-sky-500/10 text-sky-400",
-  "accentColor": "from-sky-600/30 to-ios-card",
-  "icon": "🏋️",
-  "desc": "Jack's 30-minute daily 06:30–07:00 plan for Boo (170 cm, 80 kg → 70 kg). Combines simple dumbbell strength, pull-up bar progressions, Peloton intervals/endurance, and easy no-yoga recovery.",
-  "weeklySplit": "3 Days Dumbbell + Pull-Up • 2 Days Peloton + Core • 2 Days Easy Recovery",
-  "days": [
-   {
-    "day": 1,
-    "dayName": "Day 1 (Wed 9 Dec)",
-    "title": "Full-Body Dumbbell Strength A + Pull-Up Foundation",
-    "tag": "💪 Strength + 🪜 Dead Hang",
-    "isRest": false,
-    "duration": "30 min",
-    "exercises": [
-     "wu_air_squats",
-     "goblet_squat",
-     "floor_press",
-     "back_tripod_single_arm_row",
-     "pb_dead_hang",
-     "core_bodyweight_dead_bug_slow",
-     "cd_chest_stretch",
-     "cd_quad_stretch"
-    ]
-   },
-   {
-    "day": 2,
-    "dayName": "Day 2 (Thu 10 Dec)",
-    "title": "Peloton Intervals (15m) + Simple Core",
-    "tag": "🚴 Peloton + 🔥 Core",
-    "isRest": false,
-    "duration": "30 min",
-    "exercises": [
-     "bw_plank",
-     "glute_bridge",
-     "calves_standing_calves",
-     "cd_hamstring_stretch",
-     "cd_quad_stretch"
-    ]
-   },
-   {
-    "day": 3,
-    "dayName": "Day 3 (Fri 11 Dec)",
-    "title": "Full-Body Dumbbell Strength B + Pull-Up Negatives",
-    "tag": "💪 Strength + 🪜 Negatives",
-    "isRest": false,
-    "duration": "30 min",
-    "exercises": [
-     "glutes_dumbbell_romanian_deadlift",
-     "delts_dumbbell_seated_shoulder_press",
-     "pb_negative_pull_up",
-     "legs_dumbbell_split_squat",
-     "bw_side_plank",
-     "calves_standing_calves",
-     "cd_quad_stretch",
-     "cd_shoulder_stretch"
-    ]
-   },
-   {
-    "day": 4,
-    "dayName": "Day 4 (Sat 12 Dec)",
-    "title": "Active Recovery: Gentle Peloton (20m) + Stretches",
-    "tag": "🚴 Gentle Ride + 🩹 Stretch",
-    "isRest": false,
-    "duration": "30 min",
-    "exercises": [
-     "calves_standing_calves",
-     "cd_quad_stretch",
-     "cd_hamstring_stretch",
-     "cd_chest_stretch",
-     "cd_knee_hug"
-    ]
-   },
-   {
-    "day": 5,
-    "dayName": "Day 5 (Sun 13 Dec)",
-    "title": "Peloton Low-Impact Endurance (18m) + Simple Core",
-    "tag": "🚴 Endurance + 🔥 Core",
-    "isRest": false,
-    "duration": "30 min",
-    "exercises": [
-     "core_seated_bench_knee_tuck",
-     "bw_superman",
-     "cd_quad_stretch",
-     "cd_hamstring_stretch"
-    ]
-   },
-   {
-    "day": 6,
-    "dayName": "Day 6 (Mon 14 Dec)",
-    "title": "Easy Recovery (No Yoga): Gentle Spin or Walk + Stretches",
-    "tag": "🚶 Easy Spin/Walk + 🩹 Stretch",
-    "isRest": true,
-    "duration": "30 min",
-    "exercises": [
-     "calves_standing_calves",
-     "cd_quad_stretch",
-     "cd_hamstring_stretch",
-     "cd_chest_stretch",
-     "cd_shoulder_stretch"
-    ]
-   },
-   {
-    "day": 7,
-    "dayName": "Day 7 (Tue 15 Dec)",
-    "title": "Full-Body Dumbbell Strength C + Pull-Up & Core",
-    "tag": "💪 Strength + 🪜 Scap Pulls",
-    "isRest": false,
-    "duration": "30 min",
-    "exercises": [
-     "wu_air_squats",
-     "cardio_dumbbell_squat_to_press",
-     "bent_row",
-     "bw_push_up",
-     "pb_scap_pull",
-     "core_bird_dog",
-     "cd_chest_stretch",
-     "cd_quad_stretch"
-    ]
-   }
-  ]
+ "chou_family_boo_week1":  {
+   "id": "chou_family_boo_week1",
+   "title": "Chou Family — Boo (06:30–07:00)",
+   "subtitle": "30-Min Full Session (App Warm-up + 11–12 Main Moves + Cool-down)",
+   "durationWeeks": 8,
+   "durationMonths": "1–2 Months (8 Weeks • 06:30–07:00)",
+   "tier": "Beginner",
+   "category": "Beginner",
+   "badgeColor": "border-sky-500/50 bg-sky-500/10 text-sky-400",
+   "accentColor": "from-sky-600/30 to-ios-card",
+   "icon": "🏋️",
+   "desc": "Jack's 30-minute daily 06:30–07:00 plan for Boo (170 cm, 79 kg → 70 kg). Sized so the app's built-in warm-up, main work, and cool-down hit a full 30 minutes.",
+   "weeklySplit": "3 Days Dumbbell + Pull-Up • 2 Days Cardio + Core • 2 Days Easy Recovery",
+   "days": [
+     {
+       "day": 1,
+       "dayName": "Day 1 (Wed 9 Dec)",
+       "title": "Full-Body Dumbbell Strength A + Pull-Up & Abs (30m)",
+       "tag": "💪 Strength + 🪜 Dead Hang + 🔥 Abs",
+       "isRest": false,
+       "duration": "30 min",
+       "exercises": [
+         "goblet_squat",
+         "floor_press",
+         "back_tripod_single_arm_row",
+         "pb_dead_hang",
+         "delts_dumbbell_seated_shoulder_press",
+         "glute_bridge",
+         "glutes_dumbbell_step_up",
+         "eccentric_hammer",
+         "core_bodyweight_dead_bug_slow",
+         "bw_plank",
+         "core_seated_bench_knee_tuck"
+       ]
+     },
+     {
+       "day": 2,
+       "dayName": "Day 2 (Thu 10 Dec)",
+       "title": "Cardio Intervals + Core & Abs (30m)",
+       "tag": "🚴 Cardio + 🔥 Abs",
+       "isRest": false,
+       "duration": "30 min",
+       "exercises": [
+         "cardio_marching_high_knees_low_impact",
+         "cardio_reverse_lunge_to_knee_drive",
+         "cardio_squat_and_punch_combo",
+         "cardio_dumbbell_high_pull",
+         "cardio_squat_to_calf_raise",
+         "bw_plank",
+         "glute_bridge",
+         "core_slow_bicycle_crunch",
+         "core_bodyweight_dead_bug_slow",
+         "bw_side_plank",
+         "core_bird_dog"
+       ]
+     },
+     {
+       "day": 3,
+       "dayName": "Day 3 (Fri 11 Dec)",
+       "title": "Full-Body Dumbbell Strength B + Pull-Up Negatives (30m)",
+       "tag": "💪 Strength + 🪜 Negatives + 🔥 Abs",
+       "isRest": false,
+       "duration": "30 min",
+       "exercises": [
+         "glutes_dumbbell_romanian_deadlift",
+         "delts_dumbbell_seated_shoulder_press",
+         "pb_negative_pull_up",
+         "legs_dumbbell_split_squat",
+         "bent_row",
+         "floor_press",
+         "scaption_raise",
+         "biceps_dumbbell_one_arm_standing_curl",
+         "bw_side_plank",
+         "pb_knee_raise",
+         "glute_bridge"
+       ]
+     },
+     {
+       "day": 4,
+       "dayName": "Day 4 (Sat 12 Dec)",
+       "title": "Active Recovery: Gentle Cardio + Light Core (30m)",
+       "tag": "🚴 Gentle Move + 🔥 Light Core",
+       "isRest": false,
+       "duration": "30 min",
+       "exercises": [
+         "cardio_marching_high_knees_low_impact",
+         "glute_bridge",
+         "core_bird_dog",
+         "bw_superman",
+         "core_bodyweight_dead_bug_slow",
+         "bw_plank",
+         "cardio_squat_to_calf_raise"
+       ]
+     },
+     {
+       "day": 5,
+       "dayName": "Day 5 (Sun 13 Dec)",
+       "title": "Easy Recovery (No Yoga): Gentle Move & Mobility (30m)",
+       "tag": "🚶 Easy Move + Mobility",
+       "isRest": true,
+       "duration": "30 min",
+       "exercises": [
+         "cardio_marching_high_knees_low_impact",
+         "glute_bridge",
+         "core_bird_dog",
+         "bw_superman",
+         "core_bodyweight_dead_bug_slow",
+         "scaption_raise"
+       ]
+     },
+     {
+       "day": 6,
+       "dayName": "Day 6 (Mon 14 Dec)",
+       "title": "Full-Body Dumbbell Strength C + Pull-Up & Abs (30m)",
+       "tag": "💪 Strength + 🪜 Scap Pulls + 🔥 Abs",
+       "isRest": false,
+       "duration": "30 min",
+       "exercises": [
+         "cardio_dumbbell_squat_to_press",
+         "bent_row",
+         "bw_push_up",
+         "pb_scap_pull",
+         "goblet_squat",
+         "glutes_dumbbell_romanian_deadlift",
+         "delts_dumbbell_one_arm_lateral_raise",
+         "eccentric_hammer",
+         "core_bird_dog",
+         "pb_knee_raise",
+         "bw_plank"
+       ]
+     },
+     {
+       "day": 7,
+       "dayName": "Day 7 (Tue 15 Dec)",
+       "title": "Endurance Conditioning + Core & Abs (30m)",
+       "tag": "🚴 Endurance + 🔥 Abs",
+       "isRest": false,
+       "duration": "30 min",
+       "exercises": [
+         "cardio_marching_high_knees_low_impact",
+         "cardio_squat_to_calf_raise",
+         "cardio_alternating_lateral_lunges",
+         "cardio_reverse_lunge_to_knee_drive",
+         "cardio_dumbbell_step_up_to_press",
+         "core_seated_bench_knee_tuck",
+         "bw_superman",
+         "bw_plank",
+         "core_slow_bicycle_crunch",
+         "glute_bridge",
+         "core_bodyweight_dead_bug_slow"
+       ]
+     }
+   ]
  },
  "beginner_foundation": {
   "id": "beginner_foundation",
@@ -14769,10 +14794,10 @@
                 userProfiles = [
                     {
                         id: 'profile_default',
-                        name: 'Alex',
+                        name: 'Boo',
                         avatar: '🏋️‍♂️',
-                        weightKg: 75,
-                        heightCm: 180,
+                        weightKg: 79,
+                        heightCm: 170,
                         preferredRestSeconds: 60,
                         history: [
                             {
@@ -14794,6 +14819,20 @@
                 ];
                 saveUserProfiles();
             }
+
+            // Migrate legacy default 'Alex' profile to 'Boo' (80 kg, 170 cm)
+            userProfiles.forEach(p => {
+                if (p && p.id === 'profile_default' && p.name === 'Boo' && p.weightKg === 80) { p.weightKg = 79; saveUserProfiles(); }
+                if (p && p.id === 'profile_default' && p.name === 'Alex') {
+                    p.name = 'Boo';
+                    p.weightKg = 79;
+                    p.heightCm = 170;
+                    if (!p.activeProgramTier || p.activeProgramTier === 'beginner_foundation') {
+                        p.activeProgramTier = 'chou_family_boo_week1';
+                    }
+                    saveUserProfiles();
+                }
+            });
 
             activeProfileId = localStorage.getItem(STORAGE_KEY_ACTIVE_PROFILE_ID) || userProfiles[0].id;
             if (!userProfiles.find(p => p.id === activeProfileId)) {
@@ -15094,16 +15133,27 @@
         const P_INFO = 2;      // set done, up next, paused
         const P_TIMING = 3;    // rep counts, 3-2-1, go
 
+        const CLIP_GAP = 0.04;
+        const MAX_PRELOAD_CONCURRENCY = 3;
+
         const Coach = {
             ctx: null,
             buffers: {},
             pending: {},
+            preloadQueue: [],
+            preloadActive: 0,
+            activeSources: [],
+            audioFallback: null,
             playing: null,          // { priority, sources: [], timer }
             speakingUntil: 0,       // used to stop voice control hearing the coach
             seq: 0,
 
             has(id) {
                 return Object.prototype.hasOwnProperty.call(COACH_CLIPS, id);
+            },
+
+            isFileOrigin() {
+                return typeof location !== 'undefined' && location.protocol === 'file:';
             },
 
             // Must run inside a tap (iOS only allows audio to start from a user gesture).
@@ -15128,26 +15178,31 @@
                     try { this.ctx = new AC(); } catch (e) { this.ctx = null; return; }
                 }
                 if (this.ctx.state === 'suspended' || this.ctx.state === 'interrupted') {
-                    try { this.ctx.resume(); } catch (e) {}
+                    try {
+                        const p = this.ctx.resume();
+                        if (p && typeof p.catch === 'function') p.catch(() => {});
+                    } catch (e) {}
                 }
                 const wasUnlocked = this.unlocked;
                 if (!wasUnlocked) this.unlockedAt = Date.now();
                 this.unlocked = true;
                 if (!wasUnlocked) updateSoundButton();
                 // Play one silent sample: completes the unlock on older iOS.
-                try {
-                    const b = this.ctx.createBuffer(1, 1, 22050);
-                    const s = this.ctx.createBufferSource();
-                    s.buffer = b;
-                    s.connect(this.ctx.destination);
-                    s.start(0);
-                } catch (e) {}
+                if (!wasUnlocked) {
+                    try {
+                        const b = this.ctx.createBuffer(1, 1, 22050);
+                        const s = this.ctx.createBufferSource();
+                        s.buffer = b;
+                        s.connect(this.ctx.destination);
+                        s.start(0);
+                    } catch (e) {}
+                }
             },
 
             load(id) {
                 if (this.buffers[id]) return Promise.resolve(this.buffers[id]);
                 if (this.pending[id]) return this.pending[id];
-                if (!this.ctx || !this.has(id) || typeof fetch === 'undefined') return Promise.resolve(null);
+                if (!this.ctx || !this.has(id) || typeof fetch === 'undefined' || this.isFileOrigin()) return Promise.resolve(null);
                 const ctx = this.ctx;
                 this.pending[id] = fetch(`audio/coach/${id}.m4a`)
                     .then(r => (r.ok ? r.arrayBuffer() : null))
@@ -15165,8 +15220,30 @@
                 return this.pending[id];
             },
 
+            // Throttle background preloading so it never starves immediate playback or decodes.
             preload(ids) {
-                ids.forEach(id => { if (this.has(id)) this.load(id); });
+                if (!this.ctx || this.isFileOrigin()) return;
+                let added = false;
+                ids.forEach(id => {
+                    if (this.has(id) && !this.buffers[id] && !this.pending[id] && !this.preloadQueue.includes(id)) {
+                        this.preloadQueue.push(id);
+                        added = true;
+                    }
+                });
+                if (added) this._pumpPreload();
+            },
+
+            _pumpPreload() {
+                while (this.preloadActive < MAX_PRELOAD_CONCURRENCY && this.preloadQueue.length > 0) {
+                    const id = this.preloadQueue.shift();
+                    if (!id || this.buffers[id] || this.pending[id]) continue;
+                    this.preloadActive++;
+                    const done = () => {
+                        this.preloadActive = Math.max(0, this.preloadActive - 1);
+                        this._pumpPreload();
+                    };
+                    this.load(id).then(done, done);
+                }
             },
 
             isSpeaking() {
@@ -15179,13 +15256,77 @@
             },
 
             stop() {
+                // Incrementing seq cancels any in-flight async loads/resumes so stale audio never echoes.
+                this.seq++;
+                if (this.activeSources && this.activeSources.length) {
+                    this.activeSources.forEach(s => {
+                        try { s.stop(0); } catch (e) {}
+                        try { s.disconnect(); } catch (e) {}
+                    });
+                    this.activeSources = [];
+                }
                 if (this.playing) {
-                    this.playing.sources.forEach(s => { try { s.stop(); } catch (e) {} });
                     clearTimeout(this.playing.timer);
                     this.playing = null;
                 }
+                if (this.audioFallback) {
+                    try { this.audioFallback.pause(); this.audioFallback.currentTime = 0; } catch (e) {}
+                    this.audioFallback = null;
+                }
                 CoachVoice.cancel();
                 this.speakingUntil = 0;
+            },
+
+            _scheduleBuffers(buffers, priority, token) {
+                if (token !== this.seq || !this.ctx || this.ctx.state !== 'running') return;
+                let t = this.ctx.currentTime + 0.01;
+                const sources = [];
+                buffers.forEach(buf => {
+                    const src = this.ctx.createBufferSource();
+                    src.buffer = buf;
+                    src.connect(this.ctx.destination);
+                    src.onended = () => {
+                        try { src.disconnect(); } catch (e) {}
+                        const idx = this.activeSources.indexOf(src);
+                        if (idx >= 0) this.activeSources.splice(idx, 1);
+                    };
+                    src.start(t);
+                    sources.push(src);
+                    this.activeSources.push(src);
+                    t += buf.duration + CLIP_GAP;
+                });
+                const ms = Math.max(0, (t - CLIP_GAP - this.ctx.currentTime) * 1000);
+                this.speakingUntil = Date.now() + ms + 600;
+                this.playing = { priority, sources, timer: null };
+                this.playing.timer = setTimeout(() => {
+                    if (token === this.seq) this.playing = null;
+                }, ms);
+            },
+
+            _playFileSequential(ids, priority, token) {
+                if (token !== this.seq || typeof Audio !== 'function') return;
+                let idx = 0;
+                const totalSeconds = ids.reduce((sum, id) => sum + (COACH_CLIPS[id] || 0) + CLIP_GAP, 0);
+                this.playing = { priority, sources: [], timer: null };
+                this.speakingUntil = Date.now() + totalSeconds * 1000 + 600;
+                const next = () => {
+                    if (token !== this.seq || idx >= ids.length) {
+                        if (token === this.seq) { this.audioFallback = null; this.playing = null; }
+                        return;
+                    }
+                    const a = new Audio(`audio/coach/${ids[idx++]}.m4a`);
+                    this.audioFallback = a;
+                    a.onended = next;
+                    a.onerror = () => {
+                        if (token !== this.seq) return;
+                        this.audioFallback = null;
+                        const text = ids.slice(idx - 1).map(id => COACH_TEXT[id] || clipCaption(id)).join(' ');
+                        CoachVoice.speak(text, true);
+                    };
+                    const p = a.play();
+                    if (p && typeof p.catch === 'function') p.catch(() => { if (a.onerror) a.onerror(); });
+                };
+                next();
             },
 
             // items: clip ids, or { text } for words without a recording.
@@ -15205,7 +15346,14 @@
                 }
                 this.stop();
 
+                const token = this.seq;
                 const allClips = list.every(it => typeof it === 'string' && this.has(it));
+
+                if (allClips && this.isFileOrigin()) {
+                    this._playFileSequential(list, priority, token);
+                    return;
+                }
+
                 if (!this.ctx || !allClips) {
                     // Device voice for the whole message, so it is not split across two voices.
                     const text = list.map(it => (typeof it === 'string' ? (COACH_TEXT[it] || clipCaption(it)) : it.text)).join(' ');
@@ -15215,40 +15363,49 @@
                     return;
                 }
 
-                const token = ++this.seq;
-                const totalSeconds = list.reduce((sum, id) => sum + (COACH_CLIPS[id] || 0) + 0.12, 0);
+                const totalSeconds = list.reduce((sum, id, i) => sum + (COACH_CLIPS[id] || 0) + (i < list.length - 1 ? CLIP_GAP : 0), 0);
                 this.playing = { priority, sources: [], timer: null };
                 this.speakingUntil = Date.now() + totalSeconds * 1000 + 600;
 
-                Promise.all(list.map(id => this.load(id))).then(buffers => {
+                // Fast path: if all buffers are already decoded and context is running, play immediately with zero microtask delay.
+                if (this.ctx.state === 'running' && list.every(id => this.buffers[id])) {
+                    this._scheduleBuffers(list.map(id => this.buffers[id]), priority, token);
+                    return;
+                }
+
+                const startedAt = Date.now();
+                const ensureRunning = (this.ctx.state === 'running')
+                    ? Promise.resolve()
+                    : (typeof this.ctx.resume === 'function' ? this.ctx.resume().catch(() => {}) : Promise.resolve());
+
+                Promise.all([ensureRunning, Promise.all(list.map(id => this.load(id)))]).then(([, buffers]) => {
                     if (token !== this.seq || !this.ctx) return;
+                    // Drop cues that stalled too long so they do not play late or collide with the next cue.
+                    if (Date.now() - startedAt > 2500) {
+                        this.playing = null;
+                        this.speakingUntil = 0;
+                        return;
+                    }
+                    if (this.ctx.state !== 'running') {
+                        // Never queue Web Audio nodes onto a suspended AudioContext (they burst out as echo on resume).
+                        this.playing = null;
+                        this.speakingUntil = 0;
+                        return;
+                    }
                     if (buffers.some(b => !b)) {
                         // A clip failed to load: say the words with the device voice instead.
                         const text = list.map(id => COACH_TEXT[id] || clipCaption(id)).join(' ');
                         CoachVoice.speak(text, true);
                         return;
                     }
-                    let t = this.ctx.currentTime + 0.02;
-                    buffers.forEach(buf => {
-                        const src = this.ctx.createBufferSource();
-                        src.buffer = buf;
-                        src.connect(this.ctx.destination);
-                        src.start(t);
-                        this.playing.sources.push(src);
-                        t += buf.duration + 0.12;
-                    });
-                    const ms = (t - this.ctx.currentTime) * 1000;
-                    this.speakingUntil = Date.now() + ms + 600;
-                    this.playing.timer = setTimeout(() => {
-                        if (token === this.seq) this.playing = null;
-                    }, ms);
+                    this._scheduleBuffers(buffers, priority, token);
                 });
             },
 
             // Seconds a list of items takes to say (recorded length, or an estimate).
             duration(items) {
                 return (Array.isArray(items) ? items : [items]).filter(Boolean).reduce((sum, it) => {
-                    if (typeof it === 'string' && this.has(it)) return sum + COACH_CLIPS[it] + 0.12;
+                    if (typeof it === 'string' && this.has(it)) return sum + COACH_CLIPS[it] + CLIP_GAP;
                     const text = typeof it === 'string' ? (COACH_TEXT[it] || '') : it.text;
                     return sum + String(text).split(/\s+/).length / 2.6;
                 }, 0);
@@ -15340,10 +15497,13 @@
             if (needsTap) updateCoachSubtitle('Tap anywhere to turn on the coach\'s voice.');
         }
 
-        // Called on the first tap anywhere: the app may now make sound, so say hello.
-        function onFirstTap() {
+        // Called on the first tap anywhere: the app may now make sound, so say hello if not tapping another action.
+        function onFirstTap(e) {
             if (Coach.unlocked) return;
             Coach.unlock();
+            const target = e && e.target;
+            const tappedAction = target && typeof target.closest === 'function' && target.closest('button, a, input, select') && !target.closest('#audio-coach-toggle-btn');
+            if (tappedAction) return;
             setTimeout(() => {
                 if (voiceCoachEnabled && !hasActiveWorkout() && !Coach.isSpeaking()) Coach.say('welcome', P_INFO);
             }, 80);
@@ -15602,16 +15762,25 @@
             else Coach.say(repStartItems(null), P_TIMING);
         }
 
-        // Clips needed for the current exercise: loaded ahead so cues are on time.
+        // Clips needed for the current exercise: prioritize immediate cues first, then queue the rest.
         function preloadExerciseCoaching(ex) {
             const pattern = exercisePattern(ex);
-            const ids = ['cue_lower', 'phase_hold', 'cue_raise', 'cue_pull', 'breathe_in', 'breathe_out', 'switch_sides', 'hold_10', 'last_one', 'rem_half', 'rem_3', 'rem_2', 'rem_last', 'go', 'ready'];
+            const ids = [];
+            if (ex) ids.push(`name_${ex.id}`, `howto_${ex.id}`);
+            ids.push('ready', 'go', 'cue_lower', 'phase_hold', 'cue_raise', 'cue_pull', 'breathe_in', 'breathe_out', 'last_one', 'rem_2', 'rem_3', 'rem_half', 'rem_last', 'switch_sides', 'hold_10');
             for (let i = 1; i <= Math.min(REPS_MAX, activeWorkout.targetReps || REPS_DEFAULT); i++) ids.push(`count_${i}`);
             for (let i = 1; i <= 4; i++) ids.push(`form_${pattern}_${i}`);
             for (let i = 1; i <= 8; i++) ids.push(`enc_${i}`);
             for (let i = 1; i <= 3; i++) ids.push(`breath_${i}`);
-            if (ex) ids.push(`name_${ex.id}`, `howto_${ex.id}`);
             Coach.preload(ids);
+        }
+
+        function preloadExerciseGif(ex) {
+            if (!ex || !ex.gifUrl || typeof Image === 'undefined') return;
+            try {
+                const img = new Image();
+                img.src = ex.gifUrl;
+            } catch (e) {}
         }
 
         function preloadRestCoaching(nextEx) {
@@ -16170,6 +16339,23 @@
             if (ring) {
                 ring.style.strokeDashoffset = RING_CIRCUMFERENCE - ringFraction(ex) * RING_CIRCUMFERENCE;
             }
+            const syncFill = $('stage-sync-fill');
+            if (syncFill) {
+                const p = activeWorkout.repCycleProgress;
+                // Smoothly travel 0 -> 100% during Lower (0-40%), hold at 100% during Hold (40-60%), return 100% -> 0% during Raise (60-100%)
+                let pct = 0;
+                if (p < 40) pct = (p / 40) * 100;
+                else if (p < 60) pct = 100;
+                else pct = Math.max(0, (1 - (p - 60) / 40) * 100);
+                syncFill.style.width = pct.toFixed(1) + '%';
+                const phaseColor = phase.key === 'hold' ? 'var(--hold)' : (phase.key === 'lift' ? 'var(--lift)' : 'var(--accent)');
+                syncFill.style.background = phaseColor;
+                const syncPill = $('stage-sync-pill');
+                if (syncPill) {
+                    syncPill.textContent = phase.label;
+                    syncPill.style.color = phaseColor;
+                }
+            }
 
             if (phase.key === lastCadencePhaseKey) return;
             lastCadencePhaseKey = phase.key;
@@ -16246,6 +16432,7 @@
                 }
             }
             activeWorkout.restPlan = plan;
+            preloadExerciseGif(nextEx);
             preloadRestCoaching(nextEx);
         }
 
@@ -16295,17 +16482,17 @@
         }
 
         function adjustBreakTime(deltaSeconds) {
-            const step = deltaSeconds > 0 ? 15 : -15;
+            const step = deltaSeconds > 0 ? (Math.abs(deltaSeconds) >= 15 ? deltaSeconds : 5) : (Math.abs(deltaSeconds) >= 15 ? deltaSeconds : -5);
 
             if (hasActiveWorkout() && activeWorkout.isRestMode) {
                 activeWorkout.restRemainingSeconds = Math.max(5, activeWorkout.restRemainingSeconds + step);
-                activeWorkout.restInitialSeconds = Math.max(15, activeWorkout.restInitialSeconds + step);
+                activeWorkout.restInitialSeconds = Math.max(5, activeWorkout.restInitialSeconds + step);
 
                 // Warm-up and cool-down use their own short rest; it is not remembered.
                 if (!activeWorkout.restOverride) updateRememberedDefaultRest(activeWorkout.restInitialSeconds);
                 updateRestUI();
             } else {
-                const newDefault = Math.max(15, rememberedDefaultRest + step);
+                const newDefault = Math.max(5, rememberedDefaultRest + step);
                 updateRememberedDefaultRest(newDefault);
                 if (!standaloneTimer.running) {
                     standaloneTimer.seconds = newDefault;
@@ -16314,12 +16501,13 @@
                 if (currentTab === 'timer' || currentTab === 'profile') refreshCurrentTab();
             }
 
-            if (step > 0) announce(`Added 15 seconds. Rest is ${rememberedDefaultRest} s`, 'plus_15');
-            else announce(`15 seconds off. Rest is ${rememberedDefaultRest} s`, 'minus_15');
+            const absStep = Math.abs(step);
+            if (step > 0) announce(`Added ${absStep} seconds. Rest is ${rememberedDefaultRest} s`, absStep === 15 ? 'plus_15' : undefined);
+            else announce(`${absStep} seconds off. Rest is ${rememberedDefaultRest} s`, absStep === 15 ? 'minus_15' : undefined);
         }
 
         function updateRememberedDefaultRest(newDurationSeconds) {
-            rememberedDefaultRest = Math.max(15, newDurationSeconds);
+            rememberedDefaultRest = Math.max(5, newDurationSeconds);
             localStorage.setItem(STORAGE_KEY_REST, rememberedDefaultRest.toString());
             const saved = $('rest-default-display');
             if (saved) saved.textContent = `${rememberedDefaultRest} s`;
@@ -16383,7 +16571,9 @@
                 finishWorkout();
                 return;
             }
-            preloadExerciseCoaching(currentExerciseData());
+            const cur = currentExerciseData();
+            preloadExerciseGif(cur);
+            preloadExerciseCoaching(cur);
             Coach.say(repStartItems('go'), P_TIMING);
             startCadenceMetronome();
             refreshActiveView();
@@ -16472,7 +16662,7 @@
 
         function getActiveProgramTier(profile) {
             const p = profile || getActiveUserProfile();
-            let tier = p.activeProgramTier || 'beginner_foundation';
+            let tier = p.activeProgramTier || 'chou_family_boo_week1';
             if (tier === 'beginner') tier = 'beginner_foundation';
             if (tier === 'intermediate') tier = 'intermediate_armor';
             if (tier === 'advanced') tier = 'advanced_power';
@@ -16575,6 +16765,7 @@
             Coach.unlock();
 
             const firstEx = currentExerciseData();
+            preloadExerciseGif(firstEx);
             preloadExerciseCoaching(firstEx);
             switchTab('active');
             startGetReady([options.introLead || 'ready'].concat(exerciseNameItems(firstEx), exerciseHowtoItems(firstEx)));
@@ -16674,6 +16865,13 @@
                 }
             });
             return list;
+        }
+
+
+        // The "Refresh Programs & App" buttons use the same update steps as the header button:
+        // download the newest version, wait until it is ready, then reload.
+        function refreshProgramsAndApp(btn) {
+            return checkForUpdates();
         }
 
         function openSchedulesPickerModal() {
@@ -16861,7 +17059,8 @@
                         <div class="progress"><span style="width:${percentCompleted}%"></span></div>
                         <p class="meta">${completedDaysCount} of ${totalProgramDays} days done (${percentCompleted}%)</p>
                     </div>
-                    <button onclick="openSchedulesPickerModal()" class="btn btn-block">Change schedule (20 to choose from)</button>
+                    <button onclick="openSchedulesPickerModal()" class="btn btn-block">Change schedule (${Object.keys(multiMonthPrograms).filter(k => !["beginner","intermediate","advanced"].includes(k)).length} to choose from)</button>
+                    <button onclick="refreshProgramsAndApp(this)" class="btn btn-block update-btn">🔄 Refresh Programs &amp; App</button>
                     <button onclick="resetProgramSchedule('${activeTier}')" class="btn btn-plain btn-sm btn-block">Reset progress</button>
                 </section>
             `;
@@ -17142,6 +17341,14 @@
 
                     <div class="stage">
                         <img src="${esc(exData.gifUrl || 'animations/goblet_squat.gif')}" alt="${esc(exData.name)} demonstration" onerror="onAnimationError(this)">
+                        ${!isBike && !isHold ? `
+                            <div id="stage-sync-bar" style="position:absolute;left:12px;right:12px;bottom:10px;background:rgba(15,23,42,0.82);backdrop-filter:blur(6px);border-radius:12px;padding:8px 12px;display:flex;align-items:center;gap:10px;color:#fff;pointer-events:none">
+                                <span id="stage-sync-pill" style="font-size:12px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;min-width:62px;color:${ringColor}">${esc(phase.label)}</span>
+                                <div style="flex:1;height:8px;background:rgba(255,255,255,0.18);border-radius:999px;overflow:hidden;position:relative">
+                                    <div id="stage-sync-fill" style="height:100%;width:0%;background:${ringColor};border-radius:999px;transition:background 0.15s linear"></div>
+                                </div>
+                            </div>
+                        ` : ''}
                         ${activeWorkout.isPaused ? `
                             <div class="stage-overlay">
                                 <p class="h1">Paused</p>
@@ -17269,8 +17476,8 @@
                     </div>
 
                     <div class="hud-actions" style="grid-template-columns:1fr 1fr">
-                        <button onclick="adjustBreakTime(-15)" class="btn btn-lg">${icon('minus')}<span>15 s</span></button>
-                        <button onclick="adjustBreakTime(15)" class="btn btn-lg">${icon('plus')}<span>15 s</span></button>
+                        <button onclick="adjustBreakTime(-5)" class="btn btn-lg">${icon('minus')}<span>5 s</span></button>
+                        <button onclick="adjustBreakTime(5)" class="btn btn-lg">${icon('plus')}<span>5 s</span></button>
                     </div>
                     <p class="meta" style="text-align:center">Rest length is remembered: <span id="rest-default-display">${rememberedDefaultRest} s</span></p>
 
@@ -17282,8 +17489,11 @@
                                     <p class="meta">Up next</p>
                                     <p class="h3">${esc(nextExData.name)}</p>
                                     <p class="meta">Set ${nextSetNum} of ${activeWorkout.sets}, <span id="next-reps-text">${targetText(repControlTarget().exId, repControlTarget().reps)}</span>${isBodyweightExercise(nextExData) ? '' : `, ${activeWorkout.weight} kg`}</p>
+                                    ${nextExData.equipment ? `<p class="meta" style="margin-top:2px">${esc(nextExData.equipment)}</p>` : ''}
                                 </div>
+                                <button onclick="speakExerciseInstructions('${nextExData.id}')" class="icon-btn" aria-label="Hear how to do the next exercise">${icon('sound')}</button>
                             </div>
+                            ${nextExData.desc ? `<p style="font-size:14px;line-height:1.45;margin-top:10px;color:var(--text)">${esc(nextExData.desc)}</p>` : ''}
                             <div class="setting">
                                 <p class="label">Reps</p>
                                 ${stepperHtml(`<span id="next-reps-display">${repControlTarget().reps}${repLimits(repControlTarget().exId).unit === 's' ? '<small> s</small>' : ''}</span>`, 'adjustRepTarget(-1)', 'adjustRepTarget(1)', repLimits(repControlTarget().exId).unit === 's' ? 'hold time' : 'reps')}
@@ -17326,6 +17536,7 @@
                 stopCadenceMetronome();
                 loadExerciseSettings();
                 const nextEx = currentExerciseData();
+                preloadExerciseGif(nextEx);
                 preloadExerciseCoaching(nextEx);
                 startGetReady(['up_next'].concat(exerciseNameItems(nextEx), exerciseHowtoItems(nextEx)));
                 refreshActiveView();
@@ -17511,7 +17722,7 @@
                                 <p class="label">Rest between sets</p>
                                 <p class="meta">Used in every workout. Changes are remembered.</p>
                             </div>
-                            ${stepperHtml(`${rememberedDefaultRest}<small> s</small>`, 'adjustBreakTime(-15)', 'adjustBreakTime(15)', 'rest')}
+                            ${stepperHtml(`${rememberedDefaultRest}<small> s</small>`, 'adjustBreakTime(-5)', 'adjustBreakTime(5)', 'rest')}
                         </div>
                         ${rememberedDefaultRest !== 60 ? `<button onclick="resetDefaultRestTo60()" class="btn btn-plain btn-sm btn-block">Back to 60 s</button>` : ''}
                     </div>
@@ -18371,25 +18582,36 @@
             }
         }
 
-        // An exercise animation that could not load (offline and not saved yet): show a note and retry.
+        // An exercise animation that could not load (offline and not saved yet): show a note and retry reliably.
         function onAnimationError(img) {
-            if (!img || img.dataset.failed) return;
-            img.dataset.failed = '1';
+            if (!img) return;
+            const attempts = Number(img.dataset.retryAttempts || '0');
             const box = img.parentElement;
             if (box && !box.querySelector('.anim-missing')) {
                 const note = document.createElement('div');
                 note.className = 'anim-missing';
-                note.innerHTML = '<p class="label">Animation not downloaded yet</p><p class="meta">It appears when you are online. Tap "Check for updates" in Profile to save everything.</p>';
+                note.innerHTML = '<p class="label">Animation could not load</p><p class="meta">Make sure the local server is running or check your connection. Retrying automatically…</p>';
                 box.appendChild(note);
             }
+            if (img.dataset.retryPending === '1' || attempts >= 6) return;
+            img.dataset.retryPending = '1';
+            img.dataset.retryAttempts = String(attempts + 1);
             const retry = () => {
+                delete img.dataset.retryPending;
                 if (!img.isConnected) return;
-                const src = img.getAttribute('src').split('?')[0];
-                img.onload = () => { delete img.dataset.failed; const n = box && box.querySelector('.anim-missing'); if (n) n.remove(); };
+                const src = (img.getAttribute('src') || '').split('?')[0];
+                if (!src) return;
+                img.onload = () => {
+                    delete img.dataset.retryAttempts;
+                    const n = box && box.querySelector('.anim-missing');
+                    if (n) n.remove();
+                };
                 img.src = src + '?r=' + Date.now();
             };
-            window.addEventListener('online', retry, { once: true });
-            setTimeout(retry, 8000);
+            if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+                window.addEventListener('online', retry, { once: true });
+            }
+            setTimeout(retry, Math.min(15000, 2500 * (attempts + 1)));
         }
 
         function updateCardInner() {
@@ -18503,7 +18725,7 @@
                                     <p class="label">Rest between sets</p>
                                     <p class="meta">Default is 60 s</p>
                                 </div>
-                                ${stepperHtml(`${rememberedDefaultRest}<small> s</small>`, 'adjustBreakTime(-15)', 'adjustBreakTime(15)', 'rest')}
+                                ${stepperHtml(`${rememberedDefaultRest}<small> s</small>`, 'adjustBreakTime(-5)', 'adjustBreakTime(5)', 'rest')}
                             </div>
                             <div class="setting">
                                 <div>
@@ -18544,7 +18766,8 @@
                             <p class="meta">${doneDays} of ${totalDays} days done (${pct}%)</p>
                         </div>
                         <button onclick="setProgramsTabMode('schedule'); switchTab('programs');" class="btn btn-primary btn-block">Open today's workout</button>
-                        <button onclick="openSchedulesPickerModal()" class="btn btn-block">Change schedule (20 to choose from)</button>
+                        <button onclick="openSchedulesPickerModal()" class="btn btn-block">Change schedule (${Object.keys(multiMonthPrograms).filter(k => !["beginner","intermediate","advanced"].includes(k)).length} to choose from)</button>
+                    <button onclick="refreshProgramsAndApp(this)" class="btn btn-block update-btn">🔄 Refresh Programs &amp; App</button>
                     </section>
 
                     <!-- Suggested next -->

@@ -2,7 +2,7 @@
   "chou_family_boo_week1": {
     "id": "chou_family_boo_week1",
     "title": "Chou Family — Boo (06:30–07:00)",
-    "subtitle": "Starts Wed 9 Dec • 30-Min Fasted Strength, Peloton & Pull-Ups (No Yoga)",
+    "subtitle": "30-Min Full Session (App Warm-up + 11–12 Main Moves + Cool-down)",
     "durationWeeks": 8,
     "durationMonths": "1–2 Months (8 Weeks • 06:30–07:00)",
     "tier": "Beginner",
@@ -10,47 +10,56 @@
     "badgeColor": "border-sky-500/50 bg-sky-500/10 text-sky-400",
     "accentColor": "from-sky-600/30 to-ios-card",
     "icon": "🏋️",
-    "desc": "Jack's 30-minute daily 06:30–07:00 plan for Boo (170 cm, 80 kg → 70 kg). Combines simple dumbbell strength, pull-up bar progressions, Peloton intervals/endurance, and easy no-yoga recovery.",
-    "weeklySplit": "3 Days Dumbbell + Pull-Up • 2 Days Peloton + Core • 2 Days Easy Recovery",
+    "desc": "Jack's 30-minute daily 06:30–07:00 plan for Boo (170 cm, 79 kg → 70 kg). Sized so the app's built-in warm-up, main work, and cool-down hit a full 30 minutes.",
+    "weeklySplit": "3 Days Dumbbell + Pull-Up • 2 Days Cardio + Core • 2 Days Easy Recovery",
     "days": [
       {
         "day": 1,
         "dayName": "Day 1 (Wed 9 Dec)",
-        "title": "Full-Body Dumbbell Strength A + Pull-Up Foundation",
-        "tag": "💪 Strength + 🪜 Dead Hang",
+        "title": "Full-Body Dumbbell Strength A + Pull-Up & Abs (30m)",
+        "tag": "💪 Strength + 🪜 Dead Hang + 🔥 Abs",
         "isRest": false,
         "duration": "30 min",
         "exercises": [
-          "wu_air_squats",
           "goblet_squat",
           "floor_press",
           "back_tripod_single_arm_row",
           "pb_dead_hang",
+          "delts_dumbbell_seated_shoulder_press",
+          "glute_bridge",
+          "glutes_dumbbell_step_up",
+          "eccentric_hammer",
           "core_bodyweight_dead_bug_slow",
-          "cd_chest_stretch",
-          "cd_quad_stretch"
+          "bw_plank",
+          "core_seated_bench_knee_tuck"
         ]
       },
       {
         "day": 2,
         "dayName": "Day 2 (Thu 10 Dec)",
-        "title": "Peloton Intervals (15m) + Simple Core",
-        "tag": "🚴 Peloton + 🔥 Core",
+        "title": "Cardio Intervals + Core & Abs (30m)",
+        "tag": "🚴 Cardio + 🔥 Abs",
         "isRest": false,
         "duration": "30 min",
         "exercises": [
+          "cardio_marching_high_knees_low_impact",
+          "cardio_reverse_lunge_to_knee_drive",
+          "cardio_squat_and_punch_combo",
+          "cardio_dumbbell_high_pull",
+          "cardio_squat_to_calf_raise",
           "bw_plank",
           "glute_bridge",
-          "calves_standing_calves",
-          "cd_hamstring_stretch",
-          "cd_quad_stretch"
+          "core_slow_bicycle_crunch",
+          "core_bodyweight_dead_bug_slow",
+          "bw_side_plank",
+          "core_bird_dog"
         ]
       },
       {
         "day": 3,
         "dayName": "Day 3 (Fri 11 Dec)",
-        "title": "Full-Body Dumbbell Strength B + Pull-Up Negatives",
-        "tag": "💪 Strength + 🪜 Negatives",
+        "title": "Full-Body Dumbbell Strength B + Pull-Up Negatives (30m)",
+        "tag": "💪 Strength + 🪜 Negatives + 🔥 Abs",
         "isRest": false,
         "duration": "30 min",
         "exercises": [
@@ -58,72 +67,88 @@
           "delts_dumbbell_seated_shoulder_press",
           "pb_negative_pull_up",
           "legs_dumbbell_split_squat",
+          "bent_row",
+          "floor_press",
+          "scaption_raise",
+          "biceps_dumbbell_one_arm_standing_curl",
           "bw_side_plank",
-          "calves_standing_calves",
-          "cd_quad_stretch",
-          "cd_shoulder_stretch"
+          "pb_knee_raise",
+          "glute_bridge"
         ]
       },
       {
         "day": 4,
         "dayName": "Day 4 (Sat 12 Dec)",
-        "title": "Active Recovery: Gentle Peloton (20m) + Stretches",
-        "tag": "🚴 Gentle Ride + 🩹 Stretch",
+        "title": "Active Recovery: Gentle Cardio + Light Core (30m)",
+        "tag": "🚴 Gentle Move + 🔥 Light Core",
         "isRest": false,
         "duration": "30 min",
         "exercises": [
-          "calves_standing_calves",
-          "cd_quad_stretch",
-          "cd_hamstring_stretch",
-          "cd_chest_stretch",
-          "cd_knee_hug"
+          "cardio_marching_high_knees_low_impact",
+          "glute_bridge",
+          "core_bird_dog",
+          "bw_superman",
+          "core_bodyweight_dead_bug_slow",
+          "bw_plank",
+          "cardio_squat_to_calf_raise"
         ]
       },
       {
         "day": 5,
         "dayName": "Day 5 (Sun 13 Dec)",
-        "title": "Peloton Low-Impact Endurance (18m) + Simple Core",
-        "tag": "🚴 Endurance + 🔥 Core",
-        "isRest": false,
+        "title": "Easy Recovery (No Yoga): Gentle Move & Mobility (30m)",
+        "tag": "🚶 Easy Move + Mobility",
+        "isRest": true,
         "duration": "30 min",
         "exercises": [
-          "core_seated_bench_knee_tuck",
+          "cardio_marching_high_knees_low_impact",
+          "glute_bridge",
+          "core_bird_dog",
           "bw_superman",
-          "cd_quad_stretch",
-          "cd_hamstring_stretch"
+          "core_bodyweight_dead_bug_slow",
+          "scaption_raise"
         ]
       },
       {
         "day": 6,
         "dayName": "Day 6 (Mon 14 Dec)",
-        "title": "Easy Recovery (No Yoga): Gentle Spin or Walk + Stretches",
-        "tag": "🚶 Easy Spin/Walk + 🩹 Stretch",
-        "isRest": true,
+        "title": "Full-Body Dumbbell Strength C + Pull-Up & Abs (30m)",
+        "tag": "💪 Strength + 🪜 Scap Pulls + 🔥 Abs",
+        "isRest": false,
         "duration": "30 min",
         "exercises": [
-          "calves_standing_calves",
-          "cd_quad_stretch",
-          "cd_hamstring_stretch",
-          "cd_chest_stretch",
-          "cd_shoulder_stretch"
+          "cardio_dumbbell_squat_to_press",
+          "bent_row",
+          "bw_push_up",
+          "pb_scap_pull",
+          "goblet_squat",
+          "glutes_dumbbell_romanian_deadlift",
+          "delts_dumbbell_one_arm_lateral_raise",
+          "eccentric_hammer",
+          "core_bird_dog",
+          "pb_knee_raise",
+          "bw_plank"
         ]
       },
       {
         "day": 7,
         "dayName": "Day 7 (Tue 15 Dec)",
-        "title": "Full-Body Dumbbell Strength C + Pull-Up & Core",
-        "tag": "💪 Strength + 🪜 Scap Pulls",
+        "title": "Endurance Conditioning + Core & Abs (30m)",
+        "tag": "🚴 Endurance + 🔥 Abs",
         "isRest": false,
         "duration": "30 min",
         "exercises": [
-          "wu_air_squats",
-          "cardio_dumbbell_squat_to_press",
-          "bent_row",
-          "bw_push_up",
-          "pb_scap_pull",
-          "core_bird_dog",
-          "cd_chest_stretch",
-          "cd_quad_stretch"
+          "cardio_marching_high_knees_low_impact",
+          "cardio_squat_to_calf_raise",
+          "cardio_alternating_lateral_lunges",
+          "cardio_reverse_lunge_to_knee_drive",
+          "cardio_dumbbell_step_up_to_press",
+          "core_seated_bench_knee_tuck",
+          "bw_superman",
+          "bw_plank",
+          "core_slow_bicycle_crunch",
+          "glute_bridge",
+          "core_bodyweight_dead_bug_slow"
         ]
       }
     ]
