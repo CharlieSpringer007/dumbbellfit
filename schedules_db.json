@@ -1,21 +1,22 @@
 {
   "chou_family_boo_week1": {
     "id": "chou_family_boo_week1",
+    "startDate": "2026-12-17",
     "title": "Chou Family — Boo (30-Week Tendon & Recomp)",
-    "subtitle": "Week 2/30 (16 Dec) • 30-Min Strength, Tendon HSR, Peloton & Abs",
+    "subtitle": "30-Min Strength, Tendon HSR, Peloton & Abs",
     "durationWeeks": 30,
-    "durationMonths": "30 Weeks (Ends Tue 6 Jul 2027 • 06:30–07:00)",
+    "durationMonths": "30 Weeks (06:30–07:00)",
     "tier": "Beginner",
     "category": "Beginner",
     "badgeColor": "border-sky-500/50 bg-sky-500/10 text-sky-400",
     "accentColor": "from-sky-600/30 to-ios-card",
     "icon": "🏋️",
-    "desc": "Jack's 30-week (06:30–07:00) muscle, belly-fat loss & tendon-strength plan for Boo (170 cm, 79 kg → 70 kg). Finishes Tue 6 Jul 2027.",
+    "desc": "Jack's 30-week (06:30–07:00) muscle, belly-fat loss & tendon-strength plan for Boo (170 cm, 79 kg → 70 kg).",
     "weeklySplit": "3 Days Strength + Tendon HSR • 2 Days Cardio + Abs • 2 Days Easy Recovery",
     "days": [
       {
         "day": 1,
-        "dayName": "Day 1 (Wed 16 Dec)",
+        "dayName": "Day 1",
         "title": "Strength A + Patellar & Achilles Tendon HSR (30m)",
         "tag": "💪 Strength + 🩺 Tendon HSR + 🔥 Abs",
         "isRest": false,
@@ -36,7 +37,7 @@
       },
       {
         "day": 2,
-        "dayName": "Day 2 (Thu 17 Dec)",
+        "dayName": "Day 2",
         "title": "Cardio Intervals + Core & Abs (30m)",
         "tag": "🚴 Cardio + 🔥 Abs",
         "isRest": false,
@@ -57,7 +58,7 @@
       },
       {
         "day": 3,
-        "dayName": "Day 3 (Fri 18 Dec)",
+        "dayName": "Day 3",
         "title": "Strength B + Rotator & Knee Tendon HSR (30m)",
         "tag": "💪 Strength + 🩺 Tendon HSR + 🪜 Negatives",
         "isRest": false,
@@ -78,7 +79,7 @@
       },
       {
         "day": 4,
-        "dayName": "Day 4 (Sat 19 Dec)",
+        "dayName": "Day 4",
         "title": "Active Recovery: Gentle Move + Tendon Mobility (30m)",
         "tag": "🚴 Gentle Move + 🩺 Mobility",
         "isRest": false,
@@ -95,7 +96,7 @@
       },
       {
         "day": 5,
-        "dayName": "Day 5 (Sun 20 Dec)",
+        "dayName": "Day 5",
         "title": "Easy Recovery (No Yoga): Gentle Move & Mobility (30m)",
         "tag": "🚶 Easy Move + Mobility",
         "isRest": true,
@@ -111,7 +112,7 @@
       },
       {
         "day": 6,
-        "dayName": "Day 6 (Mon 21 Dec)",
+        "dayName": "Day 6",
         "title": "Strength C + Hamstring & Elbow Tendon HSR (30m)",
         "tag": "💪 Strength + 🩺 Tendon HSR + 🪜 Scap Pulls",
         "isRest": false,
@@ -132,7 +133,7 @@
       },
       {
         "day": 7,
-        "dayName": "Day 7 (Tue 22 Dec)",
+        "dayName": "Day 7",
         "title": "Endurance Conditioning + Core & Abs (30m)",
         "tag": "🚴 Endurance + 🔥 Abs",
         "isRest": false,

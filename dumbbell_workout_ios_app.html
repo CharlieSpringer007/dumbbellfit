@@ -325,6 +325,7 @@
         .search input { padding-left: 42px; }
         .search input::placeholder, .field::placeholder { color: var(--muted); }
         .search input:focus, .field:focus { outline: none; border-color: var(--accent); }
+        .field.field-date { width: auto; flex: none; min-height: 44px; padding: 0 12px; font-size: 16px; color-scheme: dark; }
         label.field-label { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
 
         /* ---------- Workout screen ---------- */
@@ -340,10 +341,8 @@
             display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
         }
         .stage-overlay .h1 { color: var(--hold); }
-        .stage-chips { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; justify-content: space-between; gap: 8px; }
-        .stage-chips { align-items: flex-start; }
-        .stage-chips .hr-chip:not(.is-live), .stage-chips .airplay-btn { height: 34px; font-size: 13px; }
-        .stage-chips .hr-chip, .stage-chips .airplay-btn { background: rgba(10, 10, 12, .86); color: var(--text); }
+        .stage-chips { position: absolute; top: 8px; right: 8px; display: flex; gap: 8px; }
+        .stage-chips .airplay-btn { height: 34px; font-size: 13px; background: rgba(10, 10, 12, .86); color: var(--text); }
         .screen.workout > * + * { margin-top: 12px; }
         .hud-sticky {
             position: sticky; bottom: -28px; z-index: 5;
@@ -368,9 +367,19 @@
         .phase-hold { color: var(--hold); }
         .phase-lift { color: var(--lift); }
 
-        .dial-rest { width: 210px; height: 210px; margin: 0 auto; }
-        .dial-rest .num { font-size: 60px; color: var(--lift); }
-        .dial-rest circle { stroke-width: 6; }
+        .dial-rest .num { font-size: 46px; color: var(--lift); }
+        .rest-adjust { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .rest-adjust .btn { min-height: 44px; padding: 0 8px; }
+        .stage.stage-preview { height: 23vh; min-height: 150px; max-height: 240px; border-radius: 14px; }
+        .preview-move {
+            position: absolute; left: 8px; bottom: 8px; height: 30px; padding: 0 12px; border-radius: 15px;
+            display: inline-flex; align-items: center; background: rgba(10, 10, 12, .86);
+            font-size: 14px; font-weight: 700;
+        }
+        .preview-what { top: 8px; bottom: auto; height: 34px; border-radius: 17px; font-size: 13px; }
+        @media (max-height: 720px) {
+            .stage.stage-preview { height: 20vh; min-height: 130px; }
+        }
         .dial-rest .track { stroke: var(--line); opacity: 1; }
 
         .hud-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -381,6 +390,16 @@
         .hud-text { margin-top: 10px; font-size: 16px; font-weight: 700; }
         .hud-actions { display: grid; grid-template-columns: 1fr 1.3fr; gap: 10px; }
 
+        .hr-pill {
+            flex: none; display: inline-flex; align-items: center; gap: 5px;
+            height: 30px; padding: 0 11px; border-radius: 15px;
+            background: var(--raised); color: var(--muted); font-size: 15px;
+        }
+        .hr-pill svg { width: 15px; height: 15px; color: var(--danger); }
+        .hr-pill.is-live svg { animation: beat 1s ease-in-out infinite; }
+        .hr-pill.is-busy svg { opacity: .5; }
+        .hr-pill.hidden { display: none; }
+        .tempo .hr-chip { background: var(--raised); max-width: 100%; white-space: nowrap; }
         .hr-chip {
             display: inline-flex; align-items: center; gap: 6px;
             height: 36px; padding: 0 12px; border-radius: 18px;
@@ -427,6 +446,7 @@
         .sheet-scroll { flex: 1; min-height: 0; overflow-y: auto; }
         .sheet .card { background: var(--raised); }
         .sheet .tile { background: var(--surface); }
+        .sheet .btn-soft { background: var(--surface); }
         .sheet .chip { background: var(--raised); }
         .sheet .chip.is-active { background: var(--text); }
         .sheet .field { background: var(--ink); }
@@ -473,6 +493,7 @@
             <span id="coach-subtitle-text">Ready when you are.</span>
             <span id="recognized-speech-badge" class="pill hidden"></span>
             <span id="offline-pill" class="pill pill-warn hidden">Offline</span>
+            <button class="hr-pill" onclick="onHeartRateChipTap()" id="hr-pill" aria-label="Heart rate"></button>
             <button class="sound-btn" onclick="toggleAudioCoach()" id="audio-coach-toggle-btn" aria-label="Coach sound"></button>
         </div>
 
@@ -510,6 +531,17 @@
                 <h3 id="modal-title" class="h2">Notice</h3>
                 <p id="modal-message" class="meta" style="font-size:15px"></p>
                 <button onclick="closeModal()" class="btn btn-primary btn-lg btn-block">OK</button>
+            </div>
+        </div>
+
+        <!-- Heart rate setup (Fitbit Air) -->
+        <div id="hr-setup-modal" class="modal hidden">
+            <div class="sheet">
+                <div class="row">
+                    <h3 class="h2">Show your Fitbit heart rate</h3>
+                    <button onclick="closeHeartRateSetup()" class="btn btn-sm">Close</button>
+                </div>
+                <div id="hr-setup-body" class="sheet-scroll stack"></div>
             </div>
         </div>
 
@@ -11958,21 +11990,22 @@
         const multiMonthPrograms = {
  "chou_family_boo_week1":  {
    "id": "chou_family_boo_week1",
+   "startDate": "2026-12-17",
    "title": "Chou Family — Boo (30-Week Tendon & Recomp)",
-   "subtitle": "Week 2/30 (16 Dec) • 30-Min Strength, Tendon HSR, Peloton & Abs",
+   "subtitle": "30-Min Strength, Tendon HSR, Peloton & Abs",
    "durationWeeks": 30,
-   "durationMonths": "30 Weeks (Ends Tue 6 Jul 2027 • 06:30–07:00)",
+   "durationMonths": "30 Weeks (06:30–07:00)",
    "tier": "Beginner",
    "category": "Beginner",
    "badgeColor": "border-sky-500/50 bg-sky-500/10 text-sky-400",
    "accentColor": "from-sky-600/30 to-ios-card",
    "icon": "🏋️",
-   "desc": "Jack's 30-week (06:30–07:00) muscle, belly-fat loss & tendon-strength plan for Boo (170 cm, 79 kg → 70 kg). Finishes Tue 6 Jul 2027.",
+   "desc": "Jack's 30-week (06:30–07:00) muscle, belly-fat loss & tendon-strength plan for Boo (170 cm, 79 kg → 70 kg).",
    "weeklySplit": "3 Days Strength + Tendon HSR • 2 Days Cardio + Abs • 2 Days Easy Recovery",
    "days": [
      {
        "day": 1,
-       "dayName": "Day 1 (Wed 16 Dec)",
+       "dayName": "Day 1",
        "title": "Strength A + Patellar & Achilles Tendon HSR (30m)",
        "tag": "💪 Strength + 🩺 Tendon HSR + 🔥 Abs",
        "isRest": false,
@@ -11993,7 +12026,7 @@
      },
      {
        "day": 2,
-       "dayName": "Day 2 (Thu 17 Dec)",
+       "dayName": "Day 2",
        "title": "Cardio Intervals + Core & Abs (30m)",
        "tag": "🚴 Cardio + 🔥 Abs",
        "isRest": false,
@@ -12014,7 +12047,7 @@
      },
      {
        "day": 3,
-       "dayName": "Day 3 (Fri 18 Dec)",
+       "dayName": "Day 3",
        "title": "Strength B + Rotator & Knee Tendon HSR (30m)",
        "tag": "💪 Strength + 🩺 Tendon HSR + 🪜 Negatives",
        "isRest": false,
@@ -12035,7 +12068,7 @@
      },
      {
        "day": 4,
-       "dayName": "Day 4 (Sat 19 Dec)",
+       "dayName": "Day 4",
        "title": "Active Recovery: Gentle Move + Tendon Mobility (30m)",
        "tag": "🚴 Gentle Move + 🩺 Mobility",
        "isRest": false,
@@ -12052,7 +12085,7 @@
      },
      {
        "day": 5,
-       "dayName": "Day 5 (Sun 20 Dec)",
+       "dayName": "Day 5",
        "title": "Easy Recovery (No Yoga): Gentle Move & Mobility (30m)",
        "tag": "🚶 Easy Move + Mobility",
        "isRest": true,
@@ -12068,7 +12101,7 @@
      },
      {
        "day": 6,
-       "dayName": "Day 6 (Mon 21 Dec)",
+       "dayName": "Day 6",
        "title": "Strength C + Hamstring & Elbow Tendon HSR (30m)",
        "tag": "💪 Strength + 🩺 Tendon HSR + 🪜 Scap Pulls",
        "isRest": false,
@@ -12089,7 +12122,7 @@
      },
      {
        "day": 7,
-       "dayName": "Day 7 (Tue 22 Dec)",
+       "dayName": "Day 7",
        "title": "Endurance Conditioning + Core & Abs (30m)",
        "tag": "🚴 Endurance + 🔥 Abs",
        "isRest": false,
@@ -17880,6 +17913,7 @@
         const STORAGE_KEY_ACTIVE_PROFILE_ID = 'dumbbell_app_active_profile_id_v3';
 
         const STORAGE_KEY_COACH_DATA = 'dumbbell_coach_data_version';
+        const STORAGE_KEY_PLAN_DATES = 'dumbbell_plan_dates_version';
         const RETIMED_EXERCISES = ["iso_squat_hold", "abs_potty_squat", "calves_calf_push_stretch_with_hands_against_wall", "calves_calf_stretch_with_hands_against_wall", "calves_seated_calf_stretch_male", "calves_standing_calves_calf_stretch", "cardio_semi_squat_jump_male", "glutes_dumbbell_plyo_squat", "glutes_jump_squat_v_2", "adductors_butterfly_yoga_pose", "calves_ankle_circles", "calves_circles_knee_stretch", "calves_peroneals_stretch", "calves_posterior_tibialis_stretch", "calves_standing_calves", "glutes_assisted_lying_glutes_stretch", "glutes_assisted_lying_gluteus_and_piriformis_stretch", "glutes_basic_toe_touch_male", "glutes_bent_knee_lying_twist_male", "legs_half_kneeling_hip_flexor_stretch", "glutes_flutter_kicks", "glutes_hands_clasped_circular_toe_touch_male", "glutes_hug_keens_to_chest", "glutes_iron_cross_stretch", "glutes_lunge_with_jump", "glutes_rocking_frog_stretch", "glutes_seated_glute_stretch", "glutes_seated_piriformis_stretch", "glutes_swimmer_kicks_v_2_male", "glutes_weighted_stretch_lunge", "hamstrings_assisted_prone_hamstring", "legs_seated_mat_hamstring_stretch", "hamstrings_hamstring_stretch", "hamstrings_leg_up_hamstring_stretch", "hamstrings_runners_stretch", "hamstrings_seated_wide_angle_pose_sequence", "hamstrings_world_greatest_stretch", "quads_all_fours_squad_stretch", "quads_assisted_prone_lying_quads_stretch", "quads_backward_jump", "quads_dumbbell_step_up_lunge", "quads_farmers_walk", "quads_forward_jump", "quads_intermediate_hip_flexor_and_quad_stretch", "quads_lying_side_quads_stretch", "pectorals_behind_head_chest_stretch", "pectorals_chest_and_front_of_shoulder_stretch", "chest_bench_chest_stretch", "pectorals_dynamic_chest_stretch_male", "pectorals_isometric_chest_squeeze", "pectorals_superman_push_up", "biceps_dumbbell_step_up_single_leg_balance_with_bicep_curl", "forearms_side_wrist_pull_stretch", "lats_back_pec_stretch", "back_child_s_pose_lat_stretch", "lats_kneeling_lat_stretch", "lats_one_arm_against_wall", "lats_seated_lower_back_stretch", "lats_side_lying_floor_stretch", "lats_standing_lateral_stretch", "levator_scapulae_neck_side_stretch", "levator_scapulae_side_push_neck_stretch", "delts_dumbbell_single_arm_overhead_carry", "delts_rear_deltoid_stretch", "delts_weighted_round_arm", "shoulder_bench_var_13", "db_isometric_lateral_hold_mat", "db_waiter_carry_isometric_mat", "abs_bodyweight_incline_side_plank", "abs_elbow_to_knee", "abs_inchworm", "abs_l_sit_on_floor", "abs_push_up_to_side_plank", "abs_v_sit_on_floor", "abs_weighted_front_plank", "db_hollow_body_hold_mat", "copenhagen_side_plank_bench", "db_mat_renegade_plank_hold", "mat_flutter_kicks_db_hold", "db_turkish_getup_sit_to_lunge_mat", "db_standing_suitcase_carry_march", "back_dumbbell_deadlift_to_row", "core_hollow_body_rock", "core_dumbbell_suitcase_carry_march", "core_dumbbell_overhead_carry_march", "core_half_kneeling_dumbbell_halo", "core_flutter_kicks", "core_forearm_plank_core", "legs_dumbbell_wall_sit", "tendon_seated_isometric_knee_extension"];
 
         let userProfiles = [];
@@ -17952,6 +17986,22 @@
                 });
                 saveUserProfiles();
                 try { localStorage.setItem(STORAGE_KEY_COACH_DATA, '2'); } catch (e) {}
+            }
+
+            // The 30-week plan was moved to start on 17 Dec 2026: ticks from before that day belong to the old dates.
+            // Workouts done since then (they are in the history) keep their tick.
+            if (localStorage.getItem(STORAGE_KEY_PLAN_DATES) !== '1') {
+                const planId = 'chou_family_boo_week1';
+                const startMs = dateFromIso(multiMonthPrograms[planId].startDate).setHours(0, 0, 0, 0);
+                userProfiles.forEach(p => {
+                    const prog = p && p.scheduleProgress && p.scheduleProgress[planId];
+                    if (!prog) return;
+                    const doneSince = (p.history || []).filter(h => h && h.timestamp >= startMs && String(h.programId).indexOf(`sched_${planId}_`) === 0)
+                        .map(h => h.programId.slice(6));
+                    prog.completedDays = (prog.completedDays || []).filter(k => doneSince.includes(k));
+                });
+                saveUserProfiles();
+                try { localStorage.setItem(STORAGE_KEY_PLAN_DATES, '1'); } catch (e) {}
             }
             updateHeaderProfilePill();
         }
@@ -18037,8 +18087,66 @@
             if (avatarEl) avatarEl.textContent = p.avatar || '👤';
         }
 
+        // ---------- Plans with a start date ----------
+        // A schedule with a startDate follows the calendar: "today" is today's date, every week shows its
+        // own dates, and a missed day stays unticked instead of pushing the plan back.
+        // The other schedules have no dates and move on when a day is done.
+        function isoFromDate(d) {
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        function dateFromIso(iso) {
+            const [y, m, d] = String(iso).split('-').map(Number);
+            return new Date(y, m - 1, d, 12);      // midday, so clock changes never move the day
+        }
+
+        function todayIso() {
+            return isoFromDate(new Date());
+        }
+
+        function addDaysIso(iso, n) {
+            const d = dateFromIso(iso);
+            d.setDate(d.getDate() + n);
+            return isoFromDate(d);
+        }
+
+        function formatPlanDate(iso, withYear) {
+            const d = dateFromIso(iso);
+            const day = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getDay()];
+            const month = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getMonth()];
+            return `${day} ${d.getDate()} ${month}${withYear ? ` ${d.getFullYear()}` : ''}`;
+        }
+
+        // The plan's start date for this profile, or null when the schedule has no dates.
+        function getPlanStart(tierId, progData) {
+            const prog = multiMonthPrograms[tierId];
+            if (!prog || !prog.startDate) return null;
+            return (progData && progData.startDate) || prog.startDate;
+        }
+
+        function planDayIso(start, week, day) {
+            return addDaysIso(start, (week - 1) * 7 + day - 1);
+        }
+
+        // Where a dated plan is today: { week, day, state } with state 'before', 'running' or 'after'.
+        function planPosition(tierId, start, onIso) {
+            const total = multiMonthPrograms[tierId].durationWeeks * 7;
+            const n = Math.round((dateFromIso(onIso || todayIso()) - dateFromIso(start)) / 86400000);
+            const i = Math.max(0, Math.min(total - 1, n));
+            return { week: Math.floor(i / 7) + 1, day: (i % 7) + 1, state: n < 0 ? 'before' : (n >= total ? 'after' : 'running') };
+        }
+
+        function setPlanStart(tierId, iso) {
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(iso || '')) return;
+            getProgramScheduleProgress(getActiveUserProfile(), tierId).startDate = iso;
+            scheduleViewingWeek = null;
+            saveUserProfiles();
+            refreshCurrentTab();
+        }
+
         // Move the schedule pointer to the day after (week, day).
         function advanceScheduleAfter(progData, tierId, weekNum, dayNum) {
+            if (getPlanStart(tierId, progData)) return;      // the calendar decides
             if (dayNum < 7) {
                 progData.currentWeek = weekNum;
                 progData.currentDay = dayNum + 1;
@@ -19097,31 +19205,62 @@
             return own.amp ? { from, hold: from + reach, to: from, step: 0 } : { from, hold: from + reach, to: from + 2 * reach, step: 0 };
         }
 
+        // Before a set ("Get ready") and during rest the picture demonstrates the exercise at its own pace,
+        // then settles into the start position for the last 3 seconds.
+        function isDemoRunning() {
+            return !!(activeWorkout.isGetReady || activeWorkout.isRestMode);
+        }
+
+        // Seconds per rep: the current exercise keeps the tempo it has now, the next one brings its own.
+        function demoPace(ex) {
+            const w = activeWorkout;
+            const isNext = ex && w.exercises && ex.id !== w.exercises[w.currentExIndex];
+            return (isNext ? exerciseTempo(ex, w.baseTempo) : w.repSpeedSeconds) || 5;
+        }
+
+        // The demo's place in the rep: { p: 0 to 1, rep, settled }, or null while a set is running.
+        function demoPosition(ex, now) {
+            const w = activeWorkout;
+            if (!isDemoRunning()) return null;
+            const hold = exerciseStyle(ex) === 'hold';
+            const t = Math.max(0, now - (w.demoAt || now)) / ((hold ? 4 : demoPace(ex)) * 1000);
+            const left = w.isRestMode ? w.restRemainingSeconds : w.getReadyRemaining;
+            const settled = (left || 0) <= 3 && !hold;
+            return { p: settled ? 0 : t % 1, rep: settled ? 0 : Math.floor(t), settled };
+        }
+
+        function startDemo() {
+            stopDemo();
+            activeWorkout.demoAt = nowMs();
+            activeWorkout.demoTimerId = setInterval(() => {
+                if (activeWorkout.isRestMode) updateRestPreview();
+                else if (activeWorkout.isGetReady && !activeWorkout.isPaused) StageAnim.draw();
+            }, 40);
+        }
+
+        function stopDemo() {
+            if (activeWorkout.demoTimerId) clearInterval(activeWorkout.demoTimerId);
+            activeWorkout.demoTimerId = null;
+        }
+
         // Where the animation should be right now: { at, mirror }.
         function stagePosition(ex, now) {
             const loop = GIF_LOOPS[gifName(ex)] || { first: 'lift' };
             const own = (ex && ex.anim) || {};
             const style = exerciseStyle(ex);
             const w = activeWorkout;
-            const swapped = !!w.switched && !(w.waitMs > SWITCH_PAUSE_MS / 2);
+            const demo = demoPosition(ex, now);
+            const swapped = !demo && !!w.switched && !(w.waitMs > SWITCH_PAUSE_MS / 2);
             let p = Math.max(0, Math.min(100, w.repCycleProgress || 0)) / 100;
             let rep = w.currentRep || 0;
-
-            // "Get ready": show the movement at the workout's pace, then settle into the start position.
-            if (w.isGetReady) {
-                const beat = (style === 'hold' ? 4 : (w.repSpeedSeconds || 5)) * 1000;
-                const t = Math.max(0, now - (w.demoAt || now)) / beat;
-                const settled = (w.getReadyRemaining || 0) <= 3 && style !== 'hold';
-                p = settled ? 0 : t % 1;
-                rep = settled ? 0 : Math.floor(t);
-            }
+            if (demo) { p = demo.p; rep = demo.rep; }
 
             if (loop.still) return { at: (now % STILL_LOOP_MS) / STILL_LOOP_MS, mirror: style === 'hold' ? secondSide(ex) : swapped };
 
             if (style === 'hold') {
                 const rest = loop.rest || 0;
                 const hold = own.hold !== undefined ? own.hold : (loop.sides ? 0.25 : 0.5);
-                if (w.isGetReady) return { at: rest + (hold - rest) * Math.min(1, p * 2), mirror: false };
+                if (demo) return { at: rest + (hold - rest) * Math.min(1, p * 2), mirror: false };
                 const half = ex.bilateral ? Math.round(w.targetReps / 2) : Infinity;
                 const done = rep + p;
                 let into = Math.min(1, done / 1.5);                     // 1.5 s to move into the hold
@@ -19145,7 +19284,7 @@
         }
 
         function secondSide(ex) {
-            return !!(ex && ex.bilateral) && !activeWorkout.isGetReady && activeWorkout.currentRep >= Math.round(activeWorkout.targetReps / 2);
+            return !!(ex && ex.bilateral) && !isDemoRunning() && activeWorkout.currentRep >= Math.round(activeWorkout.targetReps / 2);
         }
 
         // Reads a GIF file into frames. Returns { w, h, colors, frames }: frames hold colour numbers, colors the RGBA values.
@@ -19641,8 +19780,7 @@
             if (activeWorkout.totalTimerId) clearInterval(activeWorkout.totalTimerId);
             if (activeWorkout.restTimerId) clearInterval(activeWorkout.restTimerId);
             if (activeWorkout.getReadyTimerId) clearInterval(activeWorkout.getReadyTimerId);
-            if (activeWorkout.demoTimerId) clearInterval(activeWorkout.demoTimerId);
-            activeWorkout.demoTimerId = null;
+            stopDemo();
             keepScreenOn(false);
             activeWorkout.cadenceTimerId = null;
             activeWorkout.totalTimerId = null;
@@ -19661,9 +19799,7 @@
             activeWorkout.currentRep = 0;
             activeWorkout.cue = null;
             activeWorkout.switched = false;
-            activeWorkout.demoAt = nowMs();
-            if (activeWorkout.demoTimerId) clearInterval(activeWorkout.demoTimerId);
-            activeWorkout.demoTimerId = setInterval(() => { if (activeWorkout.isGetReady && !activeWorkout.isPaused) StageAnim.draw(); }, 40);
+            startDemo();
             Coach.say(introItems, P_INFO);
 
             activeWorkout.getReadyTimerId = setInterval(() => {
@@ -19682,8 +19818,7 @@
             if (!activeWorkout.isGetReady) return;
             if (activeWorkout.getReadyTimerId) clearInterval(activeWorkout.getReadyTimerId);
             activeWorkout.getReadyTimerId = null;
-            if (activeWorkout.demoTimerId) clearInterval(activeWorkout.demoTimerId);
-            activeWorkout.demoTimerId = null;
+            stopDemo();
             activeWorkout.isGetReady = false;
             activeWorkout.cue = null;
             startCadenceMetronome();
@@ -19911,10 +20046,18 @@
             updateCoachSubtitle('Voice control off');
         }
 
+        let planDrawnOn = todayIso();      // to notice a new day when the app was left open
+
         // Stop the microphone whenever the app leaves the screen; pick up again on return.
         function onAppVisibilityChange() {
             if (isAppVisible()) {
+                if (planDrawnOn !== todayIso()) {
+                    planDrawnOn = todayIso();
+                    scheduleViewingWeek = null;
+                    if (!hasActiveWorkout() && (currentTab === 'programs' || currentTab === 'profile')) refreshCurrentTab();
+                }
                 Coach.wake();
+                autoConnectHeartRate();
                 if (hasActiveWorkout() && !activeWorkout.isPaused) keepScreenOn(true);
             }
             if (!isAppVisible()) {
@@ -20273,6 +20416,8 @@
             activeWorkout.restRemainingSeconds = restSeconds;
             activeWorkout.restInitialSeconds = restSeconds;
             planRestCoaching();
+            startDemo();
+            autoConnectHeartRate();
 
             const sameExercise = activeWorkout.currentSet < activeWorkout.sets;
             const doneLine = sameExercise ? `set_done_${(activeWorkout.currentSet % 3) + 1}` : 'exercise_done';
@@ -20280,6 +20425,13 @@
 
             if (!activeWorkout.isPaused) startRestCountdown();
             refreshActiveView();
+            scrollWorkoutToTop();
+        }
+
+        // A new set or a new rest starts with the picture in view.
+        function scrollWorkoutToTop() {
+            const main = $('main-content');
+            if (main && currentTab === 'active') main.scrollTop = 0;
         }
 
         // Decide, at the start of a rest, what the coach will say and when.
@@ -20434,6 +20586,7 @@
         }
 
         function onRestCountdownComplete() {
+            stopDemo();
             activeWorkout.isRestMode = false;
             activeWorkout.currentRep = 0;
 
@@ -20452,11 +20605,36 @@
             preloadExerciseCoaching(cur);
             startCadenceMetronome();
             refreshActiveView();
+            scrollWorkoutToTop();
+        }
+
+        // Plain seconds are easier to read from across the room: "45", and "2:00" for long rests.
+        function restClockText() {
+            const s = Math.max(0, activeWorkout.restRemainingSeconds);
+            return s < 100 ? `${s}` : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+        }
+
+        // The moving preview of the next exercise, with the word the coach will say for each move.
+        function updateRestPreview() {
+            StageAnim.draw();
+            const pill = $('preview-move');
+            const ex = StageAnim.ex;
+            if (!pill || !ex) return;
+            const demo = demoPosition(ex, nowMs());
+            if (!demo) return;
+            const phase = demo.settled ? { key: 'go', label: 'Get ready' } : getCadencePhase(demo.p * 100, demoPace(ex), ex);
+            const state = phase.key + phase.label;
+            if (pill.shownPhase === state) return;
+            pill.shownPhase = state;
+            pill.textContent = phase.label;
+            pill.className = `preview-move phase-${phase.key}`;
         }
 
         function updateRestUI() {
             const timeDisp = $('rest-countdown-display');
-            if (timeDisp) timeDisp.textContent = formatTime(activeWorkout.restRemainingSeconds);
+            if (timeDisp) timeDisp.textContent = restClockText();
+            const unit = $('rest-countdown-unit');
+            if (unit) unit.textContent = activeWorkout.restRemainingSeconds < 100 ? 'seconds' : 'minutes';
 
             const ring = $('rest-progress-ring');
             if (ring) {
@@ -20488,11 +20666,14 @@
             document.addEventListener('touchend', onFirstTap, { passive: true });
             document.addEventListener('click', onFirstTap);
 
-            // Reconnect Pulsoid heart rate if a token was saved.
-            if (getSavedPulsoidToken() && HAS_NAVIGATOR && navigator.onLine !== false) connectPulsoid();
+            // Connect to the heart rate monitor used last time.
+            updateHeartRateUI();
+            autoConnectHeartRate();
         });
 
+        // Keeps the two heart rate displays from showing at once.
         function updateWorkoutTabDot() {
+            updateHeartRatePill();
             const btn = $('tab-active');
             if (!btn) return;
             if (hasActiveWorkout()) btn.classList.add('is-live');
@@ -20563,8 +20744,11 @@
             profile.scheduleProgress = profile.scheduleProgress || {};
             if (!profile.scheduleProgress[tierId]) {
                 profile.scheduleProgress[tierId] = { currentWeek: 1, currentDay: 1, completedDays: [] };
+                // A dated plan picked after its first day starts on the day it is picked.
+                const planned = multiMonthPrograms[tierId].startDate;
+                if (planned && planned < todayIso()) profile.scheduleProgress[tierId].startDate = todayIso();
             }
-            scheduleViewingWeek = profile.scheduleProgress[tierId].currentWeek || 1;
+            scheduleViewingWeek = getProgramScheduleProgress(profile, tierId).currentWeek || 1;
             saveUserProfiles();
             announce(`Schedule: ${multiMonthPrograms[tierId].title}`);
             refreshCurrentTab();
@@ -20577,7 +20761,14 @@
             if (!p.scheduleProgress[tid]) {
                 p.scheduleProgress[tid] = { currentWeek: 1, currentDay: 1, completedDays: [] };
             }
-            return p.scheduleProgress[tid];
+            const progData = p.scheduleProgress[tid];
+            const start = getPlanStart(tid, progData);
+            if (start) {
+                const pos = planPosition(tid, start);
+                progData.currentWeek = pos.week;
+                progData.currentDay = pos.day;
+            }
+            return progData;
         }
 
         function getScheduleDays(prog) {
@@ -20647,6 +20838,7 @@
             resetHeartRateSession();
             startTotalTimer();
             Coach.unlock();
+            autoConnectHeartRate();
 
             const firstEx = currentExerciseData();
             preloadExerciseGif(firstEx);
@@ -20706,10 +20898,14 @@
         }
 
         function resetProgramSchedule(tierId) {
-            if (!confirm(`Reset your progress on "${multiMonthPrograms[tierId].title}" back to week 1, day 1?`)) return;
+            const dated = !!multiMonthPrograms[tierId].startDate;
+            if (!confirm(dated
+                ? `Start "${multiMonthPrograms[tierId].title}" again from today, ${formatPlanDate(todayIso())}? This clears the ticks. Your workout history stays.`
+                : `Reset your progress on "${multiMonthPrograms[tierId].title}" back to week 1, day 1?`)) return;
             const profile = getActiveUserProfile();
             profile.scheduleProgress = profile.scheduleProgress || {};
             profile.scheduleProgress[tierId] = { currentWeek: 1, currentDay: 1, completedDays: [] };
+            if (dated) profile.scheduleProgress[tierId].startDate = todayIso();
             scheduleViewingWeek = 1;
             saveUserProfiles();
             refreshCurrentTab();
@@ -20811,6 +21007,10 @@
                             </div>
                             <p class="meta clamp-2">${esc(s.desc)}</p>
                             <p class="meta">${esc(s.weeklySplit || '7-day plan')}</p>
+                            ${s.startDate && isSelected ? (() => {
+                                const from = getPlanStart(s.id, getProgramScheduleProgress(profile, s.id));
+                                return `<p class="meta">${formatPlanDate(from, true)} to ${formatPlanDate(planDayIso(from, s.durationWeeks, 7), true)}</p>`;
+                            })() : ''}
                             ${isSelected
                                 ? `<p><span class="pill pill-ok">Current schedule</span></p>`
                                 : `<button onclick="selectScheduleFromPicker('${s.id}')" class="btn btn-primary btn-block">Use this schedule</button>`}
@@ -20868,17 +21068,35 @@
             const today = templateDays.find(d => d.day === curDay) || templateDays[0];
             const todayDone = (progData.completedDays || []).includes(`${activeTier}_w${curWeek}_d${curDay}`);
 
+            // Dated plans: real dates everywhere, and the day changes with the calendar.
+            const start = getPlanStart(activeTier, progData);
+            const planState = start ? planPosition(activeTier, start).state : null;
+            const weekDay = `week ${curWeek}, day ${curDay}`;
+            let todayLine = `Today: ${weekDay}`;
+            if (planState === 'running') todayLine = `Today, ${formatPlanDate(todayIso())}: ${weekDay}`;
+            if (planState === 'before') todayLine = `Starts ${formatPlanDate(start)}: ${weekDay}`;
+            if (planState === 'after') todayLine = `Plan finished ${formatPlanDate(planDayIso(start, currentProg.durationWeeks, 7))}: ${weekDay}`;
+            let afterDone = '';
+            if (start && todayDone) {
+                const next = planPosition(activeTier, start, addDaysIso(todayIso(), 1));
+                const nextDay = templateDays.find(d => d.day === next.day);
+                afterDone = `<p class="meta">Done for today.${next.state === 'running' && nextDay ? ` Tomorrow: ${esc(nextDay.title)}` : ''}</p>`;
+            }
+            const dayLabel = (week, day) => (start ? formatPlanDate(planDayIso(start, week, day.day)) : shortDayName(day));
+            const doneButton = (label, again) => (start && todayDone ? afterDone
+                : `<button onclick="completeScheduledDay('${activeTier}', ${curWeek}, ${curDay})" class="btn ${label === 'Rest day done' ? 'btn-primary btn-lg' : 'btn-quiet'} btn-block">${todayDone ? again : label}</button>`);
+
             let content = `
                 <!-- Today -->
                 <section class="card card-hero">
                     <div class="stack-sm">
-                        <p class="meta">Today: week ${curWeek}, day ${curDay}${todayDone ? ' (done)' : ''}</p>
+                        <p class="meta">${todayLine}${todayDone ? ' (done)' : ''}</p>
                         <h2 class="h2">${esc(today.title)}</h2>
                         <p class="meta">${today.isRest ? 'Rest day' : `${esc(today.duration)}, ${plural(today.exercises.length, 'exercise')}, 5 s per rep`}</p>
                     </div>
                     ${today.isRest ? `
                         <p>No workout today. Tendons need about 48 hours to recover after slow, heavy loading.</p>
-                        <button onclick="completeScheduledDay('${activeTier}', ${curWeek}, ${curDay})" class="btn btn-primary btn-lg btn-block">Rest day done</button>
+                        ${doneButton('Rest day done', 'Rest day done')}
                     ` : `
                         <ol class="exlist">
                             ${today.exercises.map(eid => {
@@ -20890,15 +21108,16 @@
                         <button onclick="startScheduledWorkout('${activeTier}', ${curWeek}, ${curDay})" class="btn btn-primary btn-lg btn-block">
                             ${icon('play')}<span>Start today's workout</span>
                         </button>
-                        <button onclick="completeScheduledDay('${activeTier}', ${curWeek}, ${curDay})" class="btn btn-quiet btn-block">
-                            ${todayDone ? 'Go to the next day' : 'Mark as done without starting'}
-                        </button>
+                        ${doneButton('Mark as done without starting', 'Go to the next day')}
                     `}
                 </section>
 
                 <!-- This week -->
                 <div class="row section-title">
-                    <h2 class="h2">Week ${viewingWeek} of ${currentProg.durationWeeks}</h2>
+                    <div>
+                        <h2 class="h2">Week ${viewingWeek} of ${currentProg.durationWeeks}</h2>
+                        ${start ? `<p class="meta">${formatPlanDate(planDayIso(start, viewingWeek, 1))} to ${formatPlanDate(planDayIso(start, viewingWeek, 7), true)}</p>` : ''}
+                    </div>
                     <div class="row-start" style="gap:8px">
                         <button onclick="changeScheduleWeek(-1)" class="icon-btn" aria-label="Previous week" ${viewingWeek <= 1 ? 'disabled style="opacity:.3"' : ''}>${icon('left')}</button>
                         <button onclick="changeScheduleWeek(1)" class="icon-btn" aria-label="Next week" ${viewingWeek >= currentProg.durationWeeks ? 'disabled style="opacity:.3"' : ''}>${icon('right')}</button>
@@ -20910,14 +21129,14 @@
             templateDays.forEach(day => {
                 const dayKey = `${activeTier}_w${viewingWeek}_d${day.day}`;
                 const isCompleted = (progData.completedDays || []).includes(dayKey);
-                const isToday = (viewingWeek === curWeek && day.day === curDay);
+                const isToday = (viewingWeek === curWeek && day.day === curDay && (!start || planState === 'running'));
                 const tag = plainText(day.tag);
 
                 content += `
                     <li class="day ${isToday ? 'is-today' : ''} ${isCompleted ? 'is-done' : ''} ${day.isRest ? 'is-rest' : ''}">
                         <button class="day-check" onclick="toggleScheduledDayCompleted('${activeTier}', ${viewingWeek}, ${day.day}, event)" aria-label="${isCompleted ? 'Mark as not done' : 'Mark as done'}">${icon('check')}</button>
                         <div class="grow">
-                            <p class="day-when">${esc(shortDayName(day))}${isToday ? ', today' : ''}</p>
+                            <p class="day-when">${esc(dayLabel(viewingWeek, day))}${isToday ? ', today' : ''}</p>
                             <p class="day-title">${esc(day.title)}</p>
                             <p class="meta truncate">${day.isRest ? 'Rest' : `${esc(day.duration)}, ${esc(tag)}`}</p>
                         </div>
@@ -20943,9 +21162,17 @@
                         <div class="progress"><span style="width:${percentCompleted}%"></span></div>
                         <p class="meta">${completedDaysCount} of ${totalProgramDays} days done (${percentCompleted}%)</p>
                     </div>
+                    ${start ? `
+                    <div class="setting">
+                        <div>
+                            <p class="label">First day</p>
+                            <p class="meta">Last day: ${formatPlanDate(planDayIso(start, currentProg.durationWeeks, 7), true)}</p>
+                        </div>
+                        <input type="date" id="plan-start-input" class="field field-date" value="${start}" onchange="setPlanStart('${activeTier}', this.value)" aria-label="First day of the plan">
+                    </div>` : ''}
                     <button onclick="openSchedulesPickerModal()" class="btn btn-block">Change schedule (${Object.keys(multiMonthPrograms).filter(k => !["beginner","intermediate","advanced"].includes(k)).length} to choose from)</button>
                     <button onclick="refreshProgramsAndApp(this)" class="btn btn-block update-btn">🔄 Refresh Programs &amp; App</button>
-                    <button onclick="resetProgramSchedule('${activeTier}')" class="btn btn-plain btn-sm btn-block">Reset progress</button>
+                    <button onclick="resetProgramSchedule('${activeTier}')" class="btn btn-plain btn-sm btn-block">${start ? 'Start again from today' : 'Reset progress'}</button>
                 </section>
             `;
 
@@ -21156,7 +21383,7 @@
         // ==========================================
         // VIEW: ACTIVE WORKOUT
         // ==========================================
-        function workoutHeaderHtml(withChips = true) {
+        function workoutHeaderHtml() {
             const total = activeWorkout.exercises.length;
             const steps = activeWorkout.exercises.map((_, i) => (
                 `<span class="${i < activeWorkout.currentExIndex ? 'is-done' : (i === activeWorkout.currentExIndex ? 'is-now' : '')}"></span>`
@@ -21171,15 +21398,11 @@
                     <span id="active-workout-total-timer" class="num" style="font-size:22px" aria-label="Time elapsed">${formatTime(activeWorkout.totalElapsedSeconds)}</span>
                 </div>
                 <div class="steps">${steps}</div>
-                ${withChips ? `<div class="row">${workoutChipsHtml()}</div>` : ''}
             `;
         }
 
-        function workoutChipsHtml() {
-            return `
-                ${heartRateChipHtml()}
-                <button onclick="triggerAirPlay()" class="airplay-btn" aria-label="AirPlay to Apple TV">${icon('airplay')}<span>AirPlay TV</span></button>
-            `;
+        function airPlayChipHtml() {
+            return `<button onclick="triggerAirPlay()" class="airplay-btn" aria-label="AirPlay to Apple TV">${icon('airplay')}<span>AirPlay TV</span></button>`;
         }
 
         function renderActiveWorkoutView(container) {
@@ -21221,7 +21444,7 @@
 
             container.innerHTML = `
                 <div class="screen workout">
-                    ${workoutHeaderHtml(false)}
+                    ${workoutHeaderHtml()}
 
                     <div class="stage">
                         <img id="stage-img" src="${esc(exData.gifUrl || 'animations/goblet_squat.gif')}" alt="${esc(exData.name)} demonstration" onerror="onAnimationError(this)">
@@ -21239,7 +21462,7 @@
                                 <p class="meta">Timer and tempo are stopped</p>
                             </div>
                         ` : ''}
-                        <div class="stage-chips">${workoutChipsHtml()}</div>
+                        <div class="stage-chips">${airPlayChipHtml()}</div>
                     </div>
 
                     <div class="row" style="align-items:flex-start">
@@ -21266,6 +21489,7 @@
                             <div class="grow stack-sm">
                                 <p class="phase phase-lower">Get ready</p>
                                 <p class="meta">Set ${activeWorkout.currentSet} of ${activeWorkout.sets}, <span id="getready-reps-text">${targetText(exData.id, activeWorkout.targetReps)}</span>${isHold ? '' : ` at ${activeWorkout.repSpeedSeconds.toFixed(1)} s each`}. Listen for the coach.</p>
+                                ${heartRateChipHtml()}
                             </div>
                         </div>
                         ` : `
@@ -21283,6 +21507,7 @@
                             <div class="grow stack-sm">
                                 <p id="cadence-phase-label" class="phase phase-${phase.key}">${phase.label}</p>
                                 <p id="cadence-phase-detail" class="meta">${phase.detail}</p>
+                                ${heartRateChipHtml()}
                             </div>
                         </div>
                         `}
@@ -21341,60 +21566,67 @@
             const nextExData = nextExId ? (exercisesDB.find(e => e.id === nextExId) || currentExData) : null;
             const C = RING_CIRCUMFERENCE;
 
+            const target = nextExData ? repControlTarget() : null;
+            const seconds = !!target && repLimits(target.exId).unit === 's';
+
             container.innerHTML = `
                 <div class="screen workout">
                     ${workoutHeaderHtml()}
 
-                    <div style="text-align:center" class="stack-sm">
-                        <h2 class="h1">${activeWorkout.isPaused ? 'Rest paused' : 'Rest'}</h2>
-                        <p class="meta">The next set starts when the countdown ends</p>
-                    </div>
-
-                    <div class="dial dial-rest">
-                        <svg viewBox="0 0 100 100">
-                            <circle class="track" cx="50" cy="50" r="46"/>
-                            <circle id="rest-progress-ring" class="rest-circle" cx="50" cy="50" r="46" stroke-dasharray="${C.toFixed(2)}" stroke-dashoffset="0"/>
-                        </svg>
-                        <div class="dial-center">
-                            <span class="num" id="rest-countdown-display">${formatTime(activeWorkout.restRemainingSeconds)}</span>
+                    <div class="card">
+                        <div class="tempo">
+                            <div class="dial dial-rest">
+                                <svg viewBox="0 0 100 100">
+                                    <circle class="track" cx="50" cy="50" r="46"/>
+                                    <circle id="rest-progress-ring" class="rest-circle" cx="50" cy="50" r="46" stroke-dasharray="${C.toFixed(2)}" stroke-dashoffset="0"/>
+                                </svg>
+                                <div class="dial-center">
+                                    <span class="num" id="rest-countdown-display">${restClockText()}</span>
+                                    <span class="meta" id="rest-countdown-unit">${activeWorkout.restRemainingSeconds < 100 ? 'seconds' : 'minutes'}</span>
+                                </div>
+                            </div>
+                            <div class="grow stack-sm">
+                                <p class="phase phase-lift">${activeWorkout.isPaused ? 'Rest paused' : 'Rest'}</p>
+                                <div class="rest-adjust">
+                                    <button onclick="adjustBreakTime(-5)" class="btn btn-sm" aria-label="5 seconds less rest">${icon('minus')}<span>5 s</span></button>
+                                    <button onclick="adjustBreakTime(5)" class="btn btn-sm" aria-label="5 seconds more rest">${icon('plus')}<span>5 s</span></button>
+                                </div>
+                                ${heartRateChipHtml()}
+                            </div>
                         </div>
                     </div>
 
-                    <div class="hud-actions" style="grid-template-columns:1fr 1fr">
-                        <button onclick="adjustBreakTime(-5)" class="btn btn-lg">${icon('minus')}<span>5 s</span></button>
-                        <button onclick="adjustBreakTime(5)" class="btn btn-lg">${icon('plus')}<span>5 s</span></button>
-                    </div>
-                    <p class="meta" style="text-align:center">Rest length is remembered: <span id="rest-default-display">${rememberedDefaultRest} s</span></p>
-
-                    <div class="card ${nextExData ? '' : 'row-start'}">
-                        ${nextExData ? `
-                            <div class="row-start">
-                                <img class="ex-thumb" style="width:64px;height:64px" src="${esc(nextExData.gifUrl || '')}" alt="">
-                                <div class="grow">
-                                    <p class="meta">Up next</p>
-                                    <p class="h3">${esc(nextExData.name)}</p>
-                                    <p class="meta">Set ${nextSetNum} of ${activeWorkout.sets}, <span id="next-reps-text">${targetText(repControlTarget().exId, repControlTarget().reps)}</span>${usesWeight(nextExData) ? `, <span id="next-weight-text">${getExerciseWeight(nextExData.id)} kg</span>` : ''}</p>
-                                    ${nextExData.equipment ? `<p class="meta" style="margin-top:2px">${esc(nextExData.equipment)}</p>` : ''}
-                                </div>
-                                <button onclick="speakExerciseInstructions('${nextExData.id}')" class="icon-btn" aria-label="Hear how to do the next exercise">${icon('sound')}</button>
-                            </div>
-                            ${nextExData.desc ? `<p style="font-size:14px;line-height:1.45;margin-top:10px;color:var(--text)">${esc(nextExData.desc)}</p>` : ''}
-                            <div class="setting">
-                                <p class="label">Reps</p>
-                                ${stepperHtml(`<span id="next-reps-display">${repControlTarget().reps}${repLimits(repControlTarget().exId).unit === 's' ? '<small> s</small>' : ''}</span>`, 'adjustRepTarget(-1)', 'adjustRepTarget(1)', repLimits(repControlTarget().exId).unit === 's' ? 'hold time' : 'reps')}
-                            </div>
-                            ${usesWeight(nextExData) ? `
-                            <div class="setting">
-                                <p class="label">Weight</p>
-                                ${stepperHtml(`<span id="next-weight-display">${getExerciseWeight(nextExData.id)}<small> kg</small></span>`, 'adjustWeight(-2)', 'adjustWeight(2)', 'weight')}
-                            </div>` : ''}
-                        ` : `
+                    ${nextExData ? `
+                    <div class="card">
+                        <div class="stage stage-preview">
+                            <img id="stage-img" src="${esc(nextExData.gifUrl || '')}" alt="${esc(nextExData.name)} demonstration" onerror="onAnimationError(this)">
+                            ${exerciseHasPhases(nextExData) || isHoldExercise(nextExData) ? `<span id="preview-move" class="preview-move"></span>` : ''}
+                            <span class="preview-move preview-what">${sameExercise ? 'Same again' : 'Up next'}</span>
+                            <div class="stage-chips">${airPlayChipHtml()}</div>
+                        </div>
+                        <div class="row">
                             <div class="grow">
-                                <p class="meta">Up next</p>
-                                <p class="h3">That was the last set</p>
+                                <h2 class="h2">${esc(nextExData.name)}</h2>
+                                <p class="meta">Set ${nextSetNum} of ${activeWorkout.sets}, <span id="next-reps-text">${targetText(target.exId, target.reps)}</span>${usesWeight(nextExData) ? `, <span id="next-weight-text">${getExerciseWeight(nextExData.id)} kg</span>` : ''}</p>
                             </div>
-                        `}
+                            <button onclick="speakExerciseInstructions('${nextExData.id}')" class="icon-btn" aria-label="Hear how to do the next exercise">${icon('sound')}</button>
+                        </div>
+                        ${nextExData.desc ? `<p style="font-size:14px;line-height:1.45">${esc(nextExData.desc)}</p>` : ''}
+                        ${nextExData.equipment ? `<p class="meta">${esc(nextExData.equipment)}</p>` : ''}
+                        <div class="setting">
+                            <p class="label">${seconds ? 'Hold time' : 'Reps'}</p>
+                            ${stepperHtml(`<span id="next-reps-display">${target.reps}${seconds ? '<small> s</small>' : ''}</span>`, 'adjustRepTarget(-1)', 'adjustRepTarget(1)', seconds ? 'hold time' : 'reps')}
+                        </div>
+                        ${usesWeight(nextExData) ? `
+                        <div class="setting">
+                            <p class="label">Weight</p>
+                            ${stepperHtml(`<span id="next-weight-display">${getExerciseWeight(nextExData.id)}<small> kg</small></span>`, 'adjustWeight(-2)', 'adjustWeight(2)', 'weight')}
+                        </div>` : ''}
                     </div>
+                    ` : `
+                    <div class="card"><p class="h3">That was the last set</p></div>
+                    `}
+                    <p class="meta" style="text-align:center">Rest length is remembered: <span id="rest-default-display">${rememberedDefaultRest} s</span></p>
 
                     <div class="row">
                         ${activeWorkout.isPaused
@@ -21408,6 +21640,10 @@
                     </div>
                 </div>
             `;
+            if (nextExData) {
+                StageAnim.attach(nextExData);
+                updateRestPreview();
+            }
             updateRestUI();
         }
 
@@ -21908,16 +22144,113 @@
             }, 2000);
         }
 
-        async function subscribeToHeartRate(device) {
+        // attempt: a token from newHeartRateAttempt(). A newer attempt (or Disconnect) makes older ones give up.
+        async function subscribeToHeartRate(device, attempt) {
+            const check = () => {
+                if (attempt === HeartRate.attempt) return;
+                try { device.gatt.disconnect(); } catch (e) {}
+                throw new Error('cancelled');
+            };
             const server = await device.gatt.connect();
+            check();
             const service = await server.getPrimaryService(HEART_RATE_SERVICE);
             const characteristic = await service.getCharacteristic(HEART_RATE_MEASUREMENT);
+            check();
             characteristic.addEventListener('characteristicvaluechanged', onHeartRateNotification);
             await characteristic.startNotifications();
+            check();
             HeartRate.characteristic = characteristic;
             HeartRate.status = 'on';
             HeartRate.source = 'bluetooth';
             startStaleTimer(8000);
+        }
+
+        function newHeartRateAttempt() {
+            HeartRate.attempt = (HeartRate.attempt || 0) + 1;
+            return HeartRate.attempt;
+        }
+
+        const pauseFor = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+
+        function withTimeout(promise, ms) {
+            return Promise.race([promise, pauseFor(ms).then(() => { throw new Error('timed out'); })]);
+        }
+
+        // The monitor used last time, so the app can connect to it by itself.
+        const STORAGE_KEY_HR_MONITOR = 'dumbbell_hr_monitor';
+
+        function getRememberedMonitor() {
+            try { return JSON.parse(localStorage.getItem(STORAGE_KEY_HR_MONITOR) || 'null'); } catch (e) { return null; }
+        }
+
+        function rememberMonitor(device) {
+            try { localStorage.setItem(STORAGE_KEY_HR_MONITOR, JSON.stringify({ id: device.id || '', name: device.name || '' })); } catch (e) {}
+        }
+
+        function forgetMonitor() {
+            disconnectHeartRateMonitor();
+            try { localStorage.removeItem(STORAGE_KEY_HR_MONITOR); } catch (e) {}
+            updateHeartRateUI();
+        }
+
+        // Browsers with getDevices() hand back monitors the user allowed before, with no chooser and no tap.
+        async function findRememberedDevice() {
+            const saved = getRememberedMonitor();
+            if (!saved || !isHeartRateSupported()) return null;
+            if (HeartRate.device) return HeartRate.device;
+            if (typeof navigator.bluetooth.getDevices !== 'function') return null;
+            const list = await navigator.bluetooth.getDevices().catch(() => []);
+            return list.find(d => d.id === saved.id) || list.find(d => d.name && d.name === saved.name) || null;
+        }
+
+        // Chrome only connects to a remembered device after it has heard it nearby.
+        async function waitUntilNearby(device) {
+            if (typeof device.watchAdvertisements !== 'function') return;
+            const stop = typeof AbortController === 'function' ? new AbortController() : null;
+            const heard = new Promise(resolve => device.addEventListener('advertisementreceived', resolve, { once: true }));
+            const watching = device.watchAdvertisements(stop ? { signal: stop.signal } : undefined).then(() => heard, () => {});
+            await Promise.race([watching, pauseFor(10000)]);
+            if (stop) stop.abort();
+        }
+
+        async function keepConnecting(device, status) {
+            const attempt = newHeartRateAttempt();
+            HeartRate.device = device;
+            HeartRate.deviceName = device.name || (getRememberedMonitor() || {}).name || 'Heart rate monitor';
+            HeartRate.status = status;
+            HeartRate.bpm = null;
+            updateHeartRateUI();
+            for (let round = 1; round <= 10; round++) {
+                try {
+                    if (status === 'connecting') await waitUntilNearby(device);
+                    if (attempt !== HeartRate.attempt) return;
+                    // A Fitbit can take up to 30 seconds to agree to share.
+                    await withTimeout(subscribeToHeartRate(device, attempt), 40000);
+                    updateHeartRateUI();
+                    return;
+                } catch (e) {}
+                if (attempt !== HeartRate.attempt) return;
+                try { device.gatt.disconnect(); } catch (e) {}      // drop a half-made connection before trying again
+                await pauseFor(Math.min(8000, round * 1500));
+                if (attempt !== HeartRate.attempt) return;
+            }
+            newHeartRateAttempt();
+            HeartRate.status = 'off';
+            updateHeartRateUI();
+        }
+
+        // Called when the app opens, comes back on screen, and at the start of every workout and rest.
+        async function autoConnectHeartRate() {
+            if (HeartRate.status !== 'off' || HeartRate.userDisconnected || !isAppVisible()) return;
+            if (getRememberedMonitor() && isHeartRateSupported()) {
+                const device = await findRememberedDevice();
+                if (device && HeartRate.status === 'off') {
+                    if (HeartRate.device !== device) device.addEventListener('gattserverdisconnected', onHeartRateDisconnected);
+                    keepConnecting(device, 'connecting');
+                }
+                return;
+            }
+            if (getSavedPulsoidToken() && HAS_NAVIGATOR && navigator.onLine !== false) connectPulsoid();
         }
 
         // Names that heart rate broadcasters use. Some (watches especially) don't list the
@@ -21932,9 +22265,9 @@
                 showModal('Heart rate monitor', heartRateUnsupportedText());
                 return;
             }
-            if (HeartRate.status === 'connecting') return;
             if (HeartRate.source === 'pulsoid') disconnectPulsoid();
 
+            const attempt = newHeartRateAttempt();
             let picked = false;
             try {
                 HeartRate.status = 'connecting';
@@ -21953,9 +22286,13 @@
                 HeartRate.deviceName = device.name || 'Heart rate monitor';
                 device.addEventListener('gattserverdisconnected', onHeartRateDisconnected);
 
-                await subscribeToHeartRate(device);
+                await withTimeout(subscribeToHeartRate(device, attempt), 60000);
+                rememberMonitor(device);
+                closeHeartRateSetup();
                 announce('Heart rate monitor connected', 'hr_connected');
             } catch (err) {
+                if (attempt !== HeartRate.attempt) return;
+                newHeartRateAttempt();
                 HeartRate.status = 'off';
                 HeartRate.bpm = null;
                 HeartRate.device = null;
@@ -21964,13 +22301,13 @@
                 } else if (err && (err.name === 'NotFoundError' || /service/i.test(err.message || ''))) {
                     showModal('Not a heart rate sensor', 'That device does not send heart rate. Pick the broadcaster (for example HeartBLE, HeartCast or your Fitbit) or your chest strap.');
                 } else {
-                    showModal('Could not connect', 'Make sure the monitor is on and broadcasting, and not connected to another app, then try again. Watches only broadcast while their broadcast or "share heart rate" mode is running.');
+                    showModal('Could not connect', 'Check that sharing is on, that no other app is using the monitor, and try again. For a Fitbit Air: Google Health app, device icon, Fitbit Air, Share heart rate, then switch on Always visible.');
                 }
             }
             updateHeartRateUI();
         }
 
-        async function onHeartRateDisconnected() {
+        function onHeartRateDisconnected() {
             HeartRate.bpm = null;
             HeartRate.characteristic = null;
             if (HeartRate.userDisconnected || !HeartRate.device) {
@@ -21978,21 +22315,9 @@
                 updateHeartRateUI();
                 return;
             }
-
-            // The strap dropped out (out of range, lost skin contact). Try to get it back.
-            HeartRate.status = 'reconnecting';
-            updateHeartRateUI();
-            for (let attempt = 1; attempt <= 4; attempt++) {
-                await new Promise(resolve => setTimeout(resolve, attempt * 1500));
-                if (HeartRate.userDisconnected || !HeartRate.device) break;
-                try {
-                    await subscribeToHeartRate(HeartRate.device);
-                    updateHeartRateUI();
-                    return;
-                } catch (e) {}
-            }
-            HeartRate.status = 'off';
-            updateHeartRateUI();
+            // The monitor dropped out (out of range, lost skin contact). Try to get it back.
+            // While a connection is still being made, that loop is already trying again.
+            if (HeartRate.status === 'on') keepConnecting(HeartRate.device, 'reconnecting');
         }
 
         function disconnectHeartRateMonitor() {
@@ -22001,6 +22326,7 @@
                 return;
             }
             HeartRate.userDisconnected = true;
+            newHeartRateAttempt();
             if (HeartRate.staleTimer) clearInterval(HeartRate.staleTimer);
             HeartRate.staleTimer = null;
             try {
@@ -22035,6 +22361,7 @@
             }
             if (typeof WebSocket === 'undefined') return;
             if (HeartRate.source === 'bluetooth') disconnectHeartRateMonitor();
+            HeartRate.userDisconnected = false;
             try { localStorage.setItem(STORAGE_KEY_PULSOID, t); } catch (e) {}
 
             Pulsoid.token = t;
@@ -22108,6 +22435,7 @@
 
         function disconnectPulsoid() {
             Pulsoid.wanted = false;
+            HeartRate.userDisconnected = true;
             Pulsoid.failures = 0;
             clearTimeout(Pulsoid.retryTimer);
             if (Pulsoid.socket) { try { Pulsoid.socket.close(); } catch (e) {} }
@@ -22127,11 +22455,66 @@
 
         function connectPulsoidFromInput() {
             const input = $('pulsoid-token-input');
+            try { localStorage.removeItem(STORAGE_KEY_HR_MONITOR); } catch (e) {}
             connectPulsoid(input ? input.value : '');
         }
 
         function heartRateUnsupportedText() {
-            return 'This browser cannot use Bluetooth (Safari on iPhone, iPad and Mac cannot). Either open DumbbellFit in the free Bluefy browser on your iPhone, or Chrome on a Mac, PC or Android, or use Pulsoid, which works right here. The steps for Apple Watch and Fitbit are in Profile, under Heart rate.';
+            return 'This browser cannot use Bluetooth (Safari and Home Screen apps on iPhone cannot). Open DumbbellFit in the free Bluefy browser on your iPhone, or Chrome on a Mac, PC or Android, or use Pulsoid, which works right here.';
+        }
+
+        const BLUEFY_STORE_URL = 'https://apps.apple.com/app/id1492822055';
+
+        function appAddress() {
+            return (typeof location !== 'undefined' && location.origin && location.origin !== 'null') ? location.origin + location.pathname.replace(/dumbbell_workout_ios_app\.html$/, '') : '';
+        }
+
+        function openInBluefy() {
+            location.href = `bluefy://open?url=${appAddress()}`;
+        }
+
+        // Heart rate setup, written for the Fitbit Air.
+        function heartRateSetupHtml() {
+            const bt = isHeartRateSupported();
+            const address = appAddress().replace(/^https?:\/\//, '').replace(/\/$/, '');
+            return `
+                <div class="card">
+                    <h4 class="h3">1. Switch on sharing, once</h4>
+                    <p class="meta" style="font-size:14px">In the <b style="color:var(--text)">Google Health</b> app, tap the device icon at the top left, then <b style="color:var(--text)">Fitbit Air</b>, then <b style="color:var(--text)">Share heart rate</b>. Switch on <b style="color:var(--text)">Always visible</b>.</p>
+                </div>
+                ${bt ? `
+                <div class="card">
+                    <h4 class="h3">2. Connect</h4>
+                    <p class="meta" style="font-size:14px">Pick your Fitbit in the list and accept if your phone asks to pair. The first pulse can take 30 seconds. After this, the app connects by itself.</p>
+                    <button onclick="connectHeartRateMonitor()" class="btn btn-primary btn-block">${icon('heart')}<span>Connect Fitbit Air</span></button>
+                    <button onclick="connectHeartRateMonitor(true)" class="btn btn-plain btn-sm btn-block">Not in the list? Show all devices</button>
+                </div>` : `
+                <div class="card">
+                    <h4 class="h3">2. Free: use the Bluefy browser</h4>
+                    <p class="meta" style="font-size:14px">Apple blocks Bluetooth in Safari and Home Screen apps. Bluefy is a free browser that allows it. Open DumbbellFit there, then tap the heart.</p>
+                    <div class="hud-actions" style="grid-template-columns:1fr 1fr">
+                        <button onclick="window.open(BLUEFY_STORE_URL, '_blank')" class="btn btn-soft">Get Bluefy</button>
+                        <button onclick="openInBluefy()" class="btn btn-primary">Open in Bluefy</button>
+                    </div>
+                    <p class="meta">Or type this address in Bluefy: <b style="color:var(--text);overflow-wrap:anywhere">${esc(address)}</b>. Bluefy keeps its own history and weights.</p>
+                </div>
+                <div class="card">
+                    <h4 class="h3">Or stay in this app: Pulsoid</h4>
+                    <p class="meta" style="font-size:14px">Pulsoid passes your pulse on over the internet. It needs a paid plan (2-week free trial). Connect the Fitbit in the Pulsoid app, then paste your token in Profile.</p>
+                    <button onclick="closeHeartRateSetup(); switchTab('profile'); const c = $('hr-card'); if (c) c.scrollIntoView();" class="btn btn-soft btn-block">Paste a Pulsoid token</button>
+                </div>`}`;
+        }
+
+        function openHeartRateSetup() {
+            const modal = $('hr-setup-modal');
+            if (!modal) return;
+            $('hr-setup-body').innerHTML = heartRateSetupHtml();
+            modal.classList.remove('hidden');
+        }
+
+        function closeHeartRateSetup() {
+            const modal = $('hr-setup-modal');
+            if (modal) modal.classList.add('hidden');
         }
 
         function heartRateGuidesHtml() {
@@ -22148,22 +22531,23 @@
                     <ol class="steps-guide">
                         <li><span class="n">1</span><div>Install <b>HeartBLE</b> on the watch. It sends heart rate straight from the watch. (HeartCast sends it from the iPhone, so it only works when DumbbellFit runs on another device, such as a Mac.)</div></li>
                         <li><span class="n">2</span><div>On iPhone, open DumbbellFit in the free <b>Bluefy</b> browser (Safari has no Bluetooth). On a Mac, use Chrome.</div></li>
-                        <li><span class="n">3</span><div>Start HeartBLE on the watch, then tap <b>Connect Bluetooth monitor</b> and choose it.</div></li>
+                        <li><span class="n">3</span><div>Start HeartBLE on the watch, then tap <b>Connect another monitor</b> and choose it.</div></li>
                     </ol>
                 </details>
                 <details class="help">
-                    <summary>Fitbit Air, Charge 6 or Pixel Watch</summary>
-                    <ol class="steps-guide">
-                        <li><span class="n">1</span><div>Open DumbbellFit in the free <b>Bluefy</b> browser on iPhone, or Chrome on a Mac, PC or Android.</div></li>
-                        <li><span class="n">2</span><div><b>Fitbit Air:</b> in the Google Health app, tap Connections, your Air, then <b>Share heart rate</b>. <b>Charge 6:</b> swipe down and tap <b>HR on equipment</b>.</div></li>
-                        <li><span class="n">3</span><div>Tap <b>Connect Bluetooth monitor</b> here and pick the Fitbit. Accept the sharing request in the Google Health app or on the tracker.</div></li>
-                    </ol>
-                    <p class="meta" style="font-size:13px">Google says sharing works with apps that use the standard Bluetooth heart rate profile, but not with every app. If the Fitbit does not appear, try <b>Show all devices</b>.</p>
+                    <summary>Charge 6 or Pixel Watch</summary>
+                    <p class="meta" style="margin-top:8px;font-size:14px">On the Charge 6, swipe down and tap <b>HR on equipment</b>, then connect here. Needs Bluefy on iPhone, or Chrome on a Mac, PC or Android.</p>
                 </details>
                 <details class="help">
                     <summary>Chest strap (Polar, Garmin, Wahoo, Peloton)</summary>
-                    <p class="meta" style="margin-top:8px;font-size:14px">Put the strap on, then tap <b>Connect Bluetooth monitor</b>. Needs Bluefy on iPhone, or Chrome on a Mac, PC or Android.</p>
+                    <p class="meta" style="margin-top:8px;font-size:14px">Put the strap on, then tap <b>Connect another monitor</b>. Needs Bluefy on iPhone, or Chrome on a Mac, PC or Android.</p>
                 </details>`;
+        }
+
+        // Short name for the chip: "Fitbit" rather than "Google Fitbit Air".
+        function monitorShortName() {
+            const name = (getRememberedMonitor() || {}).name || '';
+            return /fitbit/i.test(name) ? 'Fitbit' : (name && name.length <= 12 ? name : 'monitor');
         }
 
         function heartRateChipInner() {
@@ -22174,9 +22558,9 @@
                 const zone = getHeartRateZone(HeartRate.bpm, getMaxHeartRate());
                 return `${icon('heart')}<span class="hr-bpm num">${HeartRate.bpm}</span><span class="hr-unit">bpm<br><b class="hr-zone-${zone.id}">${zone.label}</b></span>`;
             }
-            if (HeartRate.status === 'connecting') return `${icon('heart')}<span>Connecting</span>`;
+            if (HeartRate.status === 'connecting') return `${icon('heart')}<span>Finding ${HeartRate.source === 'pulsoid' ? 'Pulsoid' : monitorShortName()}</span>`;
             if (HeartRate.status === 'reconnecting') return `${icon('heart')}<span>Reconnecting</span>`;
-            return `${icon('heart')}<span>Connect heart rate</span>`;
+            return `${icon('heart')}<span>Connect ${getRememberedMonitor() ? monitorShortName() : 'heart rate'}</span>`;
         }
 
         function heartRateChipHtml() {
@@ -22184,19 +22568,44 @@
             return `<button id="hr-chip" class="hr-chip ${live ? 'is-live' : ''}" onclick="onHeartRateChipTap()" aria-label="Heart rate">${heartRateChipInner()}</button>`;
         }
 
+        // The small heart in the bar at the top, on every screen. The workout screen has the large one.
+        function updateHeartRatePill() {
+            const pill = $('hr-pill');
+            if (!pill) return;
+            const live = HeartRate.status === 'on' && HeartRate.bpm !== null;
+            const busy = HeartRate.status !== 'off' && !live;
+            const zone = live ? getHeartRateZone(HeartRate.bpm, getMaxHeartRate()) : null;
+            pill.innerHTML = `${icon('heart')}<span class="num">${live ? HeartRate.bpm : '--'}</span>`;
+            pill.className = `hr-pill ${live ? `is-live hr-zone-${zone.id}` : ''} ${busy ? 'is-busy' : ''} ${currentTab === 'active' && hasActiveWorkout() ? 'hidden' : ''}`;
+            if (pill.setAttribute) pill.setAttribute('aria-label', live ? `Heart rate ${HeartRate.bpm}, ${zone.label}` : 'Heart rate: not connected');
+        }
+
         function onHeartRateChipTap() {
             if (HeartRate.status === 'off') {
-                if (getSavedPulsoidToken()) connectPulsoid();
-                else if (isHeartRateSupported()) connectHeartRateMonitor();
-                else showModal('Connect heart rate', heartRateUnsupportedText());
+                HeartRate.userDisconnected = false;
+                if (getRememberedMonitor() && isHeartRateSupported()) {
+                    // The chooser must open straight from the tap, so decide without waiting.
+                    if (HeartRate.device || typeof navigator.bluetooth.getDevices === 'function') reconnectFromTap();
+                    else connectHeartRateMonitor();
+                } else if (getSavedPulsoidToken()) connectPulsoid();
+                else openHeartRateSetup();
             } else if (HeartRate.status === 'on') {
                 const max = getMaxHeartRate();
                 showModal(HeartRate.deviceName || 'Heart rate monitor',
-                    `Zones for a max heart rate of ${max}: Tendon recovery under ${Math.round(max * 0.6)}, Aerobic ${Math.round(max * 0.6)} to ${Math.round(max * 0.8) - 1}, Anaerobic ${Math.round(max * 0.8)} and up. Change the max heart rate or disconnect in Profile.`);
+                    `${HeartRate.bpm === null ? 'Connected, waiting for the first pulse. A Fitbit can take 30 seconds. ' : ''}Zones for a max heart rate of ${max}: Tendon recovery under ${Math.round(max * 0.6)}, Aerobic ${Math.round(max * 0.6)} to ${Math.round(max * 0.8) - 1}, Anaerobic ${Math.round(max * 0.8)} and up. Change the max heart rate or disconnect in Profile.`);
+            } else {
+                openHeartRateSetup();      // taking long: show the steps again
             }
         }
 
+        async function reconnectFromTap() {
+            const device = await findRememberedDevice();
+            if (device) autoConnectHeartRate();
+            else openHeartRateSetup();     // the browser no longer knows it: connect again from the sheet
+        }
+
         function updateHeartRateUI() {
+            updateHeartRatePill();
             const chip = $('hr-chip');
             if (chip) {
                 chip.innerHTML = heartRateChipInner();
@@ -22222,6 +22631,7 @@
             const max = getMaxHeartRate();
             const bt = isHeartRateSupported();
             const savedToken = getSavedPulsoidToken();
+            const saved = getRememberedMonitor();
             let statusHtml;
 
             if (HeartRate.status === 'on') {
@@ -22243,16 +22653,18 @@
             } else {
                 statusHtml = `
                     <div class="stack">
-                        <p class="label">Bluetooth monitor</p>
-                        ${bt ? `
-                            <button onclick="connectHeartRateMonitor()" class="btn btn-primary btn-block">${icon('heart')}<span>Connect Bluetooth monitor</span></button>
-                            <button onclick="connectHeartRateMonitor(true)" class="btn btn-plain btn-sm btn-block">Show all devices</button>
-                        ` : `<p class="meta" style="font-size:14px">Not available in this browser. Open DumbbellFit in the free <b>Bluefy</b> browser on iPhone, or Chrome on a Mac, PC or Android, to use Bluetooth.</p>`}
+                        <p class="label">${bt && saved ? esc(saved.name || 'Bluetooth monitor') : 'Fitbit Air or another Bluetooth monitor'}</p>
+                        ${bt && saved ? `
+                            <p class="meta" style="font-size:14px">Connects by itself when you open the app or start a workout.</p>
+                            <button onclick="onHeartRateChipTap()" class="btn btn-primary btn-block">${icon('heart')}<span>Connect now</span></button>
+                            <button onclick="forgetMonitor()" class="btn btn-plain btn-sm btn-block">Forget this monitor</button>
+                        ` : `<button onclick="openHeartRateSetup()" class="btn btn-primary btn-block">${icon('heart')}<span>Set up Fitbit Air</span></button>`}
+                        ${bt ? `<button onclick="connectHeartRateMonitor()" class="btn btn-plain btn-sm btn-block">Connect another monitor</button>` : ''}
                     </div>
                     <div class="stack" style="border-top:1px solid var(--line);padding-top:12px">
-                        <p class="label">Pulsoid (Apple Watch, works in Safari)</p>
+                        <p class="label">Pulsoid (Fitbit Air or Apple Watch, works in this app)</p>
                         <input id="pulsoid-token-input" class="field" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste your Pulsoid token" value="${esc(savedToken)}">
-                        <button onclick="connectPulsoidFromInput()" class="btn ${bt ? '' : 'btn-primary'} btn-block">${icon('heart')}<span>Connect Pulsoid</span></button>
+                        <button onclick="connectPulsoidFromInput()" class="btn btn-block">${icon('heart')}<span>Connect Pulsoid</span></button>
                         ${savedToken ? `<button onclick="forgetPulsoidToken()" class="btn btn-plain btn-sm btn-block">Forget token</button>` : ''}
                     </div>`;
             }
@@ -22648,7 +23060,7 @@
                             <span class="tile">${sched.icon || '🏋️'}</span>
                             <div class="grow">
                                 <p style="font-weight:700">${esc(sched.title)}</p>
-                                <p class="meta">Week ${progData.currentWeek || 1} of ${sched.durationWeeks}, day ${progData.currentDay || 1}</p>
+                                <p class="meta">Week ${progData.currentWeek || 1} of ${sched.durationWeeks}, day ${progData.currentDay || 1}${sched.startDate ? ` (${formatPlanDate(todayIso())})` : ''}</p>
                             </div>
                         </div>
                         <div class="stack-sm">
