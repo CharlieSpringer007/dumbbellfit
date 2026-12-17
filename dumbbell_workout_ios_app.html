@@ -426,13 +426,8 @@
         .hr-zone-in { color: var(--lift); }
         .hr-zone-above { color: var(--hold); }
         .hr-zone-high, .hr-zone-low { color: var(--danger); }
-        .hr-alert { flex: none; padding: 12px 16px; background: #5c1210; color: #fff; font-size: 14px; line-height: 1.4; }
-        .hr-alert > * + * { margin-top: 6px; }
-        .hr-alert .h3 { font-size: 18px; }
-        .hr-alert-actions { display: flex; gap: 8px; margin-top: 10px; }
-        .hr-alert .btn { min-height: 44px; flex: 1; }
-        .hr-alert .btn-alert { background: #fff; color: #5c1210; }
-        .hr-alert .btn-alert-quiet { background: rgba(255, 255, 255, .16); color: #fff; }
+        .hr-alert { flex: none; padding: 8px 16px 10px; background: #8c1d18; color: #fff; font-size: 13px; line-height: 1.35; }
+        .hr-alert .h3 { font-size: 17px; }
         @keyframes beat { 0%, 100% { transform: scale(1); } 15% { transform: scale(1.25); } 30% { transform: scale(1); } }
 
         .big-time { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-weight: 700; font-size: 76px; line-height: 1; letter-spacing: -0.02em; text-align: center; padding: 20px 0; }
@@ -20527,7 +20522,6 @@
             activeWorkout.restTimerId = setInterval(() => {
                 if (!activeWorkout.isRestMode || activeWorkout.isPaused) return;
 
-                if (isRestHeld() && activeWorkout.restRemainingSeconds <= 11) { updateRestUI(); return; }
                 if (activeWorkout.restRemainingSeconds > 1) {
                     activeWorkout.restRemainingSeconds--;
                     coachRestTick(activeWorkout.restRemainingSeconds);
@@ -20641,8 +20635,7 @@
         }
 
         function restTitle() {
-            if (activeWorkout.isPaused) return 'Paused';
-            return isRestHeld() ? 'Recover' : 'Rest';
+            return activeWorkout.isPaused ? 'Paused' : 'Rest';
         }
 
         // Plain seconds are easier to read from across the room: "45", and "2:00" for long rests.
@@ -22074,7 +22067,6 @@
         const HR_HIGH_AFTER_MS = 5000;     // long enough to skip a single wrong reading
         const HR_LOW_AFTER_MS = 20000;     // "sustained"
         const HR_REPEAT_MS = 60000;        // the coach repeats a warning at most once a minute
-        const HR_SNOOZE_MS = 300000;       // "OK" hides it for 5 minutes, or until the heart rate is back
 
         const HeartRate = {
             status: 'off',          // 'off' | 'connecting' | 'on' | 'reconnecting'
@@ -22158,7 +22150,7 @@
         }
 
         // ---------- Too high / too low: banner on every screen, and the coach says it ----------
-        const HeartAlert = { kind: null, candidate: null, since: 0, saidAt: null, hiddenUntil: 0 };
+        const HeartAlert = { kind: null, candidate: null, since: 0, saidAt: null };
 
         // Called with every reading.
         function watchHeartRate(now = nowMs()) {
@@ -22179,7 +22171,7 @@
                 HeartAlert.kind = out;
                 HeartAlert.repeat = false;
             }
-            if (HeartAlert.kind && now >= HeartAlert.hiddenUntil && (HeartAlert.saidAt === null || now - HeartAlert.saidAt >= HR_REPEAT_MS)) {
+            if (HeartAlert.kind && (HeartAlert.saidAt === null || now - HeartAlert.saidAt >= HR_REPEAT_MS)) {
                 // While the workout is paused the banner is enough.
                 if (hasActiveWorkout() && activeWorkout.isPaused && HeartAlert.repeat) return;
                 HeartAlert.saidAt = now;
@@ -22193,47 +22185,25 @@
             HeartAlert.candidate = null;
             HeartAlert.repeat = false;
             HeartAlert.saidAt = null;          // a new rise or drop is always spoken
-            HeartAlert.hiddenUntil = 0;
         }
 
-        function isHeartAlertShown() {
-            return !!HeartAlert.kind && nowMs() >= HeartAlert.hiddenUntil;
-        }
-
-        function dismissHeartAlert() {
-            HeartAlert.hiddenUntil = nowMs() + HR_SNOOZE_MS;
-            renderHeartAlert();
-            updateRestUI();
-        }
-
-        // The next set does not start by itself while the heart rate is too high. "Skip rest" or "OK" still work.
-        function isRestHeld() {
-            return !!activeWorkout.isRestMode && HeartAlert.kind === 'high' && isHeartAlertShown();
-        }
-
+        // Only tells: the workout keeps running, and the banner goes by itself when the heart rate is back.
         function renderHeartAlert() {
             const box = $('hr-alert');
             if (!box) return;
-            const shown = isHeartAlertShown();
-            if (shown) box.classList.remove('hidden');
-            else box.classList.add('hidden');
-            if (!shown) { HeartAlert.drawn = ''; return; }
+            if (!HeartAlert.kind) { box.classList.add('hidden'); HeartAlert.drawn = ''; return; }
+            box.classList.remove('hidden');
             const l = getHeartLimits();
             const high = HeartAlert.kind === 'high';
-            const canPause = hasActiveWorkout() && !activeWorkout.isPaused;
             const easing = high ? HeartAlert.bpm <= l.high : HeartAlert.bpm >= l.low;
-            const state = `${HeartAlert.kind}${canPause}${easing}${l.high}${l.low}`;
+            const state = `${HeartAlert.kind}${easing}${l.high}${l.low}`;
             if (HeartAlert.drawn !== state) {          // redraw only when it changes, so it is not read out every second
                 HeartAlert.drawn = state;
                 box.innerHTML = `
                     <p class="h3">Heart rate <span id="hr-alert-bpm" class="num"></span>: ${easing ? (high ? 'coming down' : 'coming back up') : (high ? 'too high' : 'too low')}</p>
                     <p>${high
-                        ? `${easing ? `Keep resting until you are back at ${l.high - 5}.` : `Above ${l.high}. Ease off, or stop and recover.`} Chest pain or tightness, dizziness or unusual breathlessness: stop now, whatever the number.`
-                        : `Below ${l.low}. If you feel dizzy, light-headed or faint, stop and sit down, and check with your GP.`}</p>
-                    <div class="hr-alert-actions">
-                        ${canPause ? `<button onclick="pauseActiveWorkout(); renderHeartAlert()" class="btn btn-alert">${icon('pause')}<span>Pause workout</span></button>` : ''}
-                        <button onclick="dismissHeartAlert()" class="btn btn-alert-quiet">OK</button>
-                    </div>`;
+                        ? `${easing ? `Take it easy until you are back at ${l.high - 5}.` : 'Ease off, or stop and recover.'} Chest pain, dizziness or unusual breathlessness: stop now.`
+                        : 'If you feel dizzy, light-headed or faint, stop and sit down, and check with your GP.'}</p>`;
             }
             const n = $('hr-alert-bpm');
             if (n) n.textContent = HeartAlert.bpm || '';
@@ -22839,7 +22809,7 @@
                     <div class="setting">
                         <div>
                             <p class="label">Warn me above</p>
-                            <p class="meta">Ease off, or stop and recover. The next set waits until you are back at ${limits.high - 5}</p>
+                            <p class="meta">Ease off, or stop and recover. The warning ends at ${limits.high - 5}</p>
                         </div>
                         ${stepperHtml(`${limits.high}`, "adjustHeartWarning('high', -5)", "adjustHeartWarning('high', 5)", 'high heart rate warning')}
                     </div>
