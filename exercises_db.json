@@ -70,7 +70,7 @@
     "difficulty": "All Levels",
     "repPacing": 5.0,
     "desc": "In a forearm side plank, lift your top leg up, then lower it slowly. Keep your hips high. Switch sides halfway.",
-    "gifUrl": "animations/side_plank.gif",
+    "gifUrl": "animations/side_plank_leg.gif",
     "moves": [
       "raise",
       "lower"
@@ -87,7 +87,7 @@
     "difficulty": "All Levels",
     "repPacing": 5.0,
     "desc": "Hold a glute bridge. Lift one knee towards your chest without dropping your hips, put it down, then the other.",
-    "gifUrl": "animations/glute_bridge.gif",
+    "gifUrl": "animations/bridge_march.gif",
     "moves": [
       "raise",
       "lower"
@@ -103,7 +103,7 @@
     "difficulty": "All Levels",
     "repPacing": 5.0,
     "desc": "Lie on your back with knees bent. Push through your heels to lift your hips, hold for two seconds, then lower slowly.",
-    "gifUrl": "animations/leg_raise.gif",
+    "gifUrl": "animations/glute_bridge.gif",
     "moves": [
       "raise",
       "lower"
@@ -229,7 +229,7 @@
     "difficulty": "All Levels",
     "repPacing": 5.0,
     "desc": "Rest your upper arms over an incline backrest, palms in. Curl one dumbbell up, lower over three seconds, then the other.",
-    "gifUrl": "animations/hammer.gif",
+    "gifUrl": "animations/hammer_one.gif",
     "moves": [
       "curl",
       "lower"
@@ -245,7 +245,7 @@
     "difficulty": "All Levels",
     "repPacing": 5.0,
     "desc": "Sit tall, palms facing in. Curl one dumbbell up, lower it over three seconds, then the other. Builds elbow tendon strength.",
-    "gifUrl": "animations/hammer.gif",
+    "gifUrl": "animations/hammer_one.gif",
     "moves": [
       "curl",
       "lower"
@@ -277,7 +277,7 @@
     "difficulty": "All Levels",
     "repPacing": 5.0,
     "desc": "Stand tall with your elbow pinned to your side. Curl up for 2 seconds, hold for 1, and lower for 3 seconds. Finish all reps, then switch arms.",
-    "gifUrl": "animations/hammer.gif",
+    "gifUrl": "animations/hammer_one.gif",
     "moves": [
       "curl",
       "lower"
@@ -309,7 +309,7 @@
     "difficulty": "All Levels",
     "repPacing": 5.0,
     "desc": "Curl one dumbbell across your body towards the opposite shoulder, palm in. Lower slowly and switch.",
-    "gifUrl": "animations/hammer.gif",
+    "gifUrl": "animations/hammer_one.gif",
     "moves": [
       "curl",
       "lower"
@@ -373,7 +373,7 @@
     "difficulty": "All Levels",
     "repPacing": 5.0,
     "desc": "Rest one upper arm over an incline backrest, palm in. Curl up and lower over three seconds.",
-    "gifUrl": "animations/hammer.gif",
+    "gifUrl": "animations/hammer_one.gif",
     "moves": [
       "curl",
       "lower"
@@ -389,7 +389,7 @@
     "difficulty": "All Levels",
     "repPacing": 5.0,
     "desc": "Lie chest-down on an incline bench, one arm straight down, palm in. Curl up and lower slowly.",
-    "gifUrl": "animations/hammer.gif",
+    "gifUrl": "animations/hammer_one.gif",
     "moves": [
       "curl",
       "lower"
@@ -405,7 +405,7 @@
     "difficulty": "All Levels",
     "repPacing": 5.0,
     "desc": "Sit tall, one dumbbell palm in. Curl up and lower over three seconds. Switch arms.",
-    "gifUrl": "animations/hammer.gif",
+    "gifUrl": "animations/hammer_one.gif",
     "moves": [
       "curl",
       "lower"
@@ -421,7 +421,7 @@
     "difficulty": "All Levels",
     "repPacing": 5.0,
     "desc": "Stand tall, palm in. Curl one dumbbell up and lower over three seconds. Switch arms.",
-    "gifUrl": "animations/hammer.gif",
+    "gifUrl": "animations/hammer_one.gif",
     "moves": [
       "curl",
       "lower"
@@ -469,7 +469,7 @@
     "difficulty": "All Levels",
     "repPacing": 5.0,
     "desc": "Lie back on a 45-degree incline bench with arms straight down by your sides. Hammer curl one arm at a time, lowering slowly over 3 seconds.",
-    "gifUrl": "animations/hammer.gif",
+    "gifUrl": "animations/hammer_one.gif",
     "moves": [
       "curl",
       "lower"
@@ -501,7 +501,7 @@
     "difficulty": "All Levels",
     "repPacing": 5.0,
     "desc": "Sit on the end of a bench with your elbow braced on your inner thigh. Curl up, squeeze for 1 second, then lower over 4 seconds.",
-    "gifUrl": "animations/hammer.gif",
+    "gifUrl": "animations/hammer_one.gif",
     "moves": [
       "curl",
       "lower"
@@ -517,7 +517,7 @@
     "difficulty": "All Levels",
     "repPacing": 5.0,
     "desc": "Curl one dumbbell up with palm in, press it overhead, lower it to your shoulder and then to your side. Alternate arms.",
-    "gifUrl": "animations/hammer.gif",
+    "gifUrl": "animations/hammer_one.gif",
     "moves": [
       "curl_press",
       "lower"
@@ -1342,7 +1342,7 @@
     "difficulty": "All Levels",
     "repPacing": 5.0,
     "desc": "Hold a glute bridge. Lift one foot off the floor, put it down, then the other, keeping your hips level.",
-    "gifUrl": "animations/glute_bridge.gif",
+    "gifUrl": "animations/bridge_march.gif",
     "moves": [
       "raise",
       "lower"
@@ -1530,7 +1530,7 @@
     "difficulty": "All Levels",
     "repPacing": 5.0,
     "desc": "In a side plank on your forearm, lift your top leg up, then bring the bottom leg up to meet it. Lower slowly.",
-    "gifUrl": "animations/side_plank.gif",
+    "gifUrl": "animations/side_plank_leg.gif",
     "moves": [
       "raise",
       "lower"
@@ -1546,7 +1546,7 @@
     "difficulty": "All Levels",
     "repPacing": 3.0,
     "desc": "Sit or stand on one leg. Draw slow, large circles with your ankle, then reverse the direction. Switch feet halfway.",
-    "gifUrl": "animations/leg_swing.gif",
+    "gifUrl": "animations/ankle_circles.gif",
     "style": "flow",
     "defaultReps": 10,
     "halfway": "sides",
@@ -1577,7 +1577,7 @@
     "difficulty": "All Levels",
     "repPacing": 3.0,
     "desc": "Stand with feet together and hands on your knees. Circle your knees slowly one way, then the other.",
-    "gifUrl": "animations/leg_swing.gif",
+    "gifUrl": "animations/knee_circles.gif",
     "style": "flow",
     "defaultReps": 10,
     "tips": "warm"
@@ -1934,12 +1934,16 @@
     "difficulty": "All Levels",
     "repPacing": 5.0,
     "desc": "Lie face down with knees bent to 90 degrees. Let your feet fall slowly outward and back in, keeping your hips pressed into the mat.",
-    "gifUrl": "animations/superman.gif",
+    "gifUrl": "animations/leg_curl.gif",
     "moves": [
       "open",
       "close"
     ],
-    "tips": "mobility"
+    "tips": "mobility",
+    "anim": {
+      "from": 0.5,
+      "amp": 0.3
+    }
   },
   {
     "id": "legs_single_leg_glute_bridge_with_dumbbell",
@@ -2054,7 +2058,7 @@
     "difficulty": "All Levels",
     "repPacing": 5.0,
     "desc": "Hold a wall sit with thighs level. Lift one foot a few centimetres, put it down, then the other. Keep your back on the wall.",
-    "gifUrl": "animations/wall_sit.gif",
+    "gifUrl": "animations/wall_sit_march.gif",
     "moves": [
       "raise",
       "lower"
@@ -2086,7 +2090,7 @@
     "difficulty": "All Levels",
     "repPacing": 5.0,
     "desc": "On your forearms and knees, spread your knees wide. Rock your hips back and forward gently to stretch the inner thighs.",
-    "gifUrl": "animations/butterfly.gif",
+    "gifUrl": "animations/frog_rock.gif",
     "style": "flow",
     "defaultReps": 10,
     "tips": "stretch"
@@ -2206,7 +2210,7 @@
     "difficulty": "All Levels",
     "repPacing": 5.0,
     "desc": "Lie face down with a light dumbbell held between your feet. Curl your heels towards your glutes, then lower slowly.",
-    "gifUrl": "animations/superman.gif",
+    "gifUrl": "animations/leg_curl.gif",
     "moves": [
       "curl",
       "lower"
@@ -2618,7 +2622,7 @@
     "difficulty": "Advanced",
     "repPacing": 5.0,
     "desc": "Kneel on mat with heels secured under bench. Lower torso toward mat resisting with hamstrings as long as possible before catching in push-up.",
-    "gifUrl": "animations/hip_flexor_stretch.gif",
+    "gifUrl": "animations/nordic.gif",
     "moves": [
       "lower",
       "raise"
@@ -2821,7 +2825,7 @@
     "difficulty": "All Levels",
     "repPacing": 5.0,
     "desc": "Lie on the mat, lift your hips into a bridge and hold. Press the dumbbells up from your chest and lower slowly. The bridge gives a decline angle.",
-    "gifUrl": "animations/glute_bridge.gif",
+    "gifUrl": "animations/bridge_press.gif",
     "moves": [
       "press",
       "lower"
@@ -2837,7 +2841,7 @@
     "difficulty": "All Levels",
     "repPacing": 5.0,
     "desc": "Hold a glute bridge on the mat. With soft elbows, open your arms wide until they near the floor, then hug the dumbbells back together.",
-    "gifUrl": "animations/glute_bridge.gif",
+    "gifUrl": "animations/chest_fly.gif",
     "moves": [
       "open",
       "close"
@@ -2853,7 +2857,7 @@
     "difficulty": "All Levels",
     "repPacing": 5.0,
     "desc": "Hold a glute bridge. Open one arm out wide with a soft elbow and bring it back over your chest. Switch arms each set.",
-    "gifUrl": "animations/glute_bridge.gif",
+    "gifUrl": "animations/chest_fly.gif",
     "moves": [
       "open",
       "return"
@@ -3173,7 +3177,7 @@
     "difficulty": "All Levels",
     "repPacing": 5.0,
     "desc": "Hold a glute bridge on the mat and press one dumbbell up, lowering slowly. Switch arms each set.",
-    "gifUrl": "animations/glute_bridge.gif",
+    "gifUrl": "animations/bridge_press.gif",
     "moves": [
       "press",
       "lower"
@@ -3269,7 +3273,7 @@
     "difficulty": "All Levels",
     "repPacing": 5.0,
     "desc": "Hold a glute bridge on the mat with dumbbells above your chest. Open your arms wide over 3 seconds and bring them back, keeping your hips up.",
-    "gifUrl": "animations/glute_bridge.gif",
+    "gifUrl": "animations/chest_fly.gif",
     "moves": [
       "open",
       "close"
@@ -3285,7 +3289,7 @@
     "difficulty": "All Levels",
     "repPacing": 5.0,
     "desc": "Lift your hips into a glute bridge on the mat. Lower the dumbbells over 3 seconds until your upper arms touch the floor, then press up.",
-    "gifUrl": "animations/glute_bridge.gif",
+    "gifUrl": "animations/bridge_press.gif",
     "moves": [
       "lower",
       "press"
@@ -3381,7 +3385,7 @@
     "difficulty": "All Levels",
     "repPacing": 2.0,
     "desc": "Stand tall and swing your arms out wide to open your chest, then cross them in front. Keep it easy and rhythmic.",
-    "gifUrl": "animations/stretch_chest.gif",
+    "gifUrl": "animations/arm_swings.gif",
     "style": "flow",
     "defaultReps": 15,
     "tips": "mobility"
@@ -3459,10 +3463,13 @@
     "difficulty": "All Levels",
     "repPacing": 5.0,
     "desc": "Hold one dumbbell between your palms at chest height. Press your hands together as hard as you can and hold, breathing steadily.",
-    "gifUrl": "animations/floor_press.gif",
+    "gifUrl": "animations/press_out.gif",
     "style": "hold",
     "holdSeconds": 30,
-    "tips": "squeeze"
+    "tips": "squeeze",
+    "anim": {
+      "hold": 0
+    }
   },
   {
     "id": "pectorals_kneeling_push_up_male",
@@ -3745,7 +3752,7 @@
     "difficulty": "All Levels",
     "repPacing": 5.0,
     "desc": "Squeeze one dumbbell between your palms at your chest. Press it straight out in front, keep squeezing, then bring it back.",
-    "gifUrl": "animations/floor_press.gif",
+    "gifUrl": "animations/press_out.gif",
     "moves": [
       "press_out",
       "return"
@@ -3798,7 +3805,10 @@
       "lower",
       "push"
     ],
-    "tips": "scap_push"
+    "tips": "scap_push",
+    "anim": {
+      "amp": 0.2
+    }
   },
   {
     "id": "serratus_anterior_scapula_push_up",
@@ -3814,7 +3824,11 @@
       "squeeze",
       "push"
     ],
-    "tips": "scap_push"
+    "tips": "scap_push",
+    "anim": {
+      "from": 0,
+      "amp": 0.2
+    }
   },
   {
     "id": "traps_scapula_dips",
@@ -3830,7 +3844,10 @@
       "lower",
       "push"
     ],
-    "tips": "scap_dip"
+    "tips": "scap_dip",
+    "anim": {
+      "amp": 0.25
+    }
   },
   {
     "id": "triceps_assisted_standing_triceps_extension_with_towel",
@@ -3953,7 +3970,7 @@
     "difficulty": "All Levels",
     "repPacing": 5.0,
     "desc": "Stand tall with a dumbbell in each hand, palms forward. Curl one arm up while the other stays down, lower slowly, then switch. Keep your elbows pinned to your sides.",
-    "gifUrl": "animations/hammer.gif",
+    "gifUrl": "animations/hammer_one.gif",
     "moves": [
       "curl",
       "lower"
@@ -3969,7 +3986,7 @@
     "difficulty": "All Levels",
     "repPacing": 5.0,
     "desc": "Kneel behind an incline bench with your upper arms resting on the backrest. Curl one dumbbell up, lower it slowly until the arm is nearly straight, then switch arms.",
-    "gifUrl": "animations/hammer.gif",
+    "gifUrl": "animations/hammer_one.gif",
     "moves": [
       "curl",
       "lower"
@@ -4001,7 +4018,7 @@
     "difficulty": "All Levels",
     "repPacing": 5.0,
     "desc": "Stand on one leg with a dumbbell in each hand. Curl both up without swaying, then lower slowly. Switch the standing leg each set to train balance as well.",
-    "gifUrl": "animations/hammer.gif",
+    "gifUrl": "animations/hammer_one.gif",
     "moves": [
       "curl",
       "lower"
@@ -4033,7 +4050,7 @@
     "difficulty": "All Levels",
     "repPacing": 5.0,
     "desc": "Sit on the mat leaning back with feet lifted in a V. Curl both dumbbells while holding the position, lowering over 3 seconds.",
-    "gifUrl": "animations/hollow_hold.gif",
+    "gifUrl": "animations/vsit_curl.gif",
     "moves": [
       "curl",
       "lower"
@@ -4065,7 +4082,7 @@
     "difficulty": "All Levels",
     "repPacing": 5.0,
     "desc": "Sit on the end of the bench, lean forward and rest your elbow against your inner thigh. Curl the dumbbell up to your shoulder, pause, then lower slowly.",
-    "gifUrl": "animations/hammer.gif",
+    "gifUrl": "animations/hammer_one.gif",
     "moves": [
       "curl",
       "lower"
@@ -4113,7 +4130,7 @@
     "difficulty": "All Levels",
     "repPacing": 5.0,
     "desc": "Sit back on an incline bench with your arms straight down. Curl one dumbbell at a time, keeping the upper arm still, and lower slowly before switching.",
-    "gifUrl": "animations/hammer.gif",
+    "gifUrl": "animations/hammer_one.gif",
     "moves": [
       "curl",
       "lower"
@@ -4209,7 +4226,7 @@
     "difficulty": "All Levels",
     "repPacing": 5.0,
     "desc": "Lie chest-down on an incline bench with one arm straight down. Curl the dumbbell up, squeeze hard at the top, then lower slowly to a straight arm.",
-    "gifUrl": "animations/hammer.gif",
+    "gifUrl": "animations/hammer_one.gif",
     "moves": [
       "curl",
       "lower"
@@ -4225,7 +4242,7 @@
     "difficulty": "All Levels",
     "repPacing": 5.0,
     "desc": "Rest one upper arm over the backrest of an incline bench, palm down. Curl the dumbbell up with a straight wrist, then lower slowly.",
-    "gifUrl": "animations/hammer.gif",
+    "gifUrl": "animations/hammer_one.gif",
     "moves": [
       "curl",
       "lower"
@@ -4241,7 +4258,7 @@
     "difficulty": "All Levels",
     "repPacing": 5.0,
     "desc": "Lie chest-down on an incline bench, one arm straight down with the palm facing back. Curl up with a straight wrist and lower slowly.",
-    "gifUrl": "animations/hammer.gif",
+    "gifUrl": "animations/hammer_one.gif",
     "moves": [
       "curl",
       "lower"
@@ -4273,7 +4290,7 @@
     "difficulty": "All Levels",
     "repPacing": 5.0,
     "desc": "Stand tall holding one dumbbell, free hand on your hip. Curl up without leaning, squeeze, and lower for two seconds. Finish one side, then the other.",
-    "gifUrl": "animations/hammer.gif",
+    "gifUrl": "animations/hammer_one.gif",
     "moves": [
       "curl",
       "lower"
@@ -4289,7 +4306,7 @@
     "difficulty": "All Levels",
     "repPacing": 5.0,
     "desc": "With your arm over an incline backrest, curl up palm up. At the top turn the palm down and lower slowly, then turn it back up at the bottom.",
-    "gifUrl": "animations/hammer.gif",
+    "gifUrl": "animations/hammer_one.gif",
     "moves": [
       "curl",
       "lower"
@@ -4513,7 +4530,7 @@
     "difficulty": "All Levels",
     "repPacing": 5.0,
     "desc": "Hinge forward with one hand on your knee and the working arm straight down. Curl the dumbbell towards your chest, squeeze, then lower slowly.",
-    "gifUrl": "animations/hammer.gif",
+    "gifUrl": "animations/hammer_one.gif",
     "moves": [
       "curl",
       "lower"
@@ -4545,7 +4562,7 @@
     "difficulty": "All Levels",
     "repPacing": 5.0,
     "desc": "Lean forward with your free hand on the bench, working arm straight down. Curl the dumbbell up to your shoulder and lower slowly.",
-    "gifUrl": "animations/hammer.gif",
+    "gifUrl": "animations/hammer_one.gif",
     "moves": [
       "curl",
       "lower"
@@ -4561,7 +4578,7 @@
     "difficulty": "All Levels",
     "repPacing": 5.0,
     "desc": "Stand behind an incline bench and rest one upper arm on the backrest. Curl the dumbbell up, then lower slowly to a nearly straight arm.",
-    "gifUrl": "animations/hammer.gif",
+    "gifUrl": "animations/hammer_one.gif",
     "moves": [
       "curl",
       "lower"
@@ -4577,7 +4594,7 @@
     "difficulty": "All Levels",
     "repPacing": 5.0,
     "desc": "Hold one dumbbell palm down. Curl up with a straight wrist and the elbow still, then lower slowly. Finish one side, then switch.",
-    "gifUrl": "animations/hammer.gif",
+    "gifUrl": "animations/hammer_one.gif",
     "moves": [
       "curl",
       "lower"
@@ -4655,7 +4672,7 @@
     "difficulty": "All Levels",
     "repPacing": 5.0,
     "desc": "Hold one dumbbell vertically with both palms under the top plate. Curl it up to your chest, keeping elbows in, then lower slowly.",
-    "gifUrl": "animations/hammer.gif",
+    "gifUrl": "animations/hammer_one.gif",
     "moves": [
       "curl",
       "lower"
@@ -5695,12 +5712,15 @@
     "difficulty": "All Levels",
     "repPacing": 5.0,
     "desc": "In a forearm side plank, hold a light dumbbell in your top hand. Raise it up to the ceiling and lower slowly. Switch sides.",
-    "gifUrl": "animations/side_plank.gif",
+    "gifUrl": "animations/side_plank_reach.gif",
     "moves": [
       "raise",
       "lower"
     ],
-    "tips": "side_plank"
+    "tips": "side_plank",
+    "anim": {
+      "from": 0.5
+    }
   },
   {
     "id": "shoulder_bench_var_0",
@@ -5871,7 +5891,7 @@
     "difficulty": "All Levels",
     "repPacing": 5.0,
     "desc": "Hinge forward over the bench, arms straight down. Pull the dumbbells up towards your eyes with elbows high, then rotate your knuckles back. Reverse slowly.",
-    "gifUrl": "animations/external_rotation.gif",
+    "gifUrl": "animations/bent_row.gif",
     "moves": [
       "pull",
       "lower"
@@ -5919,7 +5939,7 @@
     "difficulty": "All Levels",
     "repPacing": 4.0,
     "desc": "Kneel on mat, circle single dumbbell smoothly around crown of head in tight perimeter.",
-    "gifUrl": "animations/overhead_press.gif",
+    "gifUrl": "animations/halo.gif",
     "style": "flow",
     "defaultReps": 10,
     "tips": "halo"
@@ -6299,7 +6319,7 @@
     "difficulty": "Advanced",
     "repPacing": 5.0,
     "desc": "Sit flat on mat with legs spread wide in a V. Press dumbbells overhead with zero back support, forcing perfect vertical spinal stabilization.",
-    "gifUrl": "animations/floor_press.gif",
+    "gifUrl": "animations/seated_press.gif",
     "moves": [
       "press",
       "lower"
@@ -6331,7 +6351,7 @@
     "difficulty": "Advanced",
     "repPacing": 5.0,
     "desc": "Lock dumbbell overhead, eyes tracking weight. Hinge laterally toward mat with opposite hand sliding down shin, holding rotator cuff stable.",
-    "gifUrl": "animations/scaption_raise.gif",
+    "gifUrl": "animations/windmill.gif",
     "moves": [
       "lower",
       "stand"
@@ -6347,7 +6367,7 @@
     "difficulty": "Intermediate",
     "repPacing": 5.0,
     "desc": "Press dumbbell overhead with elbow fully locked and bicep close to ear. Hold isometric position for 30s while maintaining tight ribcage.",
-    "gifUrl": "animations/scaption_raise.gif",
+    "gifUrl": "animations/overhead_press.gif",
     "style": "hold",
     "holdSeconds": 60,
     "bilateral": true,
@@ -6394,7 +6414,7 @@
     "difficulty": "Intermediate",
     "repPacing": 5.0,
     "desc": "From forearm plank on mat, walk feet forward into forearm pike. Drive chest back toward thighs, then press forward over forearms.",
-    "gifUrl": "animations/overhead_press.gif",
+    "gifUrl": "animations/pike_push_up.gif",
     "moves": [
       "push",
       "return"
@@ -6649,7 +6669,7 @@
     "difficulty": "All Levels",
     "repPacing": 5.0,
     "desc": "From a forearm plank, push your hips up high into a pike, then lower slowly back to a straight plank.",
-    "gifUrl": "animations/plank_tap.gif",
+    "gifUrl": "animations/plank_pike.gif",
     "moves": [
       "raise",
       "lower"
@@ -6681,7 +6701,7 @@
     "difficulty": "All Levels",
     "repPacing": 5.0,
     "desc": "Sit with hands behind you and lift your hips into a crab. Lift one foot and touch it with the opposite hand. Alternate sides.",
-    "gifUrl": "animations/bench_dip.gif",
+    "gifUrl": "animations/crab_kick.gif",
     "moves": [
       "raise",
       "lower"
@@ -6887,7 +6907,7 @@
     "difficulty": "All Levels",
     "repPacing": 5.0,
     "desc": "Lie on your back, knees bent. Curl up halfway, hold for a moment, then lower slowly.",
-    "gifUrl": "animations/sit_up.gif",
+    "gifUrl": "animations/crunch.gif",
     "moves": [
       "crunch",
       "lower"
@@ -6933,7 +6953,7 @@
     "difficulty": "All Levels",
     "repPacing": 5.0,
     "desc": "Lie flat, arms overhead. Lift your arms and straight legs at the same time to meet over your hips, then lower slowly.",
-    "gifUrl": "animations/sit_up.gif",
+    "gifUrl": "animations/v_up.gif",
     "moves": [
       "raise",
       "lower"
@@ -7043,7 +7063,7 @@
     "difficulty": "All Levels",
     "repPacing": 5.0,
     "desc": "Start sitting up with knees bent. Lower yourself back towards the mat over five seconds, then sit back up with your hands.",
-    "gifUrl": "animations/crunch.gif",
+    "gifUrl": "animations/sit_up.gif",
     "moves": [
       "lower",
       "sit_up"
@@ -7112,7 +7132,10 @@
       "tilt",
       "relax"
     ],
-    "tips": "pelvic"
+    "tips": "pelvic",
+    "anim": {
+      "amp": 0.5
+    }
   },
   {
     "id": "abs_power_point_plank",
@@ -7123,7 +7146,7 @@
     "difficulty": "All Levels",
     "repPacing": 5.0,
     "desc": "In a forearm plank, reach one arm straight ahead, hold for a second, then switch arms. Keep your hips level.",
-    "gifUrl": "animations/plank_tap.gif",
+    "gifUrl": "animations/plank_reach.gif",
     "moves": [
       "reach",
       "return"
@@ -7139,7 +7162,7 @@
     "difficulty": "All Levels",
     "repPacing": 5.0,
     "desc": "Fingers at your ears, knees bent. Curl up halfway, pause, then lower slowly without pulling on your neck.",
-    "gifUrl": "animations/sit_up.gif",
+    "gifUrl": "animations/crunch.gif",
     "moves": [
       "crunch",
       "lower"
@@ -7155,7 +7178,7 @@
     "difficulty": "All Levels",
     "repPacing": 6.0,
     "desc": "Do a push-up, then rotate into a side plank with one arm up. Return to the plank and switch sides next rep.",
-    "gifUrl": "animations/side_plank.gif",
+    "gifUrl": "animations/pushup_rotate.gif",
     "style": "flow",
     "defaultReps": 10,
     "tips": "pike_plank"
@@ -7169,7 +7192,7 @@
     "difficulty": "All Levels",
     "repPacing": 5.0,
     "desc": "Lie with knees bent. Lift just your shoulder blades off the mat, pause, and lower slowly.",
-    "gifUrl": "animations/sit_up.gif",
+    "gifUrl": "animations/crunch.gif",
     "moves": [
       "crunch",
       "lower"
@@ -7201,7 +7224,7 @@
     "difficulty": "All Levels",
     "repPacing": 5.0,
     "desc": "Sit with legs straight and hands behind you. Lift your hips so your body is straight, then lift one leg. Alternate legs.",
-    "gifUrl": "animations/plank.gif",
+    "gifUrl": "animations/crab_kick.gif",
     "moves": [
       "raise",
       "lower"
@@ -7233,7 +7256,7 @@
     "difficulty": "All Levels",
     "repPacing": 5.0,
     "desc": "Sit on the bench, hands behind your head. Crunch to one side bringing your elbow towards your hip, then the other.",
-    "gifUrl": "animations/crunch.gif",
+    "gifUrl": "animations/side_bend.gif",
     "moves": [
       "crunch",
       "other"
@@ -7265,7 +7288,7 @@
     "difficulty": "All Levels",
     "repPacing": 5.0,
     "desc": "Hold a side plank on your forearm. Lower your hip toward the mat over 2 seconds, then lift it back up. Switch sides halfway.",
-    "gifUrl": "animations/side_plank.gif",
+    "gifUrl": "animations/side_plank_dip.gif",
     "moves": [
       "lower",
       "raise"
@@ -7516,7 +7539,7 @@
     "difficulty": "Intermediate",
     "repPacing": 5.0,
     "desc": "High plank position on mat. Reach underneath torso with opposite hand to drag dumbbell across floor, resisting any hip rotation.",
-    "gifUrl": "animations/plank_tap.gif",
+    "gifUrl": "animations/plank_drag.gif",
     "moves": [
       "reach",
       "pull"
@@ -7595,7 +7618,7 @@
     "difficulty": "Intermediate",
     "repPacing": 5.0,
     "desc": "Forearm side plank on mat with dumbbell resting on top hip. Dip hip 5cm toward mat, then drive up into high hyperextended arc.",
-    "gifUrl": "animations/side_plank.gif",
+    "gifUrl": "animations/side_plank_dip.gif",
     "moves": [
       "lower",
       "raise"
@@ -7615,7 +7638,10 @@
     "style": "hold",
     "holdSeconds": 30,
     "noWeight": true,
-    "tips": "plank"
+    "tips": "plank",
+    "anim": {
+      "hold": 0
+    }
   },
   {
     "id": "db_standing_woodchopper_low_high",
@@ -7704,7 +7730,7 @@
     "difficulty": "Advanced",
     "repPacing": 5.0,
     "desc": "Supine on mat with dumbbell locked overhead. Roll onto opposite elbow and up onto palm while keeping dumbbell locked perpendicular to mat.",
-    "gifUrl": "animations/side_plank.gif",
+    "gifUrl": "animations/getup.gif",
     "moves": [
       "raise",
       "lower"
@@ -7720,7 +7746,7 @@
     "difficulty": "Advanced",
     "repPacing": 6.0,
     "desc": "From seated palm position, sweep bottom leg through into half-kneeling lunge while maintaining vertical dumbbell stabilization.",
-    "gifUrl": "animations/side_plank.gif",
+    "gifUrl": "animations/getup.gif",
     "style": "flow",
     "defaultReps": 8,
     "tips": "getup"
@@ -7734,7 +7760,7 @@
     "difficulty": "Intermediate",
     "repPacing": 5.0,
     "desc": "Tall kneeling on mat. Press dumbbell horizontally straight out from sternum, freeze for 3s resisting any trunk twisting or sway.",
-    "gifUrl": "animations/floor_press.gif",
+    "gifUrl": "animations/press_out.gif",
     "moves": [
       "press_out",
       "return"
@@ -7750,7 +7776,7 @@
     "difficulty": "Intermediate",
     "repPacing": 5.0,
     "desc": "In push-up plank on mat, drive knee laterally outward to touch outside of elbow. Hold 1s pause, return with control.",
-    "gifUrl": "animations/mountain_climber.gif",
+    "gifUrl": "animations/spider_plank.gif",
     "moves": [
       "knee_in",
       "return"
@@ -8176,7 +8202,7 @@
     "difficulty": "Beginner",
     "repPacing": 5.0,
     "desc": "Curl one dumbbell across your body towards the opposite shoulder, palm facing in. Lower over three seconds, then switch arms.",
-    "gifUrl": "animations/hammer.gif",
+    "gifUrl": "animations/hammer_one.gif",
     "moves": [
       "curl",
       "lower"
@@ -8558,7 +8584,7 @@
     "difficulty": "Advanced",
     "repPacing": 2.0,
     "desc": "Hold a hollow position with arms and legs reaching long. Rock gently forward and back without losing the shape.",
-    "gifUrl": "animations/hollow_hold.gif",
+    "gifUrl": "animations/hollow_rock.gif",
     "style": "flow",
     "defaultReps": 15,
     "tips": "hollow"
@@ -8604,7 +8630,7 @@
     "desc": "On hands and knees, lift your knees a few centimetres off the floor. Hold with a flat back and breathe.",
     "style": "hold",
     "holdSeconds": 30,
-    "gifUrl": "animations/bird_dog.gif",
+    "gifUrl": "animations/bear_plank.gif",
     "tips": "quad_hold"
   },
   {
@@ -8616,7 +8642,7 @@
     "difficulty": "Intermediate",
     "repPacing": 5.0,
     "desc": "From a bear plank with knees hovering, tap one shoulder with the opposite hand. Alternate without rocking.",
-    "gifUrl": "animations/bird_dog.gif",
+    "gifUrl": "animations/plank_tap.gif",
     "moves": [
       "tap",
       "other"
@@ -8648,7 +8674,7 @@
     "difficulty": "Beginner",
     "repPacing": 5.0,
     "desc": "Sit on the end of the bench, lean back on your hands. Pull your knees in to your chest, then extend your legs out slowly.",
-    "gifUrl": "animations/reverse_crunch.gif",
+    "gifUrl": "animations/seated_knee_tuck.gif",
     "moves": [
       "pull_in",
       "extend"
@@ -8664,7 +8690,7 @@
     "difficulty": "Intermediate",
     "repPacing": 5.0,
     "desc": "From a forearm plank, push up onto one hand then the other into a high plank. Lower back down one arm at a time.",
-    "gifUrl": "animations/plank_tap.gif",
+    "gifUrl": "animations/plank_updown.gif",
     "moves": [
       "press",
       "lower"
@@ -8680,7 +8706,7 @@
     "difficulty": "Intermediate",
     "repPacing": 5.0,
     "desc": "In a high plank with a dumbbell beside you, reach under your body and drag it to the other side. Alternate hands.",
-    "gifUrl": "animations/plank_tap.gif",
+    "gifUrl": "animations/plank_drag.gif",
     "moves": [
       "reach",
       "pull"
@@ -8696,7 +8722,7 @@
     "difficulty": "Intermediate",
     "repPacing": 5.0,
     "desc": "In a side plank, reach your top arm under your body, then sweep it up to the ceiling. Switch sides halfway.",
-    "gifUrl": "animations/side_plank.gif",
+    "gifUrl": "animations/side_plank_reach.gif",
     "moves": [
       "reach",
       "raise"
@@ -8713,7 +8739,7 @@
     "difficulty": "Beginner",
     "repPacing": 4.0,
     "desc": "Kneel on one knee holding a dumbbell by the horns. Circle it slowly around your head, keeping your ribs down. Change direction halfway.",
-    "gifUrl": "animations/overhead_press.gif",
+    "gifUrl": "animations/halo.gif",
     "style": "flow",
     "defaultReps": 10,
     "halfway": "direction",
@@ -8825,7 +8851,10 @@
       "lower",
       "push_back"
     ],
-    "tips": "lateral"
+    "tips": "lateral",
+    "anim": {
+      "alternate": true
+    }
   },
   {
     "id": "legs_bench_dumbbell_hip_thrust",
@@ -8992,7 +9021,7 @@
     "difficulty": "Beginner",
     "repPacing": 5.0,
     "desc": "On hands and knees, lift one bent knee out to the side to hip height, then lower slowly. Finish one side, then switch.",
-    "gifUrl": "animations/bird_dog.gif",
+    "gifUrl": "animations/donkey_kick.gif",
     "moves": [
       "raise",
       "lower"
@@ -9008,7 +9037,7 @@
     "difficulty": "Beginner",
     "repPacing": 5.0,
     "desc": "On hands and knees, keep the knee bent and push one foot up towards the ceiling. Squeeze, then lower slowly.",
-    "gifUrl": "animations/bird_dog.gif",
+    "gifUrl": "animations/donkey_kick.gif",
     "moves": [
       "raise",
       "lower"
@@ -9310,8 +9339,11 @@
     "desc": "Hold the dumbbells with elbows bent at 90 degrees, palms in. Hold still and breathe. Isometrics calm a sore tendon.",
     "style": "hold",
     "holdSeconds": 30,
-    "gifUrl": "animations/hammer.gif",
-    "tips": "curl_hold"
+    "gifUrl": "animations/seated_curl.gif",
+    "tips": "curl_hold",
+    "anim": {
+      "hold": 0.27
+    }
   },
   {
     "id": "tendon_isometric_calf_raise_hold",
@@ -9371,7 +9403,10 @@
     "holdSeconds": 30,
     "gifUrl": "animations/external_rotation.gif",
     "oneSide": true,
-    "tips": "rotation_hold"
+    "tips": "rotation_hold",
+    "anim": {
+      "hold": 0.4
+    }
   },
   {
     "id": "tendon_short_lever_copenhagen_hold",
@@ -9397,7 +9432,7 @@
     "difficulty": "Beginner",
     "repPacing": 5.0,
     "desc": "Lean your back against a wall with your heels forward. Lift your toes towards your shins, then lower slowly.",
-    "gifUrl": "animations/calf.gif",
+    "gifUrl": "animations/tib_raise.gif",
     "moves": [
       "raise",
       "lower"
@@ -9443,7 +9478,7 @@
     "difficulty": "Beginner",
     "repPacing": 5.0,
     "desc": "Sit on the bench and straighten one leg out in front. Tense your thigh hard and hold. Switch legs.",
-    "gifUrl": "animations/wall_sit.gif",
+    "gifUrl": "animations/knee_extension.gif",
     "style": "hold",
     "holdSeconds": 60,
     "bilateral": true,
@@ -9558,7 +9593,7 @@
     "desc": "Jog on the spot, kicking your heels up towards your glutes. Stay light on your toes.",
     "style": "flow",
     "defaultReps": 40,
-    "gifUrl": "animations/high_knees.gif",
+    "gifUrl": "animations/butt_kicks.gif",
     "tips": "cardio"
   },
   {
@@ -9882,7 +9917,7 @@
     "desc": "Move from a forearm plank to a high plank one arm at a time, then back down. Alternate the leading arm.",
     "style": "flow",
     "defaultReps": 12,
-    "gifUrl": "animations/plank_tap.gif",
+    "gifUrl": "animations/plank_updown.gif",
     "tips": "pike_plank"
   },
   {
@@ -10079,7 +10114,13 @@
     "style": "flow",
     "defaultReps": 30,
     "gifUrl": "animations/air_squat.gif",
-    "tips": "squat"
+    "tips": "squat",
+    "anim": {
+      "range": [
+        0.36,
+        0.5
+      ]
+    }
   },
   {
     "id": "cardio_dumbbell_goblet_squat_pulses",
@@ -10093,7 +10134,13 @@
     "style": "flow",
     "defaultReps": 25,
     "gifUrl": "animations/goblet_squat.gif",
-    "tips": "squat"
+    "tips": "squat",
+    "anim": {
+      "range": [
+        0.3,
+        0.5
+      ]
+    }
   },
   {
     "id": "cardio_jumping_lunges",
@@ -10149,7 +10196,10 @@
     "style": "flow",
     "defaultReps": 16,
     "gifUrl": "animations/side_lunge.gif",
-    "tips": "lateral"
+    "tips": "lateral",
+    "anim": {
+      "alternate": true
+    }
   },
   {
     "id": "cardio_curtsy_lunge_steps",
@@ -10290,7 +10340,7 @@
     "desc": "Squat down, stand up and throw two quick punches with light dumbbells. Repeat.",
     "style": "flow",
     "defaultReps": 16,
-    "gifUrl": "animations/shadow_box.gif",
+    "gifUrl": "animations/squat_punch.gif",
     "tips": "cardio"
   },
   {
@@ -10304,7 +10354,7 @@
     "desc": "Hold a wall sit with your thighs level. Punch light dumbbells forward, alternating hands, while your back stays flat on the wall.",
     "style": "flow",
     "defaultReps": 30,
-    "gifUrl": "animations/wall_sit.gif",
+    "gifUrl": "animations/wall_sit_punch.gif",
     "tips": "wall_sit"
   },
   {
@@ -10388,7 +10438,7 @@
     "desc": "Squat down, stand up and rise onto your toes at the top. Lower your heels and repeat.",
     "style": "flow",
     "defaultReps": 15,
-    "gifUrl": "animations/air_squat.gif",
+    "gifUrl": "animations/squat_calf.gif",
     "tips": "squat"
   },
   {
@@ -10544,7 +10594,7 @@
     "desc": "In a crab position, kick one leg up and touch it with the opposite hand. Alternate.",
     "style": "flow",
     "defaultReps": 20,
-    "gifUrl": "animations/bench_dip.gif",
+    "gifUrl": "animations/crab_kick.gif",
     "tips": "crab"
   },
   {
@@ -10586,7 +10636,7 @@
     "desc": "Hold a hollow body shape with arms and legs reaching long, and rock gently forward and back without losing the shape.",
     "style": "flow",
     "defaultReps": 20,
-    "gifUrl": "animations/hollow_hold.gif",
+    "gifUrl": "animations/hollow_rock.gif",
     "tips": "hollow"
   },
   {
@@ -10600,7 +10650,7 @@
     "desc": "Lie flat, then lift your arms and straight legs to meet in a V. Lower slowly.",
     "style": "flow",
     "defaultReps": 12,
-    "gifUrl": "animations/sit_up.gif",
+    "gifUrl": "animations/v_up.gif",
     "tips": "kicks"
   },
   {
@@ -10642,7 +10692,7 @@
     "desc": "From kneeling, step one foot up then the other to stand, then step back down to kneel. Alternate the lead leg.",
     "style": "flow",
     "defaultReps": 12,
-    "gifUrl": "animations/hip_flexor_stretch.gif",
+    "gifUrl": "animations/kneel_to_stand.gif",
     "tips": "cardio"
   },
   {
@@ -10698,7 +10748,7 @@
     "desc": "Do a push-up, then rotate into a side plank with one arm up. Return and alternate sides.",
     "style": "flow",
     "defaultReps": 12,
-    "gifUrl": "animations/side_plank.gif",
+    "gifUrl": "animations/pushup_rotate.gif",
     "tips": "pike_plank"
   },
   {
@@ -10712,7 +10762,7 @@
     "desc": "From a forearm plank, push up onto your hands one at a time, then lower back down.",
     "style": "flow",
     "defaultReps": 12,
-    "gifUrl": "animations/plank_tap.gif",
+    "gifUrl": "animations/plank_updown.gif",
     "tips": "pike_plank"
   },
   {
@@ -10770,7 +10820,13 @@
     "defaultReps": 30,
     "gifUrl": "animations/lunge.gif",
     "halfway": "sides",
-    "tips": "lunge"
+    "tips": "lunge",
+    "anim": {
+      "range": [
+        0.3,
+        0.5
+      ]
+    }
   },
   {
     "id": "cardio_wall_sit_hold_cardio_finisher",
@@ -10812,7 +10868,13 @@
     "style": "flow",
     "defaultReps": 30,
     "gifUrl": "animations/overhead_press.gif",
-    "tips": "control"
+    "tips": "control",
+    "anim": {
+      "range": [
+        0.3,
+        0.5
+      ]
+    }
   },
   {
     "id": "cardio_lateral_raise_pulses",
@@ -10826,7 +10888,13 @@
     "style": "flow",
     "defaultReps": 30,
     "gifUrl": "animations/scaption_raise.gif",
-    "tips": "raise"
+    "tips": "raise",
+    "anim": {
+      "range": [
+        0.3,
+        0.5
+      ]
+    }
   },
   {
     "id": "cardio_dumbbell_swing_to_squat",
