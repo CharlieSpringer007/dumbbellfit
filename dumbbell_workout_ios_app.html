@@ -406,6 +406,7 @@
         .hr-unit { font-size: 11px; line-height: 1.2; text-align: left; color: var(--muted); }
         .hr-unit b { font-size: 12px; }
         .hr-chip.is-live svg { animation: beat 1s ease-in-out infinite; }
+        .hr-zone-checking { color: var(--muted); }
         .hr-zone-below { color: var(--accent); }
         .hr-zone-in { color: var(--lift); }
         .hr-zone-above { color: var(--hold); }
@@ -18370,24 +18371,26 @@
 
         const TAP_HINT = 'Tap anywhere to turn on the coach\'s voice.';
 
-        // The last sound events (Profile > Sound details). Kept across restarts: the failure that matters is the one before.
-        const SoundLog = {
-            KEY: 'dumbbell_sound_log',
-            list: null,
-            add(what) {
-                try {
-                    if (!this.list) this.list = JSON.parse(localStorage.getItem(this.KEY) || '[]');
+        // The last events of a part that can fail on a phone we cannot see (Profile shows them).
+        // Kept across restarts: the failure that matters is often the one before.
+        function eventLog(key) {
+            return {
+                list: null,
+                read() {
+                    if (!this.list) { try { this.list = JSON.parse(localStorage.getItem(key) || '[]'); } catch (e) { this.list = []; } }
+                    return this.list;
+                },
+                add(what) {
                     const d = new Date();
-                    const at = `${d.getDate()}/${d.getMonth() + 1} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')}`;
-                    this.list.push(`${at} ${what}`);
-                    this.list = this.list.slice(-40);
-                    localStorage.setItem(this.KEY, JSON.stringify(this.list));
-                } catch (e) {}
-            },
-            lines() {
-                try { return (this.list || JSON.parse(localStorage.getItem(this.KEY) || '[]')).slice().reverse(); } catch (e) { return []; }
-            }
-        };
+                    const two = (n) => String(n).padStart(2, '0');
+                    this.list = this.read().concat(`${d.getDate()}/${d.getMonth() + 1} ${two(d.getHours())}:${two(d.getMinutes())}:${two(d.getSeconds())} ${what}`).slice(-40);
+                    try { localStorage.setItem(key, JSON.stringify(this.list)); } catch (e) {}
+                },
+                lines() { return this.read().slice().reverse(); }
+            };
+        }
+        const SoundLog = eventLog('dumbbell_sound_log');
+        const HeartLog = eventLog('dumbbell_heart_log');
 
         const soundWait = (ms) => new Promise(resolve => setTimeout(resolve, ms));
         // Waits for an answer from the audio engine, but never longer than ms: iPhone sometimes does not answer at all.
@@ -19903,6 +19906,8 @@
         let screenLock = null;
         let screenLockWanted = false;
         function keepScreenOn(on) {
+            // The Bluefy browser has its own switch for this.
+            try { if (HAS_NAVIGATOR && navigator.bluetooth && navigator.bluetooth.setScreenDimEnabled) navigator.bluetooth.setScreenDimEnabled(!on); } catch (e) {}
             screenLockWanted = on;
             if (!on) {
                 const lock = screenLock;
@@ -20212,6 +20217,7 @@
                     if (!hasActiveWorkout() && (currentTab === 'programs' || currentTab === 'profile')) refreshCurrentTab();
                 }
                 Coach.wake();
+                HeartRate.graceUntil = Date.now() + 5000;      // let waiting messages arrive before judging the link
                 autoConnectHeartRate();
                 if (hasActiveWorkout() && !activeWorkout.isPaused) keepScreenOn(true);
             }
@@ -20798,7 +20804,7 @@
             window.addEventListener('pagehide', () => { if (voiceRecognitionActive) stopListening(); });
             window.addEventListener('pageshow', onAppVisibilityChange);
             // Let go of the audio engine before the page reloads (after an update): iPhone may not give the new page one otherwise.
-            window.addEventListener('pagehide', (e) => { if (!e.persisted) Coach.dropContext(); });
+            window.addEventListener('pagehide', (e) => { if (!e.persisted) { Coach.dropContext(); releaseHeartMonitor(); } });
 
             // Audio can only start after a tap on iPhone: unlock it (and say hello) on the first one.
             document.addEventListener('touchend', onFirstTap, { passive: true });
@@ -22117,6 +22123,8 @@
         const HR_LOW_DEFAULT = 50;
         const HR_HIGH_AFTER_MS = 5000;     // long enough to skip a single wrong reading
         const HR_LOW_AFTER_MS = 20000;     // "sustained"
+        const HR_CHECK_MS = 15000;         // a wrist sensor is often wrong just after connecting and when the arm moves:
+        const HR_JUMP_BPM = 25;            // after a jump this big within 6 s, the number is "Checking" for 15 s
         const HR_REPEAT_MS = 60000;        // the coach repeats a warning at most once a minute
 
         const HeartRate = {
@@ -22128,7 +22136,13 @@
             lastReadingAt: 0,
             contactLost: false,
             session: { sum: 0, count: 0, max: 0 },
-            staleTimer: null,
+            watch: null,            // one-second timer while a monitor is wanted
+            since: 0,               // when this try started (for the seconds on screen)
+            linkedAt: 0,            // when the current link was made
+            lastPacketAt: 0,        // last message from the monitor, also when it says 0
+            emptyLinks: 0,          // links in a row that never sent anything
+            round: 0,
+            graceUntil: 0,
             userDisconnected: false,
             source: null            // 'bluetooth' | 'pulsoid'
         };
@@ -22200,6 +22214,26 @@
             return { id: 'below', label: 'Below zone' };
         }
 
+        // Is this number still being checked? It is always shown, and a warning still comes, only 10 s later:
+        // a real sudden rise must never be hidden.
+        function noteHeartReading(bpm, now = nowMs()) {
+            const h = HeartRate;
+            h.recent = (h.recent || []).filter(r => now - r.at <= 6000);
+            if (h.freshLink) { h.freshLink = false; h.checkUntil = now + HR_CHECK_MS; h.recent = []; }
+            else if (h.recent.some(r => Math.abs(bpm - r.bpm) > HR_JUMP_BPM) && now >= (h.checkUntil || 0)) h.checkUntil = now + HR_CHECK_MS;
+            if (now < (h.checkUntil || 0)) h.recent = [];      // while checking, only the latest number counts as "before"
+            h.recent.push({ at: now, bpm });
+        }
+
+        function isHeartChecking(now = nowMs()) {
+            return now < (HeartRate.checkUntil || 0);
+        }
+
+        // The label beside the number.
+        function heartLabel() {
+            return isHeartChecking() ? { id: 'checking', label: 'Checking' } : heartRateStatus(HeartRate.bpm);
+        }
+
         // ---------- Too high / too low: banner on every screen, and the coach says it ----------
         const HeartAlert = { kind: null, candidate: null, since: 0, saidAt: null };
 
@@ -22218,8 +22252,9 @@
             }
             if (!out) { HeartAlert.candidate = null; return; }
             if (HeartAlert.candidate !== out) { HeartAlert.candidate = out; HeartAlert.since = now; }
-            if (!HeartAlert.kind && now - HeartAlert.since >= (out === 'high' ? HR_HIGH_AFTER_MS : HR_LOW_AFTER_MS)) {
+            if (!HeartAlert.kind && !isHeartChecking(now) && now - HeartAlert.since >= (out === 'high' ? HR_HIGH_AFTER_MS : HR_LOW_AFTER_MS)) {
                 HeartAlert.kind = out;
+                HeartAlert.sudden = out === 'high' && now - (HeartRate.checkUntil || -1e9) < 10000;
                 HeartAlert.repeat = false;
             }
             if (HeartAlert.kind && (HeartAlert.saidAt === null || now - HeartAlert.saidAt >= HR_REPEAT_MS)) {
@@ -22253,7 +22288,7 @@
                 box.innerHTML = `
                     <p class="h3">Heart rate <span id="hr-alert-bpm" class="num"></span>: ${easing ? (high ? 'coming down' : 'coming back up') : (high ? 'too high' : 'too low')}</p>
                     <p>${high
-                        ? `${easing ? `Take it easy until you are back at ${l.high - 5}.` : 'Ease off, or stop and recover.'} Chest pain, dizziness or unusual breathlessness: stop now.`
+                        ? `${easing ? `Take it easy until you are back at ${l.high - 5}.` : (HeartAlert.sudden ? 'Stop, and hold your arm still to check the number. If it stays high, rest.' : 'Ease off, or stop and recover.')} Chest pain, dizziness or unusual breathlessness: stop now.`
                         : 'If you feel dizzy, light-headed or faint, stop and sit down, and check with your GP.'}</p>`;
             }
             const n = $('hr-alert-bpm');
@@ -22270,8 +22305,9 @@
             if (bpm > 0 && !HeartRate.contactLost) {
                 HeartRate.bpm = Math.round(bpm);
                 HeartRate.lastReadingAt = Date.now();
-                // Only count readings while a workout is running and not paused.
-                if (hasActiveWorkout() && !activeWorkout.isPaused) {
+                noteHeartReading(HeartRate.bpm);
+                // Only count readings while a workout is running and not paused, and not the doubtful ones.
+                if (hasActiveWorkout() && !activeWorkout.isPaused && !isHeartChecking()) {
                     HeartRate.session.sum += HeartRate.bpm;
                     HeartRate.session.count += 1;
                     HeartRate.session.max = Math.max(HeartRate.session.max, HeartRate.bpm);
@@ -22290,39 +22326,101 @@
             } catch (e) {
                 return;
             }
-            setHeartRateReading(reading.bpm, reading.contactDetected === false);
+            const first = HeartRate.lastPacketAt < HeartRate.linkedAt;
+            HeartRate.lastPacketAt = Date.now();
+            if (first) {
+                HeartLog.add(`first message after ${Math.round((Date.now() - HeartRate.linkedAt) / 1000)} s: ${reading.bpm} bpm, skin contact ${reading.contactDetected === null ? 'not reported' : (reading.contactDetected ? 'yes' : 'no')}`);
+                if (HeartRate.onFirstPacket) HeartRate.onFirstPacket();
+            }
+            if (reading.bpm > 0) {
+                HeartRate.emptyLinks = 0;
+                if (HeartRate.sayConnected) { HeartRate.sayConnected = false; announce('Heart rate connected', 'hr_connected'); }
+            }
+            // A number is a number: some bands report "no skin contact" while they send a good pulse. Only 0 means no pulse.
+            setHeartRateReading(reading.bpm, reading.bpm === 0);
         }
 
-        // If readings stop arriving, blank the number rather than show a stale one.
-        function startStaleTimer(maxAgeMs) {
-            if (HeartRate.staleTimer) clearInterval(HeartRate.staleTimer);
-            HeartRate.staleTimer = setInterval(() => {
-                if (HeartRate.status === 'on' && HeartRate.bpm !== null && Date.now() - HeartRate.lastReadingAt > maxAgeMs) {
-                    HeartRate.bpm = null;
-                    updateHeartRateUI();
+        // ---------- Bluetooth link ----------
+        // What others measured on the Fitbit Air: it talks to one app at a time; after every new link it stays silent
+        // for up to 30 seconds; it changes its address now and then; and a link can die without the phone noticing.
+        // So: one link at a time, and a link that stays silent too long is dropped and made again.
+        const HEART_FIRST_MS = 38000;      // silence allowed after a new link
+        const HEART_SILENT_MS = 15000;     // silence allowed once it has been sending
+        const HEART_CONNECT_MS = 25000;    // per try to make the link
+        const HEART_MAX_ROUNDS = 8;
+
+        function startHeartWatch() {
+            if (HeartRate.watch) clearInterval(HeartRate.watch);
+            HeartRate.watch = setInterval(() => heartWatchTick(), 1000);
+        }
+
+        function stopHeartWatch() {
+            if (HeartRate.watch) clearInterval(HeartRate.watch);
+            HeartRate.watch = null;
+        }
+
+        function heartWatchTick(now = Date.now()) {
+            if (HeartRate.status === 'off') { stopHeartWatch(); updateHeartRateUI(); return; }
+            if (HeartRate.status === 'on') {
+                // Blank an old number rather than show it as if it were now.
+                if (HeartRate.bpm !== null && now - HeartRate.lastReadingAt > (HeartRate.source === 'pulsoid' ? 15000 : 8000)) HeartRate.bpm = null;
+                if (HeartRate.source === 'bluetooth' && isAppVisible() && now > HeartRate.graceUntil) {
+                    const sending = HeartRate.lastPacketAt >= HeartRate.linkedAt;
+                    const quiet = now - (sending ? HeartRate.lastPacketAt : HeartRate.linkedAt);
+                    if (quiet > (sending ? HEART_SILENT_MS : HEART_FIRST_MS)) {
+                        if (!sending) HeartRate.emptyLinks++;
+                        HeartLog.add(`linked but silent for ${Math.round(quiet / 1000)} s: linking again`);
+                        linkHeartMonitor(HeartRate.device, 'reconnecting');
+                        return;
+                    }
                 }
-            }, 2000);
+            }
+            if (HeartRate.bpm === null) updateHeartChips();      // the seconds on screen
         }
 
-        // attempt: a token from newHeartRateAttempt(). A newer attempt (or Disconnect) makes older ones give up.
-        async function subscribeToHeartRate(device, attempt) {
-            const check = () => {
-                if (attempt === HeartRate.attempt) return;
-                try { device.gatt.disconnect(); } catch (e) {}
-                throw new Error('cancelled');
-            };
+        // Only one device object counts. Others (from an earlier try) must not cut the link or report it lost.
+        function useHeartDevice(device) {
+            const old = HeartRate.device;
+            if (old && old !== device) {
+                old.removeEventListener('gattserverdisconnected', onHeartRateDisconnected);
+                try { old.gatt.disconnect(); } catch (e) {}
+            }
+            HeartRate.device = device;
+            HeartRate.deviceName = device.name || (getRememberedMonitor() || {}).name || 'Heart rate monitor';
+            device.removeEventListener('gattserverdisconnected', onHeartRateDisconnected);
+            device.addEventListener('gattserverdisconnected', onHeartRateDisconnected);
+        }
+
+        function dropCharacteristic() {
+            if (HeartRate.characteristic) HeartRate.characteristic.removeEventListener('characteristicvaluechanged', onHeartRateNotification);
+            HeartRate.characteristic = null;
+        }
+
+        // attempt: a token from newHeartRateAttempt(). When a newer try has started, this one stops quietly:
+        // the newer one has already closed what was open, and may be using the same Fitbit.
+        async function openHeartLink(device, attempt) {
+            const check = () => { if (attempt !== HeartRate.attempt) throw new Error('cancelled'); };
             const server = await device.gatt.connect();
             check();
             const service = await server.getPrimaryService(HEART_RATE_SERVICE);
+            check();
             const characteristic = await service.getCharacteristic(HEART_RATE_MEASUREMENT);
             check();
-            characteristic.addEventListener('characteristicvaluechanged', onHeartRateNotification);
-            await characteristic.startNotifications();
-            check();
+            dropCharacteristic();
             HeartRate.characteristic = characteristic;
+            HeartRate.linkedAt = Date.now();
+            HeartRate.lastPacketAt = 0;
+            HeartRate.freshLink = true;
+            characteristic.addEventListener('characteristicvaluechanged', onHeartRateNotification);
+            // Some browsers never answer startNotifications(). The first message counts as a yes, and after a few
+            // seconds we just wait for it: the watch makes a new link when it stays silent.
+            const firstPacket = new Promise(resolve => { HeartRate.onFirstPacket = resolve; });
+            await Promise.race([characteristic.startNotifications(), firstPacket, pauseFor(6000)]);
+            check();
+            HeartRate.onFirstPacket = null;
             HeartRate.status = 'on';
             HeartRate.source = 'bluetooth';
-            startStaleTimer(8000);
+            HeartLog.add('linked, waiting for the pulse');
         }
 
         function newHeartRateAttempt() {
@@ -22360,6 +22458,7 @@
             if (HeartRate.device) return HeartRate.device;
             if (typeof navigator.bluetooth.getDevices !== 'function') return null;
             const list = await navigator.bluetooth.getDevices().catch(() => []);
+            if (!list.length) HeartLog.add('the browser does not remember the monitor');
             return list.find(d => d.id === saved.id) || list.find(d => d.name && d.name === saved.name) || null;
         }
 
@@ -22373,29 +22472,47 @@
             if (stop) stop.abort();
         }
 
-        async function keepConnecting(device, status) {
+        // Makes the link, and keeps trying. status: 'connecting' or 'reconnecting'. picked: chosen by the user just now.
+        async function linkHeartMonitor(device, status, picked = false) {
             const attempt = newHeartRateAttempt();
-            HeartRate.device = device;
-            HeartRate.deviceName = device.name || (getRememberedMonitor() || {}).name || 'Heart rate monitor';
+            const hadOther = !!HeartRate.device && HeartRate.device !== device;
+            useHeartDevice(device);
             HeartRate.status = status;
+            HeartRate.source = 'bluetooth';
             HeartRate.bpm = null;
+            HeartRate.contactLost = false;
+            HeartRate.since = Date.now();
+            startHeartWatch();
             updateHeartRateUI();
-            for (let round = 1; round <= 10; round++) {
+            for (let round = 1; round <= HEART_MAX_ROUNDS; round++) {
+                HeartRate.round = round;
                 try {
-                    if (status === 'connecting') await waitUntilNearby(device);
+                    // Always from a clean start: an old half-open link keeps the Fitbit busy.
+                    dropCharacteristic();
+                    try { device.gatt.disconnect(); } catch (e) {}
+                    await pauseFor(round === 1 && status === 'connecting' && !hadOther ? 250 : 1200);
                     if (attempt !== HeartRate.attempt) return;
-                    // A Fitbit can take up to 30 seconds to agree to share.
-                    await withTimeout(subscribeToHeartRate(device, attempt), 40000);
+                    if (!picked && round === 1) await waitUntilNearby(device);
+                    if (attempt !== HeartRate.attempt) return;
+                    await withTimeout(openHeartLink(device, attempt), HEART_CONNECT_MS);
                     updateHeartRateUI();
                     return;
-                } catch (e) {}
-                if (attempt !== HeartRate.attempt) return;
-                try { device.gatt.disconnect(); } catch (e) {}      // drop a half-made connection before trying again
-                await pauseFor(Math.min(8000, round * 1500));
+                } catch (err) {
+                    if (attempt !== HeartRate.attempt) return;
+                    HeartLog.add(`try ${round}: ${(err && (err.message || err.name)) || 'failed'}`);
+                    if (picked && round === 1 && err && (err.name === 'NotFoundError' || /no services|service.*not found/i.test(err.message || ''))) {
+                        disconnectHeartRateMonitor();
+                        showModal('Not a heart rate sensor', 'That device does not send heart rate. Pick your Fitbit, your chest strap, or the broadcaster (for example HeartBLE).');
+                        return;
+                    }
+                }
+                await pauseFor(Math.min(6000, round * 1500));
                 if (attempt !== HeartRate.attempt) return;
             }
+            HeartLog.add('gave up');
             newHeartRateAttempt();
             HeartRate.status = 'off';
+            HeartRate.emptyLinks++;          // the heart now offers help
             updateHeartRateUI();
         }
 
@@ -22405,8 +22522,8 @@
             if (getRememberedMonitor() && isHeartRateSupported()) {
                 const device = await findRememberedDevice();
                 if (device && HeartRate.status === 'off') {
-                    if (HeartRate.device !== device) device.addEventListener('gattserverdisconnected', onHeartRateDisconnected);
-                    keepConnecting(device, 'connecting');
+                    HeartLog.add('connecting by itself');
+                    linkHeartMonitor(device, 'connecting');
                 }
                 return;
             }
@@ -22427,57 +22544,61 @@
             }
             if (HeartRate.source === 'pulsoid') disconnectPulsoid();
 
+            // The chooser must open straight from the tap, so it comes first. Whatever was running is closed meanwhile.
+            const options = showAll
+                ? { acceptAllDevices: true, optionalServices: [HEART_RATE_SERVICE] }
+                : {
+                    filters: [{ services: [HEART_RATE_SERVICE] }].concat(HEART_RATE_NAME_PREFIXES.map(namePrefix => ({ namePrefix }))),
+                    optionalServices: [HEART_RATE_SERVICE]
+                };
+            let chooser;
+            try { chooser = navigator.bluetooth.requestDevice(options); } catch (e) { chooser = Promise.reject(e); }
+            const before = { device: HeartRate.device, wanted: HeartRate.status !== 'off' };
             const attempt = newHeartRateAttempt();
-            let picked = false;
-            try {
-                HeartRate.status = 'connecting';
-                HeartRate.userDisconnected = false;
-                updateHeartRateUI();
-
-                const options = showAll
-                    ? { acceptAllDevices: true, optionalServices: [HEART_RATE_SERVICE] }
-                    : {
-                        filters: [{ services: [HEART_RATE_SERVICE] }].concat(HEART_RATE_NAME_PREFIXES.map(namePrefix => ({ namePrefix }))),
-                        optionalServices: [HEART_RATE_SERVICE]
-                    };
-                const device = await navigator.bluetooth.requestDevice(options);
-                picked = true;
-                HeartRate.device = device;
-                HeartRate.deviceName = device.name || 'Heart rate monitor';
-                device.addEventListener('gattserverdisconnected', onHeartRateDisconnected);
-
-                await withTimeout(subscribeToHeartRate(device, attempt), 60000);
-                rememberMonitor(device);
-                closeHeartRateSetup();
-                announce('Heart rate monitor connected', 'hr_connected');
-            } catch (err) {
-                if (attempt !== HeartRate.attempt) return;
-                newHeartRateAttempt();
-                HeartRate.status = 'off';
-                HeartRate.bpm = null;
-                HeartRate.device = null;
-                if (!picked) {
-                    // The user closed the device chooser: nothing to report.
-                } else if (err && (err.name === 'NotFoundError' || /service/i.test(err.message || ''))) {
-                    showModal('Not a heart rate sensor', 'That device does not send heart rate. Pick the broadcaster (for example HeartBLE, HeartCast or your Fitbit) or your chest strap.');
-                } else {
-                    showModal('Could not connect', 'Check that sharing is on, that no other app is using the monitor, and try again. For a Fitbit Air: Google Health app, device icon, Fitbit Air, Share heart rate, then switch on Always visible.');
-                }
-            }
-            updateHeartRateUI();
-        }
-
-        function onHeartRateDisconnected() {
+            if (HeartRate.device) { try { HeartRate.device.gatt.disconnect(); } catch (e) {} }
+            HeartRate.userDisconnected = false;
+            HeartRate.emptyLinks = 0;
+            HeartRate.status = 'connecting';
             HeartRate.bpm = null;
-            HeartRate.characteristic = null;
-            if (HeartRate.userDisconnected || !HeartRate.device) {
+            HeartRate.round = 0;
+            HeartRate.since = Date.now();
+            updateHeartRateUI();
+
+            let device = null;
+            try { device = await chooser; } catch (e) { HeartLog.add(`chooser closed: ${(e && (e.message || e.name)) || ''}`); }
+            if (attempt !== HeartRate.attempt) return;
+            if (!device) {
+                // Closed without a choice: carry on with the monitor that was there.
                 HeartRate.status = 'off';
-                updateHeartRateUI();
+                if (before.device && before.wanted) linkHeartMonitor(before.device, 'connecting');
+                else updateHeartRateUI();
                 return;
             }
-            // The monitor dropped out (out of range, lost skin contact). Try to get it back.
-            // While a connection is still being made, that loop is already trying again.
-            if (HeartRate.status === 'on') keepConnecting(HeartRate.device, 'reconnecting');
+            HeartLog.add(`chosen: ${device.name || 'no name'}`);
+            rememberMonitor(device);
+            closeHeartRateSetup();
+            HeartRate.sayConnected = true;
+            linkHeartMonitor(device, 'connecting', true);
+        }
+
+        function onHeartRateDisconnected(event) {
+            if (event && event.target && event.target !== HeartRate.device) return;      // from an earlier try
+            if (HeartRate.status !== 'on') return;                                        // a try is already running
+            HeartRate.bpm = null;
+            if (HeartRate.lastPacketAt < HeartRate.linkedAt) HeartRate.emptyLinks++;
+            HeartLog.add('the monitor hung up');
+            linkHeartMonitor(HeartRate.device, 'reconnecting');
+        }
+
+        // Let go of the monitor, for example before the page reloads: a Fitbit only talks to one app at a time.
+        function releaseHeartMonitor() {
+            newHeartRateAttempt();
+            stopHeartWatch();
+            dropCharacteristic();
+            if (HeartRate.device) {
+                HeartRate.device.removeEventListener('gattserverdisconnected', onHeartRateDisconnected);
+                try { HeartRate.device.gatt.disconnect(); } catch (e) {}
+            }
         }
 
         function disconnectHeartRateMonitor() {
@@ -22486,19 +22607,13 @@
                 return;
             }
             HeartRate.userDisconnected = true;
-            newHeartRateAttempt();
-            if (HeartRate.staleTimer) clearInterval(HeartRate.staleTimer);
-            HeartRate.staleTimer = null;
-            try {
-                if (HeartRate.device && HeartRate.device.gatt && HeartRate.device.gatt.connected) {
-                    HeartRate.device.gatt.disconnect();
-                }
-            } catch (e) {}
+            HeartLog.add('disconnected');
+            releaseHeartMonitor();
             HeartRate.status = 'off';
             HeartRate.source = null;
             HeartRate.bpm = null;
             HeartRate.device = null;
-            HeartRate.characteristic = null;
+            HeartRate.emptyLinks = 0;
             updateHeartRateUI();
         }
 
@@ -22548,7 +22663,9 @@
 
             socket.onopen = () => {
                 HeartRate.status = 'on';
-                startStaleTimer(15000);   // Apple Watch reports about every 5 seconds
+                HeartRate.since = Date.now();
+                HeartRate.freshLink = true;
+                startHeartWatch();
                 updateHeartRateUI();
             };
             socket.onmessage = (event) => {
@@ -22600,7 +22717,7 @@
             clearTimeout(Pulsoid.retryTimer);
             if (Pulsoid.socket) { try { Pulsoid.socket.close(); } catch (e) {} }
             Pulsoid.socket = null;
-            if (HeartRate.staleTimer) clearInterval(HeartRate.staleTimer);
+            stopHeartWatch();
             HeartRate.status = 'off';
             HeartRate.source = null;
             HeartRate.bpm = null;
@@ -22638,15 +22755,27 @@
             const bt = isHeartRateSupported();
             const address = appAddress().replace(/^https?:\/\//, '').replace(/\/$/, '');
             return `
+                ${heartStatusLine() ? `<div class="card"><p id="hr-setup-status" style="font-weight:700" role="status">${esc(heartStatusLine())}</p></div>` : ''}
+                ${bt && (isHeartTrouble() || HeartRate.status !== 'off') ? `
+                <div class="card">
+                    <h4 class="h3">Still no number after a minute?</h4>
+                    <ol class="steps-guide">
+                        <li><span class="n">1</span><div>Close other apps that use the pulse: Pulsoid, gym apps, or DumbbellFit in another browser. The Fitbit sends to <b>one app at a time</b>.</div></li>
+                        <li><span class="n">2</span><div>In Google Health, switch <b>Share heart rate</b> off and on again. That gives the Fitbit a fresh start.</div></li>
+                        <li><span class="n">3</span><div>Tap <b>Connect again</b>, pick the Fitbit, and accept if your phone asks to pair or share.</div></li>
+                    </ol>
+                    <button onclick="connectHeartRateMonitor()" class="btn btn-primary btn-block">${icon('heart')}<span>Connect again</span></button>
+                </div>` : ''}
                 <div class="card">
                     <h4 class="h3">1. Switch on sharing, once</h4>
                     <p class="meta" style="font-size:14px">In the <b style="color:var(--text)">Google Health</b> app, tap the device icon at the top left, then <b style="color:var(--text)">Fitbit Air</b>, then <b style="color:var(--text)">Share heart rate</b>. Switch on <b style="color:var(--text)">Always visible</b>.</p>
+                    <p class="meta" style="font-size:14px">For a good reading, wear it snug and a bit higher on your arm than usual. A loose band or a moving arm can show a wrong, much too high number.</p>
                 </div>
                 ${bt ? `
                 <div class="card">
                     <h4 class="h3">2. Connect</h4>
                     <p class="meta" style="font-size:14px">Pick your Fitbit in the list and accept if your phone asks to pair. The first pulse can take 30 seconds. After this, the app connects by itself.</p>
-                    <button onclick="connectHeartRateMonitor()" class="btn btn-primary btn-block">${icon('heart')}<span>Connect Fitbit Air</span></button>
+                    <button onclick="connectHeartRateMonitor()" class="btn ${isHeartTrouble() || HeartRate.status !== 'off' ? 'btn-soft' : 'btn-primary'} btn-block">${icon('heart')}<span>Connect Fitbit Air</span></button>
                     <button onclick="connectHeartRateMonitor(true)" class="btn btn-plain btn-sm btn-block">Not in the list? Show all devices</button>
                 </div>` : `
                 <div class="card">
@@ -22710,17 +22839,44 @@
             return /fitbit/i.test(name) ? 'Fitbit' : (name && name.length <= 12 ? name : 'monitor');
         }
 
+        function heartSeconds() {
+            const from = HeartRate.status === 'on' ? Math.max(HeartRate.since, HeartRate.linkedAt) : HeartRate.since;
+            return Math.max(0, Math.round((Date.now() - from) / 1000));
+        }
+
+        // It has had its chance: time to offer help.
+        function isHeartTrouble() {
+            if (HeartRate.bpm !== null) return false;
+            return HeartRate.emptyLinks > 0 || (HeartRate.status !== 'off' && HeartRate.round > 1) || (HeartRate.status === 'on' && heartSeconds() > 35);
+        }
+
         function heartRateChipInner() {
-            if (HeartRate.status === 'on') {
-                if (HeartRate.bpm === null) {
-                    return `${icon('heart')}<span>${HeartRate.contactLost ? 'No skin contact' : 'Waiting for pulse'}</span>`;
-                }
-                const zone = heartRateStatus(HeartRate.bpm);
+            const name = HeartRate.source === 'pulsoid' ? 'Pulsoid' : monitorShortName();
+            if (HeartRate.status === 'on' && HeartRate.bpm !== null) {
+                const zone = heartLabel();
                 return `${icon('heart')}<span class="hr-bpm num">${HeartRate.bpm}</span><span class="hr-unit">bpm<br><b class="hr-zone-${zone.id}">${zone.label}</b></span>`;
             }
-            if (HeartRate.status === 'connecting') return `${icon('heart')}<span>Finding ${HeartRate.source === 'pulsoid' ? 'Pulsoid' : monitorShortName()}</span>`;
-            if (HeartRate.status === 'reconnecting') return `${icon('heart')}<span>Reconnecting</span>`;
-            return `${icon('heart')}<span>Connect ${getRememberedMonitor() ? monitorShortName() : 'heart rate'}</span>`;
+            let text;
+            if (HeartRate.status === 'on' && HeartRate.contactLost) text = 'No pulse on wrist';
+            else if (isHeartTrouble()) text = 'No pulse. Tap for help';
+            else if (HeartRate.status === 'on') text = `${name} starting, ${heartSeconds()} s`;
+            else if (HeartRate.status === 'connecting') text = `Finding ${name}, ${heartSeconds()} s`;
+            else if (HeartRate.status === 'reconnecting') text = `Reconnecting, ${heartSeconds()} s`;
+            else text = `Connect ${getRememberedMonitor() ? monitorShortName() : 'heart rate'}`;
+            return `${icon('heart')}<span>${text}</span>`;
+        }
+
+        // The same in a full sentence, for the setup sheet and Profile.
+        function heartStatusLine() {
+            const name = HeartRate.source === 'pulsoid' ? 'Pulsoid' : (/fitbit/i.test((getRememberedMonitor() || {}).name || '') ? 'Your Fitbit' : 'The monitor');
+            const s = heartSeconds();
+            if (HeartRate.status === 'on' && HeartRate.bpm !== null) return `Connected. Heart rate ${HeartRate.bpm}.`;
+            if (HeartRate.status === 'on' && HeartRate.contactLost) return `${name} is connected but reports no pulse. Wear it snugly, a finger's width above the wrist bone.`;
+            if (HeartRate.status === 'on' && HeartRate.source === 'pulsoid') return `Pulsoid is connected but has no pulse yet (${s} s). Open the Pulsoid app and check that it shows your heart rate.`;
+            if (HeartRate.status === 'on') return `${name} is connected. It can take 30 seconds before it starts sending (${s} s).`;
+            if (HeartRate.status === 'connecting') return `Looking for ${name === 'Your Fitbit' ? 'your Fitbit' : name} (${s} s${HeartRate.round > 1 ? `, try ${HeartRate.round}` : ''}).`;
+            if (HeartRate.status === 'reconnecting') return `No pulse came in, so the app is connecting again (${s} s).`;
+            return HeartRate.emptyLinks > 0 ? 'The app could not get a pulse.' : '';   // off
         }
 
         function heartRateChipHtml() {
@@ -22734,28 +22890,26 @@
             if (!pill) return;
             const live = HeartRate.status === 'on' && HeartRate.bpm !== null;
             const busy = HeartRate.status !== 'off' && !live;
-            const zone = live ? heartRateStatus(HeartRate.bpm) : null;
+            const zone = live ? heartLabel() : null;
             pill.innerHTML = `${icon('heart')}<span class="num">${live ? HeartRate.bpm : '--'}</span>`;
             pill.className = `hr-pill ${live ? `is-live hr-zone-${zone.id}` : ''} ${busy ? 'is-busy' : ''} ${currentTab === 'active' && hasActiveWorkout() ? 'hidden' : ''}`;
             if (pill.setAttribute) pill.setAttribute('aria-label', live ? `Heart rate ${HeartRate.bpm}, ${zone.label}` : 'Heart rate: not connected');
         }
 
         function onHeartRateChipTap() {
-            if (HeartRate.status === 'off') {
-                HeartRate.userDisconnected = false;
-                if (getRememberedMonitor() && isHeartRateSupported()) {
-                    // The chooser must open straight from the tap, so decide without waiting.
-                    if (HeartRate.device || typeof navigator.bluetooth.getDevices === 'function') reconnectFromTap();
-                    else connectHeartRateMonitor();
-                } else if (getSavedPulsoidToken()) connectPulsoid();
-                else openHeartRateSetup();
-            } else if (HeartRate.status === 'on') {
+            if (HeartRate.status === 'on' && HeartRate.bpm !== null) {
                 const l = getHeartLimits();
-                showModal(HeartRate.deviceName || 'Heart rate monitor',
-                    `${HeartRate.bpm === null ? 'Connected, waiting for the first pulse. A Fitbit can take 30 seconds. ' : ''}Training zone ${l.from} to ${l.to} bpm. The app warns you above ${l.high}${l.low ? ` and below ${l.low}` : ''}. Change these or disconnect in Profile.`);
-            } else {
-                openHeartRateSetup();      // taking long: show the steps again
+                showModal(HeartRate.deviceName || 'Heart rate monitor', `Training zone ${l.from} to ${l.to} bpm. The app warns you above ${l.high}${l.low ? ` and below ${l.low}` : ''}. Change these or disconnect in Profile.`);
+                return;
             }
+            if (HeartRate.status !== 'off' || isHeartTrouble()) { openHeartRateSetup(); return; }      // what is happening, and what helps
+            HeartRate.userDisconnected = false;
+            if (getRememberedMonitor() && isHeartRateSupported()) {
+                // The chooser must open straight from the tap, so decide without waiting.
+                if (HeartRate.device || typeof navigator.bluetooth.getDevices === 'function') reconnectFromTap();
+                else connectHeartRateMonitor();
+            } else if (getSavedPulsoidToken()) connectPulsoid();
+            else openHeartRateSetup();
         }
 
         async function reconnectFromTap() {
@@ -22767,18 +22921,31 @@
         function updateHeartRateUI() {
             if (HeartRate.status === 'off' && HeartAlert.kind) clearHeartAlert();
             renderHeartAlert();
+            updateHeartChips();
+            const card = $('hr-card');
+            if (card) {
+                // Don't redraw while the token box is being typed in, and keep opened details open.
+                const typing = typeof document !== 'undefined' && document.activeElement && document.activeElement.id === 'pulsoid-token-input';
+                if (typing) return;
+                const details = () => (typeof card.querySelectorAll === 'function' ? Array.from(card.querySelectorAll('details')) : []);
+                const open = details().filter(d => d.open).map(d => d.querySelector('summary').textContent);
+                card.innerHTML = heartRateCardInner();
+                if (open.length) details().forEach(d => { d.open = open.includes(d.querySelector('summary').textContent); });
+            }
+        }
+
+        // Only the small displays: called every second while waiting.
+        function updateHeartChips() {
             updateHeartRatePill();
             const chip = $('hr-chip');
             if (chip) {
                 chip.innerHTML = heartRateChipInner();
                 chip.className = `hr-chip ${HeartRate.status === 'on' && HeartRate.bpm !== null ? 'is-live' : ''}`;
             }
-            const card = $('hr-card');
-            if (card) {
-                // Don't redraw while the token box is being typed in.
-                const typing = typeof document !== 'undefined' && document.activeElement && document.activeElement.id === 'pulsoid-token-input';
-                if (!typing) card.innerHTML = heartRateCardInner();
-            }
+            ['hr-setup-status', 'hr-card-status'].forEach(id => {
+                const line = $(id);
+                if (line) line.textContent = heartStatusLine();
+            });
         }
 
         function adjustHeartWarning(which, delta) {
@@ -22811,19 +22978,20 @@
             let statusHtml;
 
             if (HeartRate.status === 'on') {
-                const zone = HeartRate.bpm !== null ? heartRateStatus(HeartRate.bpm) : null;
+                const zone = HeartRate.bpm !== null ? heartLabel() : null;
                 statusHtml = `
                     <div class="row">
                         <div>
                             <p class="num" style="font-size:40px;line-height:1">${HeartRate.bpm !== null ? HeartRate.bpm : '--'}<small style="font-size:15px;color:var(--muted)"> bpm</small></p>
-                            <p class="meta">${zone ? `<span class="hr-zone-${zone.id}" style="font-weight:700">${zone.label}</span>, ` : ''}${esc(HeartRate.deviceName)}${HeartRate.bpm === null ? ', waiting for a reading' : ''}</p>
+                            <p class="meta">${zone ? `<span class="hr-zone-${zone.id}" style="font-weight:700">${zone.label}</span>, ` : ''}${esc(HeartRate.deviceName)}</p>
+                            ${HeartRate.bpm === null ? `<p class="meta" id="hr-card-status">${esc(heartStatusLine())}</p>` : ''}
                         </div>
                         <button onclick="disconnectHeartRateMonitor()" class="btn btn-sm">Disconnect</button>
                     </div>`;
             } else if (HeartRate.status === 'connecting' || HeartRate.status === 'reconnecting') {
                 statusHtml = `
                     <div class="row">
-                        <p class="meta" style="font-size:14px">${HeartRate.status === 'connecting' ? 'Connecting…' : 'Connection lost. Reconnecting…'}</p>
+                        <p class="meta" id="hr-card-status" style="font-size:14px">${esc(heartStatusLine())}</p>
                         <button onclick="disconnectHeartRateMonitor()" class="btn btn-sm">Stop</button>
                     </div>`;
             } else {
@@ -22849,6 +23017,11 @@
                 <h2 class="h3">Heart rate</h2>
                 ${statusHtml}
                 ${HeartRate.status === 'off' ? heartRateGuidesHtml() : ''}
+                <details class="help">
+                    <summary>No number? Heart rate details</summary>
+                    <p class="meta" style="margin:8px 0;font-size:14px">Tap the heart at the top for help. If that does not solve it, take a screenshot of this list.</p>
+                    <p class="meta" style="font-size:12px;line-height:1.5">${HeartLog.lines().map(esc).join('<br>') || 'Nothing yet.'}</p>
+                </details>
                 <div style="border-top:1px solid var(--line);padding-top:12px">
                     <div class="setting">
                         <div>
@@ -23046,6 +23219,7 @@
         async function reloadApp() {
             if (reloadingApp) return;
             reloadingApp = true;
+            releaseHeartMonitor();
             try { await soundLimit(Coach.shutdown(), 2000); } catch (e) {}
             location.reload();
         }
