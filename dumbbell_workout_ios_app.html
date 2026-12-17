@@ -331,11 +331,14 @@
         /* ---------- Workout screen ---------- */
         .stage {
             position: relative; background: #fff; border-radius: var(--radius);
-            height: 27vh; min-height: 170px; max-height: 300px;
+            height: calc(32.2vh + 44px); min-height: 254px; max-height: 380px;
             display: flex; align-items: center; justify-content: center; overflow: hidden;
         }
-        @media (max-height: 720px) { .stage { height: 21vh; min-height: 130px; } }
-        .stage img, .stage canvas { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+        @media (max-height: 720px) { .stage { height: calc(28vh + 44px); min-height: 226px; } }
+        /* While the heart rate banner is showing, the picture gives up its height so the numbers stay in view. */
+        #hr-alert:not(.hidden) ~ #main-content .stage { height: calc(32.2vh - 32px); min-height: 180px; }
+        @media (max-height: 720px) { #hr-alert:not(.hidden) ~ #main-content .stage { height: calc(28vh - 32px); min-height: 150px; } }
+        .stage img, .stage canvas { position: absolute; top: 0; left: 0; display: block; width: 100%; height: calc(100% - 44px); object-fit: contain; pointer-events: none; }
         .stage-overlay {
             position: absolute; inset: 0; background: rgba(10, 10, 12, .88);
             display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
@@ -350,47 +353,29 @@
             background: var(--ink); border-top: 1px solid var(--line);
         }
 
-        .tempo { display: flex; align-items: center; gap: 16px; }
-        .dial { position: relative; flex: none; width: 124px; height: 124px; }
-        .dial svg { width: 100%; height: 100%; transform: rotate(-90deg); }
-        .dial circle { fill: none; stroke-width: 8; }
-        .dial .track { opacity: .22; }
-        .dial .t-lower { stroke: var(--accent); }
-        .dial .t-hold { stroke: var(--hold); }
-        .dial .t-lift { stroke: var(--lift); }
-        .cadence-circle { stroke: var(--accent); stroke-linecap: round; transition: stroke-dashoffset .12s linear, stroke .2s ease; }
-        .rest-circle { stroke: var(--lift); stroke-linecap: round; transition: stroke-dashoffset .9s linear; }
-        .dial-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-        .dial-center .num { font-size: 48px; line-height: 1; }
-        .phase { font-family: var(--font-num); font-size: 34px; line-height: 1.05; font-weight: 800; letter-spacing: -0.01em; }
-        .phase-lower { color: var(--accent); }
-        .phase-hold { color: var(--hold); }
-        .phase-lift { color: var(--lift); }
+        /* Picture on top, the move word and bar under it (never over it), then one line with the live numbers. */
+        .stage-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 44px; display: flex; align-items: center; gap: 14px; padding: 0 14px; background: var(--raised); }
+        .stage-move { font-family: var(--font-num); font-size: 21px; font-weight: 800; white-space: nowrap; min-width: 76px; }
+        .stage-track { flex: 1; height: 10px; border-radius: 5px; background: rgba(255, 255, 255, .14); overflow: hidden; }
+        .stage-track > div { height: 100%; width: 0; border-radius: 5px; }
 
-        .dial-rest .num { font-size: 28px; color: var(--lift); }
-        .rest-card { padding: 10px 14px; }
-        .rest-bar { display: flex; align-items: center; gap: 14px; }
-        .rest-bar .dial { width: 72px; height: 72px; }
-        .rest-bar .hr-chip, .rest-bar .hr-chip.is-live { height: 34px; padding: 0 12px; margin-top: 6px; gap: 6px; background: var(--raised); white-space: nowrap; }
-        .rest-bar .hr-chip.is-live svg { width: 17px; height: 17px; }
-        .rest-bar .hr-bpm { font-size: 22px; }
-        .rest-bar .hr-unit br { display: none; }
-        .rest-bar .hr-unit b { margin-left: 5px; }
-        .rest-adjust { display: flex; gap: 8px; }
-        .rest-adjust .btn { min-height: 40px; padding: 0 12px; }
-        .card.next-card { padding: 10px 10px 16px; }
-        .next-card > :not(.stage) { margin-left: 6px; margin-right: 6px; }
-        .stage.stage-preview { height: 32.2vh; min-height: 210px; max-height: 336px; border-radius: 14px; }
-        .preview-move {
-            position: absolute; left: 8px; bottom: 8px; height: 30px; padding: 0 12px; border-radius: 15px;
-            display: inline-flex; align-items: center; background: rgba(10, 10, 12, .86);
-            font-size: 14px; font-weight: 700;
-        }
-        .preview-what { top: 8px; bottom: auto; height: 34px; border-radius: 17px; font-size: 13px; }
-        @media (max-height: 720px) {
-            .stage.stage-preview { height: 28vh; min-height: 182px; }
-        }
-        .dial-rest .track { stroke: var(--line); opacity: 1; }
+        .card.live-row { display: flex; align-items: center; gap: 8px; padding: 8px 12px; min-height: 64px; }
+        .card.live-row > * + * { margin-top: 0; }
+        .live-num { font-size: 40px; line-height: 1; min-width: 1.2em; text-align: center; }
+        .live-rest { flex: none; min-width: 50px; text-align: center; }
+        .live-rest .num { font-size: 34px; line-height: 1; color: var(--lift); }
+        .live-rest .meta { font-size: 12px; line-height: 1.2; }
+        .live-rest ~ .hr-chip { margin-left: auto; }
+        .live-of { font-size: 16px; font-weight: 700; line-height: 1.25; }
+        .live-row .hr-chip { flex: none; max-width: 190px; background: var(--raised); }
+        .live-row .hr-chip.is-live { height: 48px; }
+        .rest-adjust { display: flex; gap: 6px; flex: none; }
+        .rest-adjust .btn { width: 42px; min-height: 42px; padding: 0; font-size: 15px; }
+        .rest-adjust + .hr-chip { max-width: 160px; padding: 0 10px; gap: 6px; font-size: 13px; line-height: 1.2; text-align: left; }
+        .rest-adjust + .hr-chip:not(.is-live) { height: 42px; }
+        .rest-adjust + .hr-chip.is-live svg { display: none; }
+        .rest-adjust + .hr-chip .hr-bpm { font-size: 26px; }
+        .rest-adjust + .hr-chip .hr-unit { white-space: nowrap; }
 
         .hud-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
         .hud-cell { background: var(--surface); border-radius: 14px; padding: 10px 8px 12px; text-align: center; }
@@ -409,7 +394,6 @@
         .hr-pill.is-live svg { animation: beat 1s ease-in-out infinite; }
         .hr-pill.is-busy svg { opacity: .5; }
         .hr-pill.hidden { display: none; }
-        .tempo .hr-chip { background: var(--raised); max-width: 100%; white-space: nowrap; }
         .hr-chip {
             display: inline-flex; align-items: center; gap: 6px;
             height: 36px; padding: 0 12px; border-radius: 18px;
@@ -498,7 +482,7 @@
         <!-- Shown when a new version is ready but a workout is running -->
         <div id="update-banner" class="update-banner hidden" role="status">
             <p class="grow label">A new version is ready.</p>
-            <button class="btn btn-primary btn-sm" onclick="location.reload()">Update</button>
+            <button class="btn btn-primary btn-sm" onclick="reloadApp()">Update</button>
         </div>
 
         <!-- Coach caption: what the voice coach just said, and what voice control heard -->
@@ -602,7 +586,7 @@
         <div id="airplay-guide-modal" class="modal hidden">
             <div class="sheet">
                 <h3 class="h2">Show on Apple TV</h3>
-                <p class="meta">Mirror this screen so the exercise demo and tempo dial are on your TV.</p>
+                <p class="meta">Mirror this screen so the exercise demo and rep count are on your TV.</p>
                 <ol class="steps-guide">
                     <li><span class="n">1</span><div><b>iPhone or iPad:</b> swipe down from the top-right corner to open Control Center.</div></li>
                     <li><span class="n">2</span><div>Tap <b>Screen Mirroring</b>, then choose your <b>Apple TV</b>.</div></li>
@@ -17919,7 +17903,6 @@
             if (curHold && !activeWorkout.isRestMode && !activeWorkout.isGetReady) set('active-current-rep-display', `${Math.max(0, activeWorkout.targetReps - activeWorkout.currentRep)}`);
             set('next-reps-display', repLimits(t.exId).unit === 's' ? `${t.reps}<small> s</small>` : `${t.reps}`);
             set('next-reps-text', targetText(t.exId, t.reps));
-            set('getready-reps-text', targetText(curId, activeWorkout.targetReps));
         }
 
         // ==========================================
@@ -18387,8 +18370,35 @@
 
         const TAP_HINT = 'Tap anywhere to turn on the coach\'s voice.';
 
+        // The last sound events (Profile > Sound details). Kept across restarts: the failure that matters is the one before.
+        const SoundLog = {
+            KEY: 'dumbbell_sound_log',
+            list: null,
+            add(what) {
+                try {
+                    if (!this.list) this.list = JSON.parse(localStorage.getItem(this.KEY) || '[]');
+                    const d = new Date();
+                    const at = `${d.getDate()}/${d.getMonth() + 1} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')}`;
+                    this.list.push(`${at} ${what}`);
+                    this.list = this.list.slice(-40);
+                    localStorage.setItem(this.KEY, JSON.stringify(this.list));
+                } catch (e) {}
+            },
+            lines() {
+                try { return (this.list || JSON.parse(localStorage.getItem(this.KEY) || '[]')).slice().reverse(); } catch (e) { return []; }
+            }
+        };
+
+        const soundWait = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+        // Waits for an answer from the audio engine, but never longer than ms: iPhone sometimes does not answer at all.
+        const soundLimit = (promise, ms) => Promise.race([Promise.resolve(promise).catch(() => {}), soundWait(ms)]);
+
         const Coach = {
             ctx: null,
+            player: 'web',          // 'web': audio engine. 'element': backup, plays through an <audio> element
+            el: null,
+            stale: true,            // iPhone: the engine must be stopped and started once before it can be trusted
+            refreshing: null,
             buffers: {},
             pending: {},
             preloadQueue: [],
@@ -18410,9 +18420,11 @@
             // Must run inside a tap (iOS only allows audio to start from a user gesture).
             // iPhone: "playback" plays even with the silent switch on (but pauses other music);
             // "ambient" mixes with your music but is muted by the silent switch.
-            applySession() {
+            applySession(reset) {
                 try {
                     if (HAS_NAVIGATOR && navigator.audioSession) {
+                        // Going through "auto" makes iPhone set the session up again instead of trusting an old one.
+                        if (reset) navigator.audioSession.type = 'auto';
                         navigator.audioSession.type = coachMixWithMusic ? 'ambient' : 'playback';
                     }
                 } catch (e) {}
@@ -18425,6 +18437,7 @@
                 if (ok) { this.dead = false; if (!this.unlocked) this.unlockedAt = Date.now(); }
                 if (this.unlocked === ok) return;
                 this.unlocked = ok;
+                SoundLog.add(ok ? `sound on (${this.player})` : 'sound lost');
                 // Clear the "Tap anywhere" hint, but never what the coach is saying.
                 const line = $('coach-subtitle-text');
                 if (ok && line && line.textContent === TAP_HINT) updateCoachSubtitle(hasActiveWorkout() ? 'Coach sound is on.' : 'Ready when you are.');
@@ -18433,18 +18446,25 @@
 
             // iPhone can refuse to start the audio engine, stop it (screen lock, call, another app) and never
             // revive it, or leave it "running" with a frozen clock. So: start it, then check it really runs.
+            //
+            // A third fault cannot be seen from here: after a reload or a trip to the background the engine can say
+            // "running", with a moving clock, while nothing comes out (WebKit bugs 217606 and 283419). Only a stop
+            // and start clears it, so on iPhone that is done once after every start and every return (refresh).
             unlock() {
-                if (typeof window === 'undefined') return;
-                this.applySession();
+                if (typeof window === 'undefined' || reloadingApp) return;
                 const AC = window.AudioContext || window.webkitAudioContext;
                 if (!AC) return;
+                const refresh = this.stale && isIOSDevice();
+                this.applySession(refresh);
                 if (this.ctx && (this.dead || this.ctx.state === 'closed')) this.dropContext();
                 if (!this.ctx) {
-                    try { this.ctx = new AC(); } catch (e) { this.ctx = null; return; }
+                    try { this.ctx = new AC(); } catch (e) { this.ctx = null; SoundLog.add('no audio engine'); return; }
                     const ctx = this.ctx;
-                    try { ctx.onstatechange = () => { if (ctx === this.ctx) this.verify(250); }; } catch (e) {}
+                    try { ctx.onstatechange = () => { if (ctx === this.ctx) { SoundLog.add(`engine ${ctx.state}`); this.verify(250); } }; } catch (e) {}
                 }
-                this.resume();
+                if (refresh || this.player === 'element') this.wakeElement();
+                if (refresh) this.refresh();
+                else this.resume();
                 // Play one silent sample: completes the unlock on older iOS.
                 if (!this.unlocked) {
                     try {
@@ -18458,8 +18478,62 @@
                 this.verify(350);
             },
 
+            // Stop and start the engine. resume() is asked for first, inside the tap.
+            refresh() {
+                if (this.refreshing) return this.refreshing;
+                const ctx = this.ctx;
+                this.stale = false;
+                const job = this.resume().then(() => {
+                    if (ctx !== this.ctx || ctx.state !== 'running' || typeof ctx.suspend !== 'function') return null;
+                    return soundLimit(ctx.suspend(), 500).then(() => soundLimit(ctx.resume(), 1200));
+                }).then(() => {
+                    if (this.refreshing === job) this.refreshing = null;
+                    SoundLog.add(`restarted, ${ctx.state}`);
+                });
+                this.refreshing = job;
+                return job;
+            },
+
+            // A moment of silence through an <audio> element, inside a tap: it wakes the iPhone's audio session,
+            // and allows this element to play the coach later (the backup player).
+            wakeElement() {
+                if (typeof Audio !== 'function') return;
+                if (!this.el) { this.el = new Audio(); this.el.setAttribute && this.el.setAttribute('playsinline', ''); }
+                if (this.playing && this.player === 'element') return;
+                try {
+                    this.el.src = URL.createObjectURL(wavBlob([new Float32Array(2400)], 24000));
+                    const p = this.el.play();
+                    if (p && p.then) p.then(() => { this.elOk = true; }, (e) => { if (e && e.name === 'AbortError') return; this.elOk = false; SoundLog.add(`element refused: ${e && e.name}`); });
+                } catch (e) { this.elOk = false; }
+            },
+
+            // The user heard nothing and switched the sound off and on: start from zero, with the other player.
+            switchPlayer() {
+                this.dropContext();
+                this.player = this.player === 'web' ? 'element' : 'web';
+                SoundLog.add(`switched to ${this.player}`);
+                this.unlock();
+            },
+
+            // Before the page reloads: let go of the iPhone's audio and wait until that is done.
+            // Reloading underneath a live engine is what leaves the next page silent.
+            async shutdown() {
+                const ctx = this.ctx;
+                if (!ctx) return;
+                SoundLog.add('closed for reload');
+                this.stop();
+                if (this.el) { try { this.el.pause(); this.el.removeAttribute('src'); this.el.load(); } catch (e) {} }
+                if (typeof ctx.suspend === 'function' && ctx.state === 'running') await soundLimit(ctx.suspend(), 500);
+                this.ctx = null;
+                try { ctx.onstatechange = null; } catch (e) {}
+                if (typeof ctx.close === 'function') { try { await soundLimit(ctx.close(), 700); } catch (e) {} }
+                try { if (HAS_NAVIGATOR && navigator.audioSession) navigator.audioSession.type = 'auto'; } catch (e) {}
+                await soundWait(150);
+            },
+
             // Asks the engine to run. Settles within 1.2 s even when iPhone never answers.
             resume() {
+                if (this.refreshing) return this.refreshing;
                 const ctx = this.ctx;
                 if (!ctx || ctx.state === 'running' || typeof ctx.resume !== 'function') return Promise.resolve();
                 let asked;
@@ -18471,11 +18545,12 @@
             verify(delay) {
                 const ctx = this.ctx;
                 if (!ctx) return;
+                if (this.refreshing) { this.refreshing.then(() => this.verify(delay)); return; }
                 clearTimeout(this.verifyTimer);
                 const from = ctx.currentTime;
                 this.verifyTimer = setTimeout(() => {
-                    if (ctx !== this.ctx || !isAppVisible()) return;
-                    const ok = ctx.state === 'running' && ctx.currentTime > from;
+                    if (ctx !== this.ctx || !isAppVisible() || this.refreshing) return;
+                    const ok = this.player === 'element' ? this.elOk !== false : (ctx.state === 'running' && ctx.currentTime > from);
                     if (!ok) this.dead = true;
                     this.setUnlocked(ok);
                 }, delay);
@@ -18484,8 +18559,19 @@
             // Back from another app, a call or the lock screen: restart sound without waiting for a tap if allowed.
             wake() {
                 if (!this.ctx) return;
-                this.applySession();
-                this.resume().then(() => this.verify(350));
+                const ios = isIOSDevice();
+                this.applySession(ios);
+                (ios ? this.refresh() : this.resume()).then(() => this.verify(350));
+            },
+
+            // The app leaves the screen: stop the engine ourselves, so it is not left "running" but silent.
+            sleep() {
+                const ctx = this.ctx;
+                if (!ctx || !isIOSDevice() || typeof ctx.suspend !== 'function' || ctx.state !== 'running') return;
+                SoundLog.add('app left the screen');
+                this.stop();
+                this.stale = true;
+                soundLimit(ctx.suspend(), 500);
             },
 
             // The engine failed while the coach was talking: replace it straight away (at most every 5 s).
@@ -18503,6 +18589,8 @@
                 this.stop();
                 this.ctx = null;
                 this.dead = false;
+                this.stale = true;
+                this.refreshing = null;
                 this.pending = {};
                 this.preloadActive = 0;
                 if (ctx) {
@@ -18587,6 +18675,7 @@
                     try { this.audioFallback.pause(); this.audioFallback.currentTime = 0; } catch (e) {}
                     this.audioFallback = null;
                 }
+                if (this.player === 'element' && this.el) { try { this.el.pause(); } catch (e) {} }
                 CoachVoice.cancel();
                 this.speakingUntil = 0;
             },
@@ -18618,6 +18707,27 @@
                 // "Running" but with a frozen clock means nothing is heard.
                 const ctx = this.ctx, from = ctx.currentTime;
                 setTimeout(() => { if (ctx === this.ctx && isAppVisible() && ctx.currentTime <= from) this.revive(); }, 400);
+            },
+
+            // Backup player: the clips joined into one sound, played through the <audio> element.
+            _playElement(list, priority, token) {
+                const startedAt = Date.now();
+                Promise.all(list.map(id => this.load(id))).then(buffers => {
+                    if (token !== this.seq || !this.el) return;
+                    const clips = buffers.filter(Boolean);
+                    if (!clips.length || Date.now() - startedAt > (priority === P_INFO ? 6000 : 2500)) { this.playing = null; this.speakingUntil = 0; return; }
+                    const rate = clips[0].sampleRate;
+                    const parts = [];
+                    clips.forEach((b, i) => { if (i) parts.push(new Float32Array(Math.round(CLIP_GAP * rate))); parts.push(b.getChannelData(0)); });
+                    const ms = parts.reduce((n, p) => n + p.length, 0) / rate * 1000;
+                    const old = this.el.src;
+                    this.el.src = URL.createObjectURL(wavBlob(parts, rate));
+                    if (/^blob:/.test(old)) URL.revokeObjectURL(old);
+                    this.speakingUntil = Date.now() + ms + 600;
+                    this.playing = { priority, sources: [], timer: setTimeout(() => { if (token === this.seq) this.playing = null; }, ms + 60) };
+                    const p = this.el.play();
+                    if (p && p.catch) p.catch(e => { if (e && e.name !== 'AbortError') { this.elOk = false; SoundLog.add(`element refused: ${e.name}`); this.setUnlocked(false); } });
+                });
             },
 
             _playFileSequential(ids, priority, token) {
@@ -18684,8 +18794,10 @@
                 this.playing = { priority, sources: [], timer: null };
                 this.speakingUntil = Date.now() + totalSeconds * 1000 + 600;
 
+                if (this.player === 'element') { this._playElement(list, priority, token); return; }
+
                 // Fast path: if all buffers are already decoded and context is running, play immediately with zero microtask delay.
-                if (this.ctx.state === 'running' && list.every(id => this.buffers[id])) {
+                if (!this.refreshing && this.ctx.state === 'running' && list.every(id => this.buffers[id])) {
                     this._scheduleBuffers(list.map(id => this.buffers[id]), priority, token);
                     return;
                 }
@@ -18730,6 +18842,19 @@
                 }, 0);
             }
         };
+
+        // Sound samples (-1 to 1) as a WAV file.
+        function wavBlob(parts, rate) {
+            const total = parts.reduce((n, p) => n + p.length, 0);
+            const view = new DataView(new ArrayBuffer(44 + total * 2));
+            const text = (at, t) => { for (let i = 0; i < t.length; i++) view.setUint8(at + i, t.charCodeAt(i)); };
+            text(0, 'RIFF'); view.setUint32(4, 36 + total * 2, true); text(8, 'WAVEfmt '); view.setUint32(16, 16, true);
+            view.setUint16(20, 1, true); view.setUint16(22, 1, true); view.setUint32(24, rate, true); view.setUint32(28, rate * 2, true);
+            view.setUint16(32, 2, true); view.setUint16(34, 16, true); text(36, 'data'); view.setUint32(40, total * 2, true);
+            let at = 44;
+            parts.forEach(p => { for (let i = 0; i < p.length; i++, at += 2) view.setInt16(at, Math.max(-1, Math.min(1, p[i])) * 32767, true); });
+            return new Blob([view], { type: 'audio/wav' });
+        }
 
         // Caption for exercise clips (name_<id> / howto_<id>), which are not in COACH_TEXT.
         function clipCaption(id) {
@@ -18819,6 +18944,9 @@
         // Called on the first tap anywhere: the app may now make sound, so say hello if not tapping another action.
         function onFirstTap(e) {
             if (Coach.unlocked) return;
+            // Not for a tap that is about to reload the page: an engine started now would leave the next page silent.
+            const tapped = e && e.target;
+            if (tapped && typeof tapped.closest === 'function' && tapped.closest('.update-btn, .update-banner')) return;
             const firstTap = !Coach.greeted;
             Coach.greeted = true;
             Coach.unlock();
@@ -18850,8 +18978,10 @@
             }
             // On iPhone the same tap arrives twice (touch, then click): the first one already unlocked sound.
             if (Date.now() - (Coach.unlockedAt || 0) < 800) return;
-            Coach.unlock();
             voiceCoachEnabled = !voiceCoachEnabled;
+            if (voiceCoachEnabled && Date.now() - (toggleAudioCoach.offAt || 0) < 30000) Coach.switchPlayer();
+            else Coach.unlock();
+            if (!voiceCoachEnabled) toggleAudioCoach.offAt = Date.now();
             try { localStorage.setItem('dumbbell_coach_sound_on', voiceCoachEnabled ? '1' : '0'); } catch (e) {}
             updateSoundButton();
             const card = $('voice-card');
@@ -19259,8 +19389,7 @@
             stopDemo();
             activeWorkout.demoAt = nowMs();
             activeWorkout.demoTimerId = setInterval(() => {
-                if (activeWorkout.isRestMode) updateRestPreview();
-                else if (activeWorkout.isGetReady && !activeWorkout.isPaused) StageAnim.draw();
+                if (activeWorkout.isRestMode || (activeWorkout.isGetReady && !activeWorkout.isPaused)) updateDemo();
             }, 40);
         }
 
@@ -20087,6 +20216,7 @@
                 if (hasActiveWorkout() && !activeWorkout.isPaused) keepScreenOn(true);
             }
             if (!isAppVisible()) {
+                Coach.sleep();
                 if (voiceRecognitionActive) stopListening();
             } else if (voiceControlWanted && isVoiceControlSupported()) {
                 startListening();
@@ -20222,10 +20352,8 @@
         // ==========================================
         // 6. REP TEMPO & METRONOME (5s DEFAULT: 2s first move, 1s hold, 2s second move)
         // ==========================================
-        const RING_CIRCUMFERENCE = 2 * Math.PI * 46;
         const SWITCH_PAUSE_MS = 4000;   // time to change sides halfway through a set
         const GO_MS = 800;              // "Go!" is said, then the first rep starts with its first move
-        let lastCadencePhaseKey = null;
 
         // Which part of the rep are we in? progress is 0-100.
         // noPhases: true, or the exercise itself (bike = "Ride", static hold = "Hold").
@@ -20271,7 +20399,6 @@
 
             const speedDisp = $('active-rep-speed-display');
             if (speedDisp) speedDisp.innerHTML = `${speedFormatted}<small> s</small>`;
-            lastCadencePhaseKey = null;
             updateCadenceUI();
         }
 
@@ -20343,8 +20470,8 @@
                 coachHoldSecond(ex, activeWorkout.currentRep, left);
                 const el = $('active-current-rep-display');
                 if (el) el.textContent = left;
-                const detail = $('cadence-phase-detail');
-                if (detail) detail.textContent = holdDetail(ex);
+                const line = $('active-set-line');
+                if (line) line.textContent = setLineText(ex);
                 return;
             }
 
@@ -20364,56 +20491,48 @@
             }
         }
 
-        // How full the dial is: one rep, or the whole hold.
-        function ringFraction(ex) {
-            if (isHoldExercise(ex)) {
-                const t = Math.max(1, activeWorkout.targetReps);
-                return Math.min(1, (activeWorkout.currentRep + activeWorkout.repCycleProgress / 100) / t);
-            }
-            return activeWorkout.repCycleProgress / 100;
+        const PHASE_COLOR = { hold: 'var(--hold)', lift: 'var(--lift)', lower: 'var(--accent)', go: 'var(--text)' };
+
+        // How full the bar under the picture is. Rep: fills during the first move, stays full during the
+        // hold, empties during the second. Timed hold: fills over the whole hold (done = 0 to 1).
+        function stageBarPercent(ex, progress, done) {
+            const style = exerciseStyle(ex);
+            if (style === 'hold') return done * 100;
+            if (style !== 'tempo' && style !== 'breath') return progress;
+            if (progress < 40) return (progress / 40) * 100;
+            if (progress < 60) return 100;
+            return Math.max(0, (1 - (progress - 60) / 40) * 100);
+        }
+
+        function stageBarHtml() {
+            return `<div class="stage-bar"><span id="stage-sync-pill" class="stage-move"></span><div class="stage-track"><div id="stage-sync-fill"></div></div></div>`;
+        }
+
+        // The move word (Lower, Hold, Raise...) and bar under the picture, in place.
+        function updateStageBar(phase, percent) {
+            const fill = $('stage-sync-fill');
+            const word = $('stage-sync-pill');
+            if (!fill || !word) return;
+            const color = PHASE_COLOR[phase.key] || PHASE_COLOR.lower;
+            fill.style.width = `${percent.toFixed(1)}%`;
+            fill.style.background = color;
+            if (word.textContent !== phase.label) word.textContent = phase.label;
+            word.style.color = color;
         }
 
         function updateCadenceUI() {
             if (!hasActiveWorkout() || activeWorkout.isGetReady) return;
             const ex = currentExerciseData();
-            const phase = currentPhase(ex);
             StageAnim.draw();
+            const held = (activeWorkout.currentRep + activeWorkout.repCycleProgress / 100) / Math.max(1, activeWorkout.targetReps);
+            updateStageBar(currentPhase(ex), stageBarPercent(ex, activeWorkout.repCycleProgress, Math.min(1, held)));
+        }
 
-            const ring = $('cadence-progress-ring');
-            if (ring) {
-                ring.style.strokeDashoffset = RING_CIRCUMFERENCE - ringFraction(ex) * RING_CIRCUMFERENCE;
-            }
-            const syncFill = $('stage-sync-fill');
-            if (syncFill) {
-                const p = activeWorkout.repCycleProgress;
-                // Travel 0 -> 100% during the first move (0-40%), stay during Hold (40-60%), back to 0% during the second (60-100%)
-                let pct = 0;
-                if (p < 40) pct = (p / 40) * 100;
-                else if (p < 60) pct = 100;
-                else pct = Math.max(0, (1 - (p - 60) / 40) * 100);
-                syncFill.style.width = pct.toFixed(1) + '%';
-                const phaseColor = phase.key === 'hold' ? 'var(--hold)' : (phase.key === 'lift' ? 'var(--lift)' : 'var(--accent)');
-                syncFill.style.background = phaseColor;
-                const syncPill = $('stage-sync-pill');
-                if (syncPill) {
-                    syncPill.textContent = phase.label;
-                    syncPill.style.color = phaseColor;
-                }
-            }
-
-            if (phase.key + phase.label === lastCadencePhaseKey) return;
-            lastCadencePhaseKey = phase.key + phase.label;
-
-            if (ring) {
-                ring.style.stroke = phase.key === 'hold' ? 'var(--hold)' : (phase.key === 'lift' ? 'var(--lift)' : 'var(--accent)');
-            }
-            const label = $('cadence-phase-label');
-            if (label) {
-                label.textContent = phase.label;
-                label.className = `phase phase-${phase.key}`;
-            }
-            const detail = $('cadence-phase-detail');
-            if (detail) detail.textContent = phase.detail;
+        // "Set 1 of 2", with the side for holds done one side at a time.
+        function setLineText(ex) {
+            const set = `Set ${activeWorkout.currentSet} of ${activeWorkout.sets}`;
+            if (!isHoldExercise(ex) || !ex.bilateral) return set;
+            return `${set}, ${activeWorkout.currentRep < Math.round(activeWorkout.targetReps / 2) ? 'first' : 'second'} side`;
         }
 
         // ==========================================
@@ -20644,20 +20763,14 @@
             return s < 100 ? `${s}` : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
         }
 
-        // The moving preview of the next exercise, with the word the coach will say for each move.
-        function updateRestPreview() {
+        // Before a set and during rest: the demonstration, with the word the coach will say for each move.
+        function updateDemo() {
             StageAnim.draw();
-            const pill = $('preview-move');
             const ex = StageAnim.ex;
-            if (!pill || !ex) return;
-            const demo = demoPosition(ex, nowMs());
+            const demo = ex && demoPosition(ex, nowMs());
             if (!demo) return;
-            const phase = demo.settled ? { key: 'go', label: 'Get ready' } : getCadencePhase(demo.p * 100, demoPace(ex), ex);
-            const state = phase.key + phase.label;
-            if (pill.shownPhase === state) return;
-            pill.shownPhase = state;
-            pill.textContent = phase.label;
-            pill.className = `preview-move phase-${phase.key}`;
+            if (demo.settled) updateStageBar({ key: 'go', label: 'Get ready' }, 0);
+            else updateStageBar(getCadencePhase(demo.p * 100, demoPace(ex), ex), stageBarPercent(ex, demo.p * 100, Math.min(1, demo.p * 2)));
         }
 
         function updateRestUI() {
@@ -20665,12 +20778,6 @@
             if (timeDisp) timeDisp.textContent = restClockText();
             const title = $('rest-title');
             if (title) title.textContent = restTitle();
-
-            const ring = $('rest-progress-ring');
-            if (ring) {
-                const progress = Math.max(0, Math.min(1, activeWorkout.restRemainingSeconds / activeWorkout.restInitialSeconds));
-                ring.style.strokeDashoffset = RING_CIRCUMFERENCE - progress * RING_CIRCUMFERENCE;
-            }
         }
 
         // ==========================================
@@ -20678,6 +20785,7 @@
         // ==========================================
         window.addEventListener('DOMContentLoaded', () => {
             initUserProfiles();
+            SoundLog.add(`app opened${isStandaloneApp() ? ', Home Screen' : ''}`);
             updateSoundButton();
             switchTab('programs');
             initOfflineSupport();
@@ -21413,7 +21521,7 @@
         // ==========================================
         // VIEW: ACTIVE WORKOUT
         // ==========================================
-        function workoutHeaderHtml(compact) {
+        function workoutHeaderHtml(ex, line) {
             const total = activeWorkout.exercises.length;
             const steps = activeWorkout.exercises.map((_, i) => (
                 `<span class="${i < activeWorkout.currentExIndex ? 'is-done' : (i === activeWorkout.currentExIndex ? 'is-now' : '')}"></span>`
@@ -21422,8 +21530,8 @@
             return `
                 <div class="row">
                     <div class="grow">
-                        <p class="h3">Exercise ${activeWorkout.currentExIndex + 1} of ${total}</p>
-                        ${compact ? '' : `<p class="meta truncate">${esc(activeWorkout.programTitle)}</p>`}
+                        <h2 class="h2 clamp-2">${esc(ex ? ex.name : activeWorkout.programTitle)}</h2>
+                        <p class="meta">${line || `Exercise ${activeWorkout.currentExIndex + 1} of ${total}`}</p>
                     </div>
                     <span id="active-workout-total-timer" class="num" style="font-size:22px" aria-label="Time elapsed">${formatTime(activeWorkout.totalElapsedSeconds)}</span>
                 </div>
@@ -21448,44 +21556,22 @@
             }
 
             const exData = currentExerciseData();
-            const isBike = !exerciseHasPhases(exData);
 
             if (activeWorkout.isRestMode) {
                 renderRestCountdownScreen(container, exData);
                 return;
             }
 
-            const phase = currentPhase(exData);
-            const ringOffset = RING_CIRCUMFERENCE - ringFraction(exData) * RING_CIRCUMFERENCE;
             const isHold = isHoldExercise(exData);
-            const words = phaseWords(exData);
-            const firstArc = words.first.key === 'lift' ? 't-lift' : 't-lower';
-            const secondArc = words.second.key === 'lift' ? 't-lift' : 't-lower';
             const style = exerciseStyle(exData);
-            const ringColor = phase.key === 'hold' ? 'var(--hold)' : (phase.key === 'lift' ? 'var(--lift)' : 'var(--accent)');
-            lastCadencePhaseKey = phase.key + phase.label;
-
-            // Background arcs show the three parts of a rep: 40% first move, 20% hold, 40% second move.
-            const C = RING_CIRCUMFERENCE;
-            const gap = 3;
-            const arc = (cls, startPct, lenPct) => (
-                `<circle class="track ${cls}" cx="50" cy="50" r="46" stroke-dasharray="${(C * lenPct - gap).toFixed(2)} ${(C * (1 - lenPct) + gap).toFixed(2)}" stroke-dashoffset="${(-C * startPct).toFixed(2)}"/>`
-            );
 
             container.innerHTML = `
                 <div class="screen workout">
-                    ${workoutHeaderHtml()}
+                    ${workoutHeaderHtml(exData)}
 
                     <div class="stage">
                         <img id="stage-img" src="${esc(exData.gifUrl || 'animations/goblet_squat.gif')}" alt="${esc(exData.name)} demonstration" onerror="onAnimationError(this)">
-                        ${!isBike && !isHold ? `
-                            <div id="stage-sync-bar" style="position:absolute;left:12px;right:12px;bottom:10px;background:rgba(15,23,42,0.82);backdrop-filter:blur(6px);border-radius:12px;padding:8px 12px;display:flex;align-items:center;gap:10px;color:#fff;pointer-events:none">
-                                <span id="stage-sync-pill" style="font-size:12px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;min-width:62px;color:${ringColor}">${esc(phase.label)}</span>
-                                <div style="flex:1;height:8px;background:rgba(255,255,255,0.18);border-radius:999px;overflow:hidden;position:relative">
-                                    <div id="stage-sync-fill" style="height:100%;width:0%;background:${ringColor};border-radius:999px;transition:background 0.15s linear"></div>
-                                </div>
-                            </div>
-                        ` : ''}
+                        ${stageBarHtml()}
                         ${activeWorkout.isPaused ? `
                             <div class="stage-overlay">
                                 <p class="h1">Paused</p>
@@ -21495,52 +21581,26 @@
                         <div class="stage-chips">${airPlayChipHtml()}</div>
                     </div>
 
-                    <div class="row" style="align-items:flex-start">
-                        <div class="grow stack-sm">
-                            <h2 class="h2">${esc(exData.name)}</h2>
-                            <p class="meta">${esc(exData.primaryMuscles || '')}</p>
-                        </div>
-                        <button onclick="speakExerciseInstructions('${exData.id}')" class="icon-btn" aria-label="Hear how to do this exercise">${icon('sound')}</button>
-                    </div>
-
-                    <div class="card">
+                    <div class="card live-row">
                         ${activeWorkout.isGetReady ? `
-                        <div class="tempo">
-                            <div class="dial">
-                                <svg viewBox="0 0 100 100">
-                                    <circle class="track t-lower" cx="50" cy="50" r="46"/>
-                                    <circle id="cadence-progress-ring" class="cadence-circle" cx="50" cy="50" r="46" stroke-dasharray="${C.toFixed(2)}" style="stroke-dashoffset:0"/>
-                                </svg>
-                                <div class="dial-center">
-                                    <span id="getready-display" class="num">${Math.max(0, activeWorkout.getReadyRemaining || 0)}</span>
-                                    <span class="meta">seconds</span>
-                                </div>
-                            </div>
-                            <div class="grow stack-sm">
-                                <p class="phase phase-lower">Get ready</p>
-                                <p class="meta">Set ${activeWorkout.currentSet} of ${activeWorkout.sets}, <span id="getready-reps-text">${targetText(exData.id, activeWorkout.targetReps)}</span>${isHold ? '' : ` at ${activeWorkout.repSpeedSeconds.toFixed(1)} s each`}. Listen for the coach.</p>
-                                ${heartRateChipHtml()}
-                            </div>
+                        <span id="getready-display" class="num live-num">${Math.max(0, activeWorkout.getReadyRemaining || 0)}</span>
+                        <div class="grow">
+                            <p class="live-of">Get ready</p>
+                            <p class="meta">${setLineText(exData)}</p>
                         </div>
                         ` : `
-                        <div class="tempo">
-                            <div class="dial">
-                                <svg viewBox="0 0 100 100">
-                                    ${isBike ? `<circle class="track t-lower" cx="50" cy="50" r="46"/>` : arc(firstArc, 0, 0.4) + arc('t-hold', 0.4, 0.2) + arc(secondArc, 0.6, 0.4)}
-                                    <circle id="cadence-progress-ring" class="cadence-circle" cx="50" cy="50" r="46" stroke-dasharray="${C.toFixed(2)}" style="stroke-dashoffset:${ringOffset.toFixed(2)};stroke:${ringColor}"/>
-                                </svg>
-                                <div class="dial-center">
-                                    <span id="active-current-rep-display" class="num">${isHold ? Math.max(0, activeWorkout.targetReps - activeWorkout.currentRep) : repsShown()}</span>
-                                    <span class="meta" id="active-reps-of">${isHold ? 'seconds left' : `of ${activeWorkout.targetReps} reps`}</span>
-                                </div>
-                            </div>
-                            <div class="grow stack-sm">
-                                <p id="cadence-phase-label" class="phase phase-${phase.key}">${phase.label}</p>
-                                <p id="cadence-phase-detail" class="meta">${phase.detail}</p>
-                                ${heartRateChipHtml()}
-                            </div>
+                        <span id="active-current-rep-display" class="num live-num">${isHold ? Math.max(0, activeWorkout.targetReps - activeWorkout.currentRep) : repsShown()}</span>
+                        <div class="grow">
+                            <p class="live-of" id="active-reps-of">${isHold ? 'seconds left' : `of ${activeWorkout.targetReps} reps`}</p>
+                            <p class="meta" id="active-set-line">${setLineText(exData)}</p>
                         </div>
                         `}
+                        ${heartRateChipHtml()}
+                    </div>
+
+                    <div class="row">
+                        <p class="meta grow">${esc(exData.primaryMuscles || '')}</p>
+                        <button onclick="speakExerciseInstructions('${exData.id}')" class="icon-btn" aria-label="Hear how to do this exercise">${icon('sound')}</button>
                     </div>
 
                     <div class="hud-grid">
@@ -21584,6 +21644,8 @@
                 </div>
             `;
             StageAnim.attach(exData);
+            if (activeWorkout.isGetReady) updateDemo();
+            else updateCadenceUI();
         }
 
         // ==========================================
@@ -21594,51 +21656,40 @@
             const nextSetNum = sameExercise ? activeWorkout.currentSet + 1 : 1;
             const nextExId = sameExercise ? currentExData.id : activeWorkout.exercises[activeWorkout.currentExIndex + 1];
             const nextExData = nextExId ? (exercisesDB.find(e => e.id === nextExId) || currentExData) : null;
-            const C = RING_CIRCUMFERENCE;
 
             const target = nextExData ? repControlTarget() : null;
             const seconds = !!target && repLimits(target.exId).unit === 's';
+            const nextLine = sameExercise ? `Same again, exercise ${activeWorkout.currentExIndex + 1} of ${activeWorkout.exercises.length}`
+                : `Up next, exercise ${activeWorkout.currentExIndex + 2} of ${activeWorkout.exercises.length}`;
 
             container.innerHTML = `
                 <div class="screen workout">
-                    ${workoutHeaderHtml(true)}
+                    ${workoutHeaderHtml(nextExData, nextLine)}
 
-                    <div class="card rest-card">
-                        <div class="rest-bar">
-                            <div class="dial dial-rest">
-                                <svg viewBox="0 0 100 100">
-                                    <circle class="track" cx="50" cy="50" r="46"/>
-                                    <circle id="rest-progress-ring" class="rest-circle" cx="50" cy="50" r="46" stroke-dasharray="${C.toFixed(2)}" stroke-dashoffset="0"/>
-                                </svg>
-                                <div class="dial-center">
-                                    <span class="num" id="rest-countdown-display">${restClockText()}</span>
-                                </div>
-                            </div>
-                            <div class="grow">
-                                <div class="row">
-                                    <p class="h2" id="rest-title">${restTitle()}</p>
-                                    <div class="rest-adjust">
-                                        <button onclick="adjustBreakTime(-5)" class="btn btn-sm" aria-label="5 seconds less rest">${icon('minus')}<span>5 s</span></button>
-                                        <button onclick="adjustBreakTime(5)" class="btn btn-sm" aria-label="5 seconds more rest">${icon('plus')}<span>5 s</span></button>
-                                    </div>
-                                </div>
-                                ${heartRateChipHtml()}
-                            </div>
+                    ${nextExData ? `
+                    <div class="stage">
+                        <img id="stage-img" src="${esc(nextExData.gifUrl || '')}" alt="${esc(nextExData.name)} demonstration" onerror="onAnimationError(this)">
+                        ${stageBarHtml()}
+                        <div class="stage-chips">${airPlayChipHtml()}</div>
+                    </div>` : ''}
+
+                    <div class="card live-row">
+                        <div class="live-rest">
+                            <p id="rest-countdown-display" class="num">${restClockText()}</p>
+                            <p class="meta" id="rest-title">${restTitle()}</p>
                         </div>
+                        <div class="rest-adjust">
+                            <button onclick="adjustBreakTime(-5)" class="btn" aria-label="5 seconds less rest">−5</button>
+                            <button onclick="adjustBreakTime(5)" class="btn" aria-label="5 seconds more rest">+5</button>
+                        </div>
+                        ${heartRateChipHtml()}
                     </div>
 
                     ${nextExData ? `
-                    <div class="card next-card">
-                        <div class="stage stage-preview">
-                            <img id="stage-img" src="${esc(nextExData.gifUrl || '')}" alt="${esc(nextExData.name)} demonstration" onerror="onAnimationError(this)">
-                            ${exerciseHasPhases(nextExData) || isHoldExercise(nextExData) ? `<span id="preview-move" class="preview-move"></span>` : ''}
-                            <span class="preview-move preview-what">${sameExercise ? 'Same again' : 'Up next'}</span>
-                            <div class="stage-chips">${airPlayChipHtml()}</div>
-                        </div>
+                    <div class="card">
                         <div class="row">
                             <div class="grow">
-                                <h2 class="h2">${esc(nextExData.name)}</h2>
-                                <p class="meta">Set ${nextSetNum} of ${activeWorkout.sets}, <span id="next-reps-text">${targetText(target.exId, target.reps)}</span>${usesWeight(nextExData) ? `, <span id="next-weight-text">${getExerciseWeight(nextExData.id)} kg</span>` : ''}</p>
+                                <p class="h3">Set ${nextSetNum} of ${activeWorkout.sets}, <span id="next-reps-text">${targetText(target.exId, target.reps)}</span>${usesWeight(nextExData) ? `, <span id="next-weight-text">${getExerciseWeight(nextExData.id)} kg</span>` : ''}</p>
                             </div>
                             <button onclick="speakExerciseInstructions('${nextExData.id}')" class="icon-btn" aria-label="Hear how to do the next exercise">${icon('sound')}</button>
                         </div>
@@ -21673,7 +21724,7 @@
             `;
             if (nextExData) {
                 StageAnim.attach(nextExData);
-                updateRestPreview();
+                updateDemo();
             }
             updateRestUI();
         }
@@ -22855,7 +22906,12 @@
                         ${supported ? `<button onclick="toggleVoiceRecognition()" class="btn btn-sm ${voiceRecognitionActive ? 'btn-danger' : ''}">${voiceRecognitionActive ? 'Stop' : 'Turn on'}</button>` : ''}
                     </div>
                 </div>
-                <button onclick="Coach.unlock(); Coach.say(['welcome', 'form_squat_1', 'enc_7'], P_TIMING)" class="btn btn-plain btn-sm btn-block">${icon('sound')}<span>Play a sample</span></button>`;
+                <button onclick="Coach.unlock(); Coach.say(['welcome', 'form_squat_1', 'enc_7'], P_TIMING)" class="btn btn-plain btn-sm btn-block">${icon('sound')}<span>Play a sample</span></button>
+                <details class="help">
+                    <summary>Coach silent? Sound details</summary>
+                    <p class="meta" style="margin:8px 0;font-size:14px">Tap <b style="color:var(--text)">Sound on</b> at the top twice (off, then on). That restarts the sound and plays it another way. If that does not help, take a screenshot of this list.</p>
+                    <p class="meta" style="font-size:12px;line-height:1.5">${SoundLog.lines().map(esc).join('<br>') || 'Nothing yet.'}</p>
+                </details>`;
         }
 
         // ==========================================
@@ -22940,7 +22996,7 @@
                     return;
                 }
                 reloading = true;
-                location.reload();
+                reloadApp();
             });
 
             navigator.serviceWorker.register('sw.js')
@@ -22986,6 +23042,14 @@
             if (pill && msg) pill.textContent = msg;
         }
 
+        let reloadingApp = false;
+        async function reloadApp() {
+            if (reloadingApp) return;
+            reloadingApp = true;
+            try { await soundLimit(Coach.shutdown(), 2000); } catch (e) {}
+            location.reload();
+        }
+
         async function checkForUpdates() {
             if (hasActiveWorkout() && !confirm('A workout is running. Update now? Your workout so far is saved.')) return;
             if (hasActiveWorkout()) { try { recordWorkoutSession(false); } catch (e) {} }
@@ -22998,9 +23062,9 @@
                 return;
             }
             try {
-                if (!('serviceWorker' in navigator)) { location.reload(); return; }
+                if (!('serviceWorker' in navigator)) { reloadApp(); return; }
                 const registration = await navigator.serviceWorker.getRegistration();
-                if (!registration) { location.reload(); return; }
+                if (!registration) { reloadApp(); return; }
                 await registration.update();
                 const next = registration.installing || registration.waiting;
                 if (!next) {
@@ -23008,11 +23072,11 @@
                     setUpdateMessage('You have the newest version. Reloading…');
                     await Promise.all(['dumbbell_workout_ios_app.html', 'exercises_db.json', 'schedules_db.json']
                         .map(u => fetch(u, { cache: 'reload' }).catch(() => null)));
-                    location.reload();
+                    reloadApp();
                     return;
                 }
                 setUpdateMessage('Downloading the new version…');
-                const done = () => { setUpdateMessage('Updated. Reloading…'); location.reload(); };
+                const done = () => { setUpdateMessage('Updated. Reloading…'); reloadApp(); };
                 if (next.state === 'activated') { done(); return; }
                 next.addEventListener('statechange', () => {
                     if (next.state === 'installed') next.postMessage({ type: 'SKIP_WAITING' });
