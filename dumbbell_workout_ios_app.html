@@ -18251,6 +18251,8 @@
         const CLIP_GAP = 0.04;
         const MAX_PRELOAD_CONCURRENCY = 3;
 
+        const TAP_HINT = 'Tap anywhere to turn on the coach\'s voice.';
+
         const Coach = {
             ctx: null,
             buffers: {},
@@ -18289,7 +18291,9 @@
                 if (ok) { this.dead = false; if (!this.unlocked) this.unlockedAt = Date.now(); }
                 if (this.unlocked === ok) return;
                 this.unlocked = ok;
-                if (ok) updateCoachSubtitle(hasActiveWorkout() ? 'Coach sound is on.' : 'Ready when you are.');
+                // Clear the "Tap anywhere" hint, but never what the coach is saying.
+                const line = $('coach-subtitle-text');
+                if (ok && line && line.textContent === TAP_HINT) updateCoachSubtitle(hasActiveWorkout() ? 'Coach sound is on.' : 'Ready when you are.');
                 updateSoundButton();
             },
 
@@ -18675,7 +18679,7 @@
             btn.innerHTML = `${icon(voiceCoachEnabled ? 'sound' : 'mute')}<span>${needsTap ? 'Tap for sound' : (voiceCoachEnabled ? 'Sound on' : 'Sound off')}</span>`;
             btn.setAttribute('aria-label', voiceCoachEnabled ? 'Turn coach sound off' : 'Turn coach sound on');
             btn.className = `sound-btn ${needsTap ? 'is-prompt' : (voiceCoachEnabled ? 'is-on' : '')}`;
-            if (needsTap) updateCoachSubtitle('Tap anywhere to turn on the coach\'s voice.');
+            if (needsTap) updateCoachSubtitle(TAP_HINT);
         }
 
         // Called on the first tap anywhere: the app may now make sound, so say hello if not tapping another action.
