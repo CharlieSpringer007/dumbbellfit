@@ -293,7 +293,7 @@
     "difficulty": "All Levels",
     "repPacing": 5.0,
     "desc": "Hold dumbbells at your sides. Squat down, then as you stand up curl the dumbbells. Lower them slowly.",
-    "gifUrl": "animations/goblet_squat.gif",
+    "gifUrl": "animations/squat_curl.gif",
     "moves": [
       "lower",
       "stand_curl"
@@ -517,7 +517,7 @@
     "difficulty": "All Levels",
     "repPacing": 5.0,
     "desc": "Curl one dumbbell up with palm in, press it overhead, lower it to your shoulder and then to your side. Alternate arms.",
-    "gifUrl": "animations/hammer_one.gif",
+    "gifUrl": "animations/curl_press.gif",
     "moves": [
       "curl_press",
       "lower"
@@ -4178,7 +4178,7 @@
     "difficulty": "All Levels",
     "repPacing": 5.0,
     "desc": "Step back into a reverse lunge, holding dumbbells at your sides. As you stand back up, curl both dumbbells, then lower them slowly. Alternate legs.",
-    "gifUrl": "animations/reverse_lunge.gif",
+    "gifUrl": "animations/lunge_curl.gif",
     "moves": [
       "lower",
       "stand_curl"
@@ -5156,7 +5156,7 @@
     "difficulty": "All Levels",
     "repPacing": 5.0,
     "desc": "Sit on the bench. Curl the dumbbells to your shoulders, then press them overhead. Lower to your shoulders and then to your sides slowly.",
-    "gifUrl": "animations/seated_curl.gif",
+    "gifUrl": "animations/seated_curl_press.gif",
     "moves": [
       "curl_press",
       "lower"
@@ -6717,7 +6717,7 @@
     "difficulty": "All Levels",
     "repPacing": 5.0,
     "desc": "Lie on your back, knees bent. Crunch up and bring one shoulder towards the opposite knee, then lower. Alternate sides.",
-    "gifUrl": "animations/bicycle_crunch.gif",
+    "gifUrl": "animations/crunch.gif",
     "moves": [
       "crunch",
       "lower"
@@ -9181,7 +9181,7 @@
     "difficulty": "Beginner",
     "repPacing": 5.0,
     "desc": "Lie on your side, top arm across your body holding a light dumbbell. Raise it up to the ceiling over two seconds and lower over three.",
-    "gifUrl": "animations/external_rotation.gif",
+    "gifUrl": "animations/scaption_raise.gif",
     "moves": [
       "raise",
       "lower"

@@ -572,7 +572,7 @@
                 <div class="row">
                     <div>
                         <h3 class="h2">Choose a schedule</h3>
-                        <p class="meta">20 plans, 1 to 5 months each</p>
+                        <p class="meta" id="schedules-picker-count">Plans from 1 to 7 months</p>
                     </div>
                     <button onclick="closeSchedulesPickerModal()" class="icon-btn" aria-label="Close" style="background:var(--raised)">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -943,7 +943,7 @@
         "difficulty": "All Levels",
         "repPacing": 5.0,
         "desc": "Hold dumbbells at your sides. Squat down, then as you stand up curl the dumbbells. Lower them slowly.",
-        "gifUrl": "animations/goblet_squat.gif",
+        "gifUrl": "animations/squat_curl.gif",
         "moves": [
             "lower",
             "stand_curl"
@@ -1167,7 +1167,7 @@
         "difficulty": "All Levels",
         "repPacing": 5.0,
         "desc": "Curl one dumbbell up with palm in, press it overhead, lower it to your shoulder and then to your side. Alternate arms.",
-        "gifUrl": "animations/hammer_one.gif",
+        "gifUrl": "animations/curl_press.gif",
         "moves": [
             "curl_press",
             "lower"
@@ -4828,7 +4828,7 @@
         "difficulty": "All Levels",
         "repPacing": 5.0,
         "desc": "Step back into a reverse lunge, holding dumbbells at your sides. As you stand back up, curl both dumbbells, then lower them slowly. Alternate legs.",
-        "gifUrl": "animations/reverse_lunge.gif",
+        "gifUrl": "animations/lunge_curl.gif",
         "moves": [
             "lower",
             "stand_curl"
@@ -5806,7 +5806,7 @@
         "difficulty": "All Levels",
         "repPacing": 5.0,
         "desc": "Sit on the bench. Curl the dumbbells to your shoulders, then press them overhead. Lower to your shoulders and then to your sides slowly.",
-        "gifUrl": "animations/seated_curl.gif",
+        "gifUrl": "animations/seated_curl_press.gif",
         "moves": [
             "curl_press",
             "lower"
@@ -7367,7 +7367,7 @@
         "difficulty": "All Levels",
         "repPacing": 5.0,
         "desc": "Lie on your back, knees bent. Crunch up and bring one shoulder towards the opposite knee, then lower. Alternate sides.",
-        "gifUrl": "animations/bicycle_crunch.gif",
+        "gifUrl": "animations/crunch.gif",
         "moves": [
             "crunch",
             "lower"
@@ -9831,7 +9831,7 @@
         "difficulty": "Beginner",
         "repPacing": 5.0,
         "desc": "Lie on your side, top arm across your body holding a light dumbbell. Raise it up to the ceiling over two seconds and lower over three.",
-        "gifUrl": "animations/external_rotation.gif",
+        "gifUrl": "animations/scaption_raise.gif",
         "moves": [
             "raise",
             "lower"
@@ -18369,7 +18369,7 @@
         const CLIP_GAP = 0.04;
         const MAX_PRELOAD_CONCURRENCY = 3;
 
-        const TAP_HINT = 'Tap anywhere to turn on the coach\'s voice.';
+        const TAP_HINT = 'Tap for the coach.';
 
         // The last events of a part that can fail on a phone we cannot see (Profile shows them).
         // Kept across restarts: the failure that matters is often the one before.
@@ -19231,6 +19231,7 @@
             cobra: { first: 'lift' },
             crab_kick: { first: 'lift' },
             crunch: { first: 'lift' },
+            curl_press: { first: 'lift' },
             db_bench_press: { first: 'lift' },
             db_clean: { first: 'lift' },
             db_side_bend: { first: 'lower' },
@@ -19272,6 +19273,7 @@
             leg_raise: { first: 'lift' },
             leg_swing: { first: 'lift' },
             lunge: { first: 'lower', fade: true },
+            lunge_curl: { first: 'lower' },
             lying_twist: { first: 'lower', rest: 0.25 },
             mountain_climber: { first: 'lift', pairs: true },
             neck_stretch: { first: 'lift' },
@@ -19297,6 +19299,7 @@
             scap_pull: { first: 'lift' },
             scaption_raise: { first: 'lift', fade: true },
             seated_curl: { first: 'lift' },
+            seated_curl_press: { first: 'lift' },
             seated_knee_tuck: { first: 'lift' },
             seated_press: { first: 'lift' },
             shadow_box: { first: 'lift', sides: true },
@@ -19315,6 +19318,7 @@
             spider_plank: { first: 'lift' },
             split_squat: { first: 'lower' },
             squat_calf: { first: 'lower' },
+            squat_curl: { first: 'lower' },
             squat_punch: { first: 'lift' },
             step_up: { first: 'lift' },
             stretch_chest: { still: true },
@@ -21127,6 +21131,11 @@
             const profile = getActiveUserProfile();
             const activeId = getActiveProgramTier(profile);
             const all = getDistinctSchedules();
+            const countLine = $('schedules-picker-count');
+            if (countLine && all.length) {
+                const months = all.map(s => Math.round((s.durationWeeks || 4) / 4.345));
+                countLine.textContent = `${all.length} plans, ${Math.max(1, Math.min(...months))} to ${Math.max(...months)} months each`;
+            }
 
             const filters = $('schedules-picker-filters');
             if (filters) {
@@ -21816,7 +21825,7 @@
                         <p class="ex-desc" style="margin-top:0">${esc(ex.desc || '')}</p>
                         <div class="ex-foot" style="margin-top:0">
                             <button onclick="speakExerciseInstructions('${ex.id}')" class="btn btn-sm btn-plain" aria-label="Hear instructions">${icon('sound')}<span>Listen</span></button>
-                            <button onclick="startSingleExerciseWorkout('${ex.id}')" class="btn btn-sm btn-primary">${icon('play')}<span>Start (${plural(rememberedDefaultSets, 'set')} × ${getRepTarget(ex.id)})</span></button>
+                            <button onclick="startSingleExerciseWorkout('${ex.id}')" class="btn btn-sm btn-primary">${icon('play')}<span>Start (${plural(rememberedDefaultSets, 'set')} × ${repLimits(ex.id).unit === 's' ? getRepTarget(ex.id) + ' s' : getRepTarget(ex.id)})</span></button>
                         </div>
                     </section>
                 `;
