@@ -457,6 +457,72 @@
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { animation: none !important; transition: none !important; }
         }
+
+        /* ---------- Landscape: phone on its side, and the TV picture through AirPlay (Dec 25 2026) ----------
+           The app fills the screen. On the workout, get-ready and rest screens (body.workout-on) the top bar,
+           coach line and tab bar hide: the picture fills the left side at full height and a side panel holds
+           the exercise, the rep count, the heart rate and the buttons. Other screens keep slimmer bars. */
+        @media (orientation: landscape) and (max-height: 600px) {
+            /* One slim row on top: profile and buttons on the left, the coach line and heart rate on the right. */
+            #app-container {
+                max-width: none; height: 100vh; height: 100dvh; border: 0; border-radius: 0;
+                display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto;
+            }
+            .topbar { grid-row: 1; grid-column: 1; padding: 6px 8px 6px calc(14px + env(safe-area-inset-left)); border-bottom: 1px solid var(--line); }
+            .profile-btn { height: 34px; }
+            .topbar .airplay-btn, .topbar .voice-btn { height: 34px; }
+            .topbar .icon-btn { width: 34px; height: 34px; }
+            .coachline { grid-row: 1; grid-column: 2; min-height: 0; padding: 6px calc(16px + env(safe-area-inset-right)) 6px 8px; }
+            #hr-alert { grid-row: 2; grid-column: 1 / -1; }
+            #main-content { grid-row: 3; grid-column: 1 / -1; }
+            .tabbar { grid-row: 4; grid-column: 1 / -1; }
+            .sheet { max-width: 560px; }
+            #main-content { padding: 12px calc(16px + env(safe-area-inset-right)) 20px calc(16px + env(safe-area-inset-left)); }
+            #main-content > * { max-width: 760px; margin-left: auto; margin-right: auto; }
+            .tabbar { padding: 2px calc(4px + env(safe-area-inset-right)) calc(2px + var(--safe-bottom)) calc(4px + env(safe-area-inset-left)); }
+            .tab { flex-direction: row; justify-content: center; gap: 6px; padding: 6px 0; font-size: 12px; }
+            .tab svg { width: 18px; height: 18px; }
+            .tab.is-live::after { top: 3px; left: calc(50% - 30px); }
+            .update-banner { bottom: calc(52px + env(safe-area-inset-bottom)); left: auto; right: calc(12px + env(safe-area-inset-right)); max-width: 420px; }
+        }
+        @media (orientation: landscape) and (max-height: 600px), (orientation: landscape) and (min-width: 700px) and (pointer: coarse) {
+            body.workout-on #app-container { max-width: none; height: 100vh; height: 100dvh; border: 0; border-radius: 0; }
+            body.workout-on .topbar, body.workout-on .coachline, body.workout-on .tabbar { display: none; }
+            body.workout-on #main-content { padding: 0 calc(14px + env(safe-area-inset-right)) 0 env(safe-area-inset-left); }
+            body.workout-on #main-content > .screen.workout {
+                max-width: none; margin: 0; min-height: 100%;
+                display: grid; grid-template-columns: minmax(0, 1fr) clamp(260px, 34vw, 380px);
+                grid-template-rows: repeat(12, auto) 1fr; column-gap: 14px; align-items: start;
+            }
+            body.workout-on .screen.workout > * { grid-column: 2; margin-top: 10px; min-width: 0; }
+            body.workout-on .screen.workout > :first-child { margin-top: 12px; }
+            body.workout-on .screen.workout > .stage {
+                grid-column: 1; grid-row: 1 / -1; align-self: start; position: sticky; top: 0;
+                height: 100vh; height: 100dvh; min-height: 0; max-height: none; margin: 0; border-radius: 0;
+            }
+            body.workout-on #hr-alert:not(.hidden) ~ #main-content .stage { height: 100vh; height: 100dvh; min-height: 0; }
+            body.workout-on .screen.workout.no-stage { grid-template-columns: minmax(0, 520px); justify-content: center; }
+            body.workout-on .screen.workout.no-stage > * { grid-column: 1; }
+            body.workout-on .screen.workout .h2 { font-size: 20px; }
+            body.workout-on .live-num { font-size: 52px; }
+            body.workout-on .live-rest .num { font-size: 44px; }
+            body.workout-on .card.live-row { flex-wrap: wrap; row-gap: 8px; }
+            body.workout-on .hud-grid { grid-template-columns: 1fr; }
+            body.workout-on .screen.workout > .row { flex-wrap: wrap; row-gap: 6px; }
+            body.workout-on .live-row .hr-chip { max-width: none; flex: 1 1 100%; justify-content: center; margin-left: 0; }
+            body.workout-on .live-row .hr-chip.is-live { height: 56px; }
+            body.workout-on .live-row .hr-bpm { font-size: 36px; }
+            body.workout-on .hud-sticky {
+                position: sticky; bottom: 0; margin: 10px 0 0 !important;
+                padding: 10px 0 calc(10px + var(--safe-bottom)); border-top: 0;
+            }
+            body.workout-on .stage-chips .airplay-btn { height: 38px; }
+            /* A heart rate warning sits over the top of the side panel, so the picture keeps its size. */
+            body.workout-on #hr-alert:not(.hidden) {
+                position: fixed; z-index: 40; top: 8px; right: calc(8px + env(safe-area-inset-right));
+                width: clamp(260px, 34vw, 380px); border-radius: 14px; box-shadow: 0 8px 24px rgba(0, 0, 0, .5);
+            }
+        }
     </style>
 </head>
 <body>
@@ -591,7 +657,8 @@
                 <ol class="steps-guide">
                     <li><span class="n">1</span><div><b>iPhone or iPad:</b> swipe down from the top-right corner to open Control Center.</div></li>
                     <li><span class="n">2</span><div>Tap <b>Screen Mirroring</b>, then choose your <b>Apple TV</b>.</div></li>
-                    <li><span class="n">3</span><div><b>Mac:</b> open Control Center in the menu bar, click <b>Screen Mirroring</b> and pick your Apple TV.</div></li>
+                    <li><span class="n">3</span><div>Turn the iPhone on its side (Portrait Orientation Lock off in Control Center): the workout fills the TV, with the picture large and your heart rate beside it.</div></li>
+                    <li><span class="n">4</span><div><b>Mac:</b> open Control Center in the menu bar, click <b>Screen Mirroring</b> and pick your Apple TV.</div></li>
                 </ol>
                 <button onclick="closeAirPlayGuideModal()" class="btn btn-primary btn-lg btn-block">Done</button>
             </div>
@@ -17713,8 +17780,15 @@
                 </div>`;
         }
 
+        // The workout, get-ready and rest screens fill the screen in landscape (see the landscape CSS).
+        function updateShellMode() {
+            const body = document.body;
+            if (body && body.classList) body.classList.toggle('workout-on', currentTab === 'active' && hasActiveWorkout());
+        }
+
         function refreshCurrentTab() {
             const main = $('main-content');
+            updateShellMode();
             if (!main) return;
             if (currentTab === 'programs') renderProgramsView(main);
             else if (currentTab === 'active') renderActiveWorkoutView(main);
@@ -21559,6 +21633,7 @@
         }
 
         function renderActiveWorkoutView(container) {
+            updateShellMode();
             if (!hasActiveWorkout()) {
                 container.innerHTML = `
                     <div class="empty">
@@ -21678,7 +21753,7 @@
                 : `Up next, exercise ${activeWorkout.currentExIndex + 2} of ${activeWorkout.exercises.length}`;
 
             container.innerHTML = `
-                <div class="screen workout">
+                <div class="screen workout${nextExData ? '' : ' no-stage'}">
                     ${workoutHeaderHtml(nextExData, nextLine)}
 
                     ${nextExData ? `

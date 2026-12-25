@@ -5,7 +5,7 @@
   "start_url": "./dumbbell_workout_ios_app.html",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
+  "orientation": "any",
   "background_color": "#0a0a0c",
   "theme_color": "#00e5ff",
   "categories": [
