@@ -10948,7 +10948,7 @@
     "desc": "Feet shoulder width apart, knees soft. Let your arms hang loose. Roll your shoulders forwards five times, then backwards five times, and do both once more.",
     "gifUrl": "animations/shoulder_rolls.gif",
     "style": "flow",
-    "repPacing": 2.0,
+    "repPacing": 1.5,
     "defaultReps": 20,
     "turnEvery": 5,
     "words": [
@@ -10973,7 +10973,7 @@
     "desc": "Feet shoulder width apart, knees soft. Swing your arms open, then cross them and give yourself a hug. Put the other arm on top each time.",
     "gifUrl": "animations/arm_hugs.gif",
     "style": "flow",
-    "repPacing": 4.0,
+    "repPacing": 3.0,
     "defaultReps": 10,
     "words": [
       "Hug",
@@ -10994,7 +10994,7 @@
     "desc": "Stand tall. Lift one knee, take it in both hands and gently pull it towards you as you breathe out. Change legs each time.",
     "gifUrl": "animations/knee_hooks.gif",
     "style": "flow",
-    "repPacing": 4.0,
+    "repPacing": 3.0,
     "defaultReps": 10,
     "words": [
       "Pull in",
@@ -11016,7 +11016,7 @@
     "gifUrl": "animations/torso_twists.gif",
     "style": "flow",
     "repPacing": 2.0,
-    "defaultReps": 20,
+    "defaultReps": 15,
     "words": [
       "Turn",
       "Back"

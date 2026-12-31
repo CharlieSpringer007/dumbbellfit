@@ -11718,7 +11718,7 @@
         "desc": "Feet shoulder width apart, knees soft. Let your arms hang loose. Roll your shoulders forwards five times, then backwards five times, and do both once more.",
         "gifUrl": "animations/shoulder_rolls.gif",
         "style": "flow",
-        "repPacing": 2.0,
+        "repPacing": 1.5,
         "defaultReps": 20,
         "turnEvery": 5,
         "words": [
@@ -11743,7 +11743,7 @@
         "desc": "Feet shoulder width apart, knees soft. Swing your arms open, then cross them and give yourself a hug. Put the other arm on top each time.",
         "gifUrl": "animations/arm_hugs.gif",
         "style": "flow",
-        "repPacing": 4.0,
+        "repPacing": 3.0,
         "defaultReps": 10,
         "words": [
             "Hug",
@@ -11764,7 +11764,7 @@
         "desc": "Stand tall. Lift one knee, take it in both hands and gently pull it towards you as you breathe out. Change legs each time.",
         "gifUrl": "animations/knee_hooks.gif",
         "style": "flow",
-        "repPacing": 4.0,
+        "repPacing": 3.0,
         "defaultReps": 10,
         "words": [
             "Pull in",
@@ -11786,7 +11786,7 @@
         "gifUrl": "animations/torso_twists.gif",
         "style": "flow",
         "repPacing": 2.0,
-        "defaultReps": 20,
+        "defaultReps": 15,
         "words": [
             "Turn",
             "Back"
@@ -18856,11 +18856,11 @@
   "id": "prog_warmup_full",
   "title": "7-Minute Workout Warm-Up",
   "subtitle": "The warm-up of the 7 Minute Workout",
-  "duration": "4 min",
+  "duration": "2 min",
   "level": "All Levels",
   "icon": "🔥",
   "category": "Warmup",
-  "desc": "The same four moves as the warm-up in the Johnson & Johnson 7 Minute Workout, about 40 seconds each: shoulder rolls, arm hugs, knee hooks and torso twists.",
+  "desc": "The same four moves as the warm-up in the Johnson & Johnson 7 Minute Workout, 30 seconds each with no rest in between: shoulder rolls, arm hugs, knee hooks and torso twists.",
   "exercises": [
    "wu_shoulder_rolls",
    "wu_arm_hugs",
@@ -18868,17 +18868,18 @@
    "wu_torso_twists"
   ],
   "sets": 1,
-  "rest": 15
+  "rest": 0,
+  "workSeconds": 30
  },
  {
   "id": "prog_cooldown_stretch",
   "title": "7-Minute Workout Cool-Down",
   "subtitle": "The cool-down of the 7 Minute Workout",
-  "duration": "4 min",
+  "duration": "3.5 min",
   "level": "All Levels",
   "icon": "🧘",
   "category": "Cooldown",
-  "desc": "The same six stretches as the cool-down in the Johnson & Johnson 7 Minute Workout: back of the thigh, front of the thigh, overhead reach, chest, upper back and triceps. Breathe slowly.",
+  "desc": "The same six stretches as the cool-down in the Johnson & Johnson 7 Minute Workout: back of the thigh, front of the thigh, overhead reach, chest, upper back and triceps, one after the other without rest. Breathe slowly.",
   "exercises": [
    "cd_seated_one_leg_stretch",
    "cd_quad_stretch",
@@ -18888,7 +18889,7 @@
    "cd_triceps_stretch"
   ],
   "sets": 1,
-  "rest": 8
+  "rest": 0
  },
  {
   "id": "prog_7min_classic",
@@ -21335,14 +21336,14 @@
                 return;
             }
 
+            if (activeWorkout.introMs > 0) return;                         // still explaining this move
+
             // Timed holds are coached once a second (coachHoldSecond); fast warm-up moves just get counts.
             const style = exerciseStyle(ex);
             if (style === 'hold') {
                 if (n === 1 && !cue.first && !isRide(ex)) {
-                    const howto = (activeWorkout.restPlan || {}).howtoInSet === ex.id ? exerciseHowtoItems(ex) : [];
-                    if (howto.length && Coach.isAudible()) return;     // wait until "Go" is out, or the how-to is dropped
                     cue.first = true;
-                    Coach.say(howto.length ? howto : 'phase_hold', P_TIMING);
+                    Coach.say('phase_hold', P_TIMING);
                 }
                 return;
             }
@@ -21356,7 +21357,8 @@
             if (!cue.line && progress >= 15 && !Coach.isAudible()) {
                 cue.line = true;
                 const line = repCoachingLine(ex, n, activeWorkout.targetReps);
-                if (line) Coach.say(line, line.startsWith('rem_') ? P_INFO : P_FILLER);
+                const time = activeWorkout.repSpeedSeconds * (1 - progress / 100);   // finished before the count
+                if (line && (style !== 'flow' || Coach.duration(line) <= time + 0.1)) Coach.say(line, line.startsWith('rem_') ? P_INFO : P_FILLER);
             }
         }
 
@@ -21526,6 +21528,10 @@
             activeWorkout.isGetReady = false;
             activeWorkout.cue = null;
             startCadenceMetronome();
+            if (activeWorkout.noRest) {
+                preloadNextMove();
+                introduceInSet(currentExerciseData(), 'go');
+            }
             refreshActiveView();
         }
 
@@ -21967,6 +21973,7 @@
                 activeWorkout.switched = false;
                 activeWorkout.waitMs = GO_MS;
                 activeWorkout.saidGo = false;
+                activeWorkout.introMs = 0;
             }
 
             // Real time, not a count of ticks: phones run timers late, which made reps drift.
@@ -21993,6 +22000,7 @@
                 activeWorkout.waitMs = 0;
             }
 
+            activeWorkout.introMs = Math.max(0, (activeWorkout.introMs || 0) - ms);
             activeWorkout.repCycleProgress += ms / (activeWorkout.repSpeedSeconds * 1000) * 100;
             if (activeWorkout.repCycleProgress >= 100) {
                 activeWorkout.repCycleProgress = Math.min(20, activeWorkout.repCycleProgress - 100);
@@ -22015,7 +22023,9 @@
         }
 
         function incrementRepCount() {
-            const counted = !!(activeWorkout.cue && activeWorkout.cue.counted);   // the coach has said this number already
+            // The coach has said this number already, or is still explaining the move or the last cue ("Five. Now backwards.").
+            const counted = !!(activeWorkout.cue && (activeWorkout.cue.counted || activeWorkout.cue.talkMs > activeWorkout.repSpeedSeconds * 1000)) ||
+                (activeWorkout.introMs > 0 && !isHoldExercise(currentExerciseData()));
             activeWorkout.currentRep++;
             activeWorkout.cue = null;
 
@@ -22042,7 +22052,7 @@
                     Coach.say(counted ? change.clip : [`count_${activeWorkout.currentRep}`, change.clip], P_TIMING);
                 } else if (!counted) {
                     const line = flowCue(ex, activeWorkout.currentRep + 1);       // "Five." + "Now backwards."
-                    if (line) { Coach.say([`count_${activeWorkout.currentRep}`, line], P_TIMING); activeWorkout.cue = { rep: activeWorkout.currentRep + 1, line: true }; }
+                    if (line) { Coach.say([`count_${activeWorkout.currentRep}`, line], P_TIMING); activeWorkout.cue = { rep: activeWorkout.currentRep + 1, line: true, talkMs: Coach.duration([`count_${activeWorkout.currentRep}`, line]) * 1000 }; }
                     else coachSayCount(activeWorkout.currentRep);
                 }
                 showRepNumber();
@@ -22114,6 +22124,11 @@
                 return;
             }
 
+            if (activeWorkout.noRest) {
+                goToNextSet(countItem);
+                return;
+            }
+
             const restSeconds = activeWorkout.restOverride || rememberedDefaultRest;
             activeWorkout.isRestMode = true;
             activeWorkout.restRemainingSeconds = restSeconds;
@@ -22124,7 +22139,7 @@
 
             const sameExercise = activeWorkout.currentSet < activeWorkout.sets;
             const doneLine = sameExercise ? `set_done_${(activeWorkout.currentSet % 3) + 1}` : 'exercise_done';
-            Coach.say([countItem].concat(activeWorkout.restPlan.introNow || [doneLine]), P_TIMING);
+            Coach.say([countItem, doneLine], P_TIMING);
 
             if (!activeWorkout.isPaused) startRestCountdown();
             refreshActiveView();
@@ -22157,13 +22172,6 @@
                 if (R - 8 >= need) {
                     plan.previewItems = full;
                     plan.previewAt = Math.min(R - 8, Math.max(20, need));
-                } else if (activeWorkout.restOverride && Coach.duration(exerciseNameItems(nextEx).concat(exerciseHowtoItems(nextEx))) + 1 <= R - 3) {
-                    // Short rest in the warm-up: name and how-to straight away, then 3-2-1.
-                    plan.introNow = exerciseNameItems(nextEx).concat(exerciseHowtoItems(nextEx));
-                } else if (activeWorkout.role === 'cooldown') {
-                    // Cool-down: the name now, the how-to while the stretch begins (coachRepTick).
-                    plan.introNow = exerciseNameItems(nextEx);
-                    plan.howtoInSet = nextEx.id;
                 } else {
                     plan.previewItems = ['up_next'].concat(exerciseNameItems(nextEx));
                     plan.previewAt = Math.max(5, Math.min(R - 2, 12));
@@ -22187,7 +22195,7 @@
             }
             if (plan.previewAt && r === plan.previewAt) { Coach.say(plan.previewItems, P_INFO); return; }
             if (plan.sameExercise && r === 15 && R >= 25) { Coach.say('same_next', P_INFO); return; }
-            if (r === 10 && !plan.introNow) { Coach.say('rest_10', P_FILLER); return; }
+            if (r === 10) { Coach.say('rest_10', P_FILLER); return; }
             if (r === 7 && R >= 20 && plan.formTip) { Coach.say(plan.formTip, P_FILLER); return; }
             if (r === 30 && R >= 50 && !(plan.previewAt >= 22 && plan.previewAt <= 40)) { Coach.say('rest_30', P_INFO); return; }
             if (elapsed === 5 && R >= 30) { Coach.say(plan.tip, P_FILLER); return; }
@@ -22310,6 +22318,22 @@
         }
 
         function onRestCountdownComplete() {
+            goToNextSet();
+        }
+
+        // Without a rest in between, the coach names and explains the new move while it starts:
+        // the last count, the name, then how to do it (or its first cue, such as "Forwards").
+        function introduceInSet(ex, lead) {
+            const items = [].concat(lead).filter(Boolean).concat(flowCue(ex, 1) || exerciseHowtoItems(ex));
+            activeWorkout.waitMs = 0;
+            activeWorkout.saidGo = true;
+            activeWorkout.introMs = Coach.duration(items) * 1000;            // no counting aloud before this is over
+            Coach.say(items, P_TIMING);
+        }
+
+        // On to the next set or the next exercise.
+        function goToNextSet(countItem) {
+            const sameExercise = activeWorkout.currentSet < activeWorkout.sets;
             stopDemo();
             activeWorkout.isRestMode = false;
             activeWorkout.currentRep = 0;
@@ -22328,8 +22352,22 @@
             preloadExerciseGif(cur);
             preloadExerciseCoaching(cur);
             startCadenceMetronome();
+            if (activeWorkout.noRest) {
+                autoConnectHeartRate();
+                preloadNextMove();
+                if (sameExercise) Coach.say([countItem, 'go'], P_TIMING);
+                else introduceInSet(cur, [countItem].concat(exerciseNameItems(cur)));
+            }
             refreshActiveView();
             scrollWorkoutToTop();
+        }
+
+        // No rest to load things in: get the picture and the words of the next move ready during this one.
+        function preloadNextMove() {
+            const next = exercisesDB.find(e => e.id === activeWorkout.exercises[activeWorkout.currentExIndex + 1]);
+            if (!next) return;
+            preloadExerciseGif(next);
+            Coach.preload([`name_${next.id}`, `howto_${next.id}`, flowCue(next, 1)].filter(Boolean));
         }
 
         function restTitle() {
@@ -22503,7 +22541,7 @@
         // How long a session takes, in seconds, at this user's own reps, sets and rest.
         function sessionSeconds(ids, options) {
             const sets = options.sets || rememberedDefaultSets;
-            const rest = options.rest || rememberedDefaultRest;
+            const rest = options.rest === 0 ? 0 : (options.rest || rememberedDefaultRest);
             let total = GET_READY_SECONDS;
             ids.forEach(id => {
                 const ex = exercisesDB.find(e => e.id === id);
@@ -22570,6 +22608,7 @@
                 role: options.role || 'main',
                 thenStart: options.thenStart || null,
                 restOverride: options.restSeconds || 0,
+                noRest: options.restSeconds === 0,       // warm-up and cool-down: straight on to the next move
                 workSeconds: options.workSeconds || 0,   // timed circuit: every move takes this long
                 baseTempo: options.repSpeedSeconds || 5.0,
                 currentRep: 0,
@@ -22609,7 +22648,7 @@
             preloadExerciseGif(firstEx);
             preloadExerciseCoaching(firstEx);
             switchTab('active');
-            startGetReady([].concat(options.introLead || 'ready', step ? `step_${step}` : null).filter(Boolean).concat(exerciseNameItems(firstEx), exerciseHowtoItems(firstEx)), options.introLead ? P_TIMING : P_INFO);
+            startGetReady([].concat(options.introLead || 'ready', step ? `step_${step}` : null).filter(Boolean).concat(exerciseNameItems(firstEx), activeWorkout.noRest ? [] : exerciseHowtoItems(firstEx)), options.introLead ? P_TIMING : P_INFO);
         }
 
         function startScheduledWorkout(tierId, weekNum, dayNum) {
