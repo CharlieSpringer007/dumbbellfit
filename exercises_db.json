@@ -8,7 +8,7 @@
     "difficulty": "All Levels",
     "repPacing": 5.0,
     "desc": "Lower into 90-degree parallel squat and hold statically under heavy continuous load for collagen remodeling.",
-    "gifUrl": "animations/iso_squat_hold.gif",
+    "gifUrl": "animations/goblet_squat.gif",
     "style": "hold",
     "holdSeconds": 45,
     "tips": "static"
