@@ -10945,12 +10945,86 @@
     "primaryMuscles": "Upper Back, Shoulders, Traps",
     "equipment": "None (bodyweight)",
     "difficulty": "All Levels",
-    "desc": "Stand tall with your arms relaxed at your sides. Roll your shoulders slowly in controlled circles forward, then reverse backward halfway through to warm up your upper back and shoulder joints.",
+    "desc": "Feet shoulder width apart, knees soft. Let your arms hang loose. Roll your shoulders forwards five times, then backwards five times, and do both once more.",
     "gifUrl": "animations/shoulder_rolls.gif",
     "style": "flow",
     "repPacing": 2.0,
+    "defaultReps": 20,
+    "turnEvery": 5,
+    "words": [
+      "Forwards",
+      "Backwards"
+    ],
+    "cues": {
+      "1": "flow_forwards",
+      "6": "flow_backwards",
+      "11": "flow_forwards_again",
+      "16": "flow_backwards_again"
+    },
+    "tips": "warm"
+  },
+  {
+    "id": "wu_arm_hugs",
+    "name": "Arm Hugs",
+    "category": "Warm-up & Cool-down",
+    "primaryMuscles": "Chest, Upper Back, Shoulders",
+    "equipment": "None (bodyweight)",
+    "difficulty": "All Levels",
+    "desc": "Feet shoulder width apart, knees soft. Swing your arms open, then cross them and give yourself a hug. Put the other arm on top each time.",
+    "gifUrl": "animations/arm_hugs.gif",
+    "style": "flow",
+    "repPacing": 4.0,
     "defaultReps": 10,
-    "halfway": "direction",
+    "words": [
+      "Hug",
+      "Open"
+    ],
+    "cues": {
+      "2": "flow_other_arm"
+    },
+    "tips": "arm_hug"
+  },
+  {
+    "id": "wu_knee_hooks",
+    "name": "Knee Hooks",
+    "category": "Warm-up & Cool-down",
+    "primaryMuscles": "Hips, Glutes, Lower Back",
+    "equipment": "None (bodyweight)",
+    "difficulty": "All Levels",
+    "desc": "Stand tall. Lift one knee, take it in both hands and gently pull it towards you as you breathe out. Change legs each time.",
+    "gifUrl": "animations/knee_hooks.gif",
+    "style": "flow",
+    "repPacing": 4.0,
+    "defaultReps": 10,
+    "words": [
+      "Pull in",
+      "Lower"
+    ],
+    "cues": {
+      "2": "flow_other_knee"
+    },
+    "tips": "knee_hook"
+  },
+  {
+    "id": "wu_torso_twists",
+    "name": "Torso Twists",
+    "category": "Warm-up & Cool-down",
+    "primaryMuscles": "Obliques, Spine, Hips",
+    "equipment": "None (bodyweight)",
+    "difficulty": "All Levels",
+    "desc": "Feet shoulder width apart, knees soft. Turn your upper body from side to side with loose arms. Let your hips and legs turn with you.",
+    "gifUrl": "animations/torso_twists.gif",
+    "style": "flow",
+    "repPacing": 2.0,
+    "defaultReps": 20,
+    "words": [
+      "Turn",
+      "Back"
+    ],
+    "cues": {
+      "1": "flow_side_to_side",
+      "13": "flow_arms_loose"
+    },
     "tips": "warm"
   },
   {
@@ -11079,7 +11153,7 @@
     "desc": "Reach one arm overhead, bend the elbow behind your head, and gently guide it down with your opposite hand to stretch the back of your upper arm. Switch sides halfway.",
     "gifUrl": "animations/stretch_triceps.gif",
     "style": "hold",
-    "holdSeconds": 25,
+    "holdSeconds": 40,
     "bilateral": true,
     "repPacing": 5.0,
     "tips": "stretch"
@@ -11099,16 +11173,59 @@
     "tips": "stretch"
   },
   {
+    "id": "cd_seated_one_leg_stretch",
+    "name": "One-Leg Hamstring Stretch",
+    "category": "Warm-up & Cool-down",
+    "primaryMuscles": "Hamstrings, Calves",
+    "equipment": "Exercise Mat",
+    "difficulty": "All Levels",
+    "desc": "Sit with one leg straight and the other bent, foot on the floor. Lean forward from your hips and reach for your toes. Switch legs halfway.",
+    "gifUrl": "animations/stretch_ham_one.gif",
+    "style": "hold",
+    "holdSeconds": 40,
+    "bilateral": true,
+    "repPacing": 5.0,
+    "tips": "stretch"
+  },
+  {
+    "id": "cd_overhead_stretch",
+    "name": "Overhead Reach Stretch",
+    "category": "Warm-up & Cool-down",
+    "primaryMuscles": "Lats, Shoulders, Sides",
+    "equipment": "None (bodyweight)",
+    "difficulty": "All Levels",
+    "desc": "Stand tall and link your fingers above your head, palms up. Push your hands towards the ceiling and grow long, shoulders relaxed.",
+    "gifUrl": "animations/stretch_overhead.gif",
+    "style": "hold",
+    "holdSeconds": 30,
+    "repPacing": 5.0,
+    "tips": "stretch"
+  },
+  {
+    "id": "cd_upper_back_stretch",
+    "name": "Upper Back Stretch",
+    "category": "Warm-up & Cool-down",
+    "primaryMuscles": "Upper Back, Rear Shoulders",
+    "equipment": "None (bodyweight)",
+    "difficulty": "All Levels",
+    "desc": "Link your fingers and stretch your arms out in front at shoulder height. Push your hands away, round your upper back and lower your chin.",
+    "gifUrl": "animations/stretch_upper_back.gif",
+    "style": "hold",
+    "holdSeconds": 30,
+    "repPacing": 5.0,
+    "tips": "stretch"
+  },
+  {
     "id": "cd_quad_stretch",
     "name": "Standing Quad Stretch",
     "category": "Warm-up & Cool-down",
     "primaryMuscles": "Quadriceps, Hip Flexors, Patellar Tendon",
     "equipment": "None (bodyweight)",
     "difficulty": "All Levels",
-    "desc": "Stand tall and pull one heel towards your glutes, knees together. Hold a wall if you need balance. Switch legs halfway.",
+    "desc": "Stand on one leg with a hand on something steady, like a wall. Pull your other heel towards your bottom, knees together. Switch legs halfway.",
     "gifUrl": "animations/stretch_quad.gif",
     "style": "hold",
-    "holdSeconds": 25,
+    "holdSeconds": 40,
     "bilateral": true,
     "repPacing": 5.0,
     "tips": "stretch"
@@ -11123,7 +11240,7 @@
     "desc": "Clasp your hands behind your back, straighten your arms and lift your chest. Squeeze your shoulder blades gently together.",
     "gifUrl": "animations/stretch_chest.gif",
     "style": "hold",
-    "holdSeconds": 20,
+    "holdSeconds": 30,
     "repPacing": 5.0,
     "tips": "stretch"
   },
