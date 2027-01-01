@@ -8,43 +8,85 @@
 
     <!-- PWA: home-screen install + offline (see manifest.json and sw.js) -->
     <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#0a0a0c">
+    <meta name="theme-color" content="#ffffff">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="DumbbellFit">
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 
+    <!-- Light is standard; Profile > Appearance can switch to dark. Set here, before anything is drawn. -->
+    <script>
+        (function () {
+            var dark = false, root = document.documentElement;
+            try { dark = localStorage.getItem('dumbbell_theme') === 'dark'; } catch (e) {}
+            root.setAttribute('data-theme', dark ? 'dark' : 'light');
+            if (dark) {
+                document.querySelector('meta[name="theme-color"]').content = '#000000';
+                document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]').content = 'black-translucent';
+            }
+            // White status bar text on a white page cannot be read: an app installed before this look, on iPhone or Android.
+            if (navigator.standalone === true || (window.AndroidApp && !(window.Android && window.Android.themedBars))) root.classList.add('is-installed');
+        })();
+    </script>
+
     <!-- All styles are inline so the app has no network dependencies and works offline. -->
     <style>
+        /* ---------- Look (Jan 1 2027): white, quiet, one blue for what you can tap, red only for the heart ----------
+           Light is standard; html[data-theme="dark"] is the dark choice. Use the variables, never fixed colours. */
         :root {
-            --ink: #0a0a0c;
-            --surface: #16171c;
-            --raised: #20222a;
-            --line: #2c2f38;
-            --text: #f3f4f6;
-            --muted: #9ca0ab;
-            --accent: #00e5ff;
-            --accent-ink: #00181c;
-            --hold: #ffb224;
-            --lift: #3ddc84;
-            --danger: #ff5a4f;
-            --radius: 18px;
+            --ink: #ffffff;          /* the page */
+            --surface: #f2f2f5;      /* cards, quiet buttons */
+            --raised: #e4e4e9;       /* on top of a card */
+            --line: #e1e1e6;
+            --track: #e1e1e6;
+            --text: #1d1d1f;
+            --muted: #636368;
+            --primary: #0071e3;
+            --accent-ink: #ffffff;
+            --accent: #0062c4;       /* text you can tap */
+            --hold: #8a5000;
+            --lift: #1a7f37;
+            --danger: #c9000f;
+            --heart: #d70015;
+            --glass: rgba(250, 250, 252, .94);
+            --shade: rgba(255, 255, 255, .86);
+            --radius: 20px;
             --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            --font-num: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            --font-num: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
             --safe-top: env(safe-area-inset-top, 0px);
             --safe-bottom: env(safe-area-inset-bottom, 0px);
+            --side: 20px;
+            color-scheme: light;
+        }
+        html[data-theme="dark"] {
+            --ink: #000000;
+            --surface: #1c1c1e;
+            --raised: #2c2c2e;
+            --line: #2c2c2e;
+            --track: #3a3a3c;
+            --text: #f5f5f7;
+            --muted: #a1a1a6;
+            --accent: #4da3ff;
+            --hold: #ffb340;
+            --lift: #30d158;
+            --danger: #ff6961;
+            --heart: #ff6961;
+            --glass: rgba(28, 28, 30, .95);
+            --shade: rgba(0, 0, 0, .78);
+            color-scheme: dark;
         }
 
         *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
         ::-webkit-scrollbar { display: none; }
         html, body { height: 100%; margin: 0; }
+        html { background: var(--ink); }
         body {
-            background: #000;
+            background: var(--ink);
             color: var(--text);
             font-family: var(--font);
-            font-size: 15px;
+            font-size: 16px;
             line-height: 1.4;
             -webkit-font-smoothing: antialiased;
             -webkit-user-select: none;
@@ -59,7 +101,8 @@
         input, select { font: inherit; color: inherit; }
         img { display: block; }
         .hidden { display: none !important; }
-        :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+        .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+        :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 
         /* ---------- App shell ---------- */
         #app-container {
@@ -74,83 +117,99 @@
             overflow: hidden;
         }
         @media (min-width: 520px) {
+            html, body { background: var(--surface); }
             #app-container {
                 height: min(900px, 96vh);
                 border: 1px solid var(--line);
                 border-radius: 36px;
             }
         }
+        /* An installed app from before this look can still have white status bar text: give it a dark strip. */
+        .status-strip { display: none; }
+        html[data-theme="light"].is-installed .status-strip { display: block; position: absolute; top: 0; left: 0; right: 0; height: var(--safe-top); background: #1d1d1f; z-index: 45; }
 
         .topbar {
             flex: none;
             display: flex;
             align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-            padding: calc(10px + var(--safe-top)) 14px 10px;
+            gap: 4px;
+            min-height: 44px;
+            padding: calc(6px + var(--safe-top)) 12px 0 var(--side);
             background: var(--ink);
         }
-        .topbar-actions { display: flex; align-items: center; gap: 6px; }
-        .profile-btn {
-            display: flex; align-items: center; gap: 8px;
-            min-width: 0; height: 40px; padding: 0 12px 0 6px;
-            border-radius: 20px; background: var(--surface);
-            font-weight: 600; font-size: 14px;
-        }
-        .profile-btn .avatar { width: 28px; height: 28px; border-radius: 50%; background: var(--raised); display: grid; place-items: center; font-size: 16px; }
-        .profile-btn .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 110px; }
+        .topbar-info { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; }
+        .topbar-actions { display: flex; align-items: center; }
+        .topbar .icon-btn, .topbar .airplay-btn { width: 44px; height: 44px; padding: 0; background: none; display: grid; place-items: center; }
+        .topbar .airplay-btn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+        .topbar .airplay-btn svg { width: 22px; height: 22px; color: var(--text); }
+        .profile-btn { width: 44px; height: 44px; display: grid; place-items: center; }
+        .profile-btn .avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--surface); display: grid; place-items: center; font-size: 17px; }
+        .wk-end { min-width: 64px; height: 44px; text-align: left; color: var(--accent); font-size: 17px; }
+        .wk-status { flex: 1; display: flex; justify-content: center; gap: 12px; color: var(--muted); font-size: 15px; font-variant-numeric: tabular-nums; }
+        .wk-status .num { font-weight: 400; }
+        .wk-only { display: none; }
+        body.workout-on .wk-only { display: flex; align-items: center; }
+        body.workout-on .wk-status { justify-content: center; }
+        body.workout-on .wk-not { display: none !important; }
+        body.workout-on .topbar-actions { min-width: 88px; justify-content: flex-end; }
 
+        /* What voice control hears and says. Only while it is used. */
         .coachline {
-            flex: none;
-            display: flex; align-items: center; gap: 8px;
-            min-height: 30px; padding: 4px 16px 8px;
-            font-size: 13px; color: var(--muted);
-            border-bottom: 1px solid var(--line);
+            flex: none; display: none; align-items: center; gap: 8px;
+            padding: 2px var(--side) 4px; font-size: 14px; color: var(--muted);
         }
+        body.caption-on .coachline { display: flex; }
         .coachline #coach-subtitle-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .pill {
             flex: none; display: inline-flex; align-items: center; gap: 4px;
-            padding: 2px 8px; border-radius: 10px;
-            font-size: 12px; font-weight: 600;
+            padding: 2px 9px; border-radius: 11px;
+            font-size: 13px; font-weight: 600;
             background: var(--raised); color: var(--text);
-            max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+            max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
         }
-        .pill-warn { background: rgba(255, 178, 36, .16); color: var(--hold); }
-        .pill-ok { background: rgba(61, 220, 132, .16); color: var(--lift); }
+        .pill-warn { background: var(--surface); color: var(--hold); }
+        .pill-ok { background: var(--surface); color: var(--lift); }
+        .card .pill-warn, .card .pill-ok { background: var(--ink); }
 
         #main-content {
             flex: 1; min-height: 0;
             overflow-y: auto; -webkit-overflow-scrolling: touch;
-            padding: 16px 16px 28px;
+            padding: 6px var(--side) calc(120px + var(--safe-bottom));
         }
+        body.workout-on #main-content { padding: 4px var(--side) 0; overflow: hidden; }
 
+        .tabfade { position: absolute; left: 0; right: 0; bottom: 0; height: calc(112px + var(--safe-bottom)); pointer-events: none; z-index: 19; background: linear-gradient(transparent, var(--ink) 60%); }
         .tabbar {
-            flex: none;
-            display: flex;
-            padding: 6px 4px calc(6px + var(--safe-bottom));
-            background: var(--surface);
-            border-top: 1px solid var(--line);
+            position: absolute; z-index: 20; left: 24px; right: 24px; bottom: max(18px, calc(var(--safe-bottom) - 6px));
+            display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+            height: 64px; padding: 4px; border-radius: 32px;
+            background: var(--glass);
+            box-shadow: 0 0 0 1px var(--line), 0 8px 28px rgba(0, 0, 0, .10);
+            -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
         }
         .tab {
-            flex: 1; position: relative;
-            display: flex; flex-direction: column; align-items: center; gap: 2px;
-            padding: 6px 0 4px;
-            font-size: 11px; font-weight: 600;
-            color: var(--muted);
+            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+            border-radius: 28px; font-size: 12px; font-weight: 500; color: var(--text);
         }
-        .tab svg { width: 24px; height: 24px; }
-        .tab.is-active { color: var(--accent); }
-        .tab.is-live::after {
-            content: ""; position: absolute; top: 4px; left: calc(50% + 8px);
-            width: 8px; height: 8px; border-radius: 50%; background: var(--lift);
+        .tab svg { width: 22px; height: 22px; }
+        .tab.is-active { color: var(--accent); background: var(--raised); font-weight: 600; }
+        /* Shown while a workout is running and you look at another screen. */
+        .return-bar {
+            display: none; position: absolute; z-index: 20; left: 24px; right: 24px; bottom: calc(max(18px, calc(var(--safe-bottom) - 6px)) + 74px);
+            height: 48px; border-radius: 24px; align-items: center; justify-content: center; gap: 8px;
+            background: var(--text); color: var(--ink); font-weight: 600;
         }
+        .return-bar svg { width: 16px; height: 16px; }
+        .return-bar.is-live:not(.is-active) { display: flex; }
+        body.workout-on .tabbar, body.workout-on .tabfade { display: none; }
 
         /* ---------- Type ---------- */
-        .h1 { font-size: 28px; line-height: 1.15; font-weight: 800; letter-spacing: -0.02em; }
-        .h2 { font-size: 20px; line-height: 1.2; font-weight: 700; letter-spacing: -0.01em; }
-        .h3 { font-size: 16px; line-height: 1.25; font-weight: 700; }
-        .meta { font-size: 13px; color: var(--muted); }
-        .num { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-weight: 700; }
+        .h1 { font-size: 34px; line-height: 1.12; font-weight: 700; letter-spacing: -0.02em; text-wrap: balance; }
+        .h1.is-long { font-size: 28px; }
+        .h2 { font-size: 22px; line-height: 1.2; font-weight: 700; letter-spacing: -0.01em; }
+        .h3 { font-size: 17px; line-height: 1.25; font-weight: 600; }
+        .meta { font-size: 15px; line-height: 1.35; color: var(--muted); }
+        .num { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-weight: 600; }
         .clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
         .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
@@ -161,267 +220,267 @@
         .grow { flex: 1; min-width: 0; }
         .stack > * + * { margin-top: 10px; }
         .stack-sm > * + * { margin-top: 4px; }
-        .section-title { margin-top: 28px !important; }
+        .section-title { margin-top: 36px !important; }
 
         /* ---------- Cards ---------- */
         .card { background: var(--surface); border-radius: var(--radius); padding: 16px; }
         .card > * + * { margin-top: 12px; }
-        .card-hero { border: 1px solid var(--accent); }
         .pill { vertical-align: 1px; }
-        .card.row > *, .card.row-start > *, .card.ex > * { margin-top: 0; }
-        .card-inset { background: var(--ink); border-radius: 12px; padding: 12px; }
+        .card.row > *, .card.row-start > * { margin-top: 0; }
+        .card-inset { background: var(--surface); border-radius: 16px; padding: 12px 16px; }
         .tile {
             flex: none; width: 44px; height: 44px; border-radius: 12px;
-            background: var(--raised); display: grid; place-items: center; font-size: 22px;
+            background: var(--ink); display: grid; place-items: center; font-size: 22px;
         }
-        .divider { height: 1px; background: var(--line); border: 0; margin: 12px 0; }
 
         /* ---------- Buttons ---------- */
         .btn {
             display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-            min-height: 44px; padding: 0 16px;
-            border-radius: 12px;
-            font-size: 15px; font-weight: 700;
+            min-height: 46px; padding: 0 18px;
+            border-radius: 27px;
+            font-size: 16px; font-weight: 600;
             background: var(--raised); color: var(--text);
             transition: transform .08s ease, opacity .15s ease;
             white-space: nowrap;
         }
-        .btn:active { transform: scale(.97); }
+        .btn:active { transform: scale(.98); }
         .btn[disabled] { opacity: .35; pointer-events: none; }
-        .btn svg { width: 18px; height: 18px; flex: none; }
-        .btn-primary { background: var(--accent); color: var(--accent-ink); }
-        .btn-go { background: var(--lift); color: #04210f; }
-        .btn-hold { background: rgba(255, 178, 36, .14); color: var(--hold); box-shadow: inset 0 0 0 1.5px var(--hold); }
-        .btn-danger { background: var(--danger); color: #2a0503; }
+        .btn svg { width: 17px; height: 17px; flex: none; }
+        .btn-primary { background: var(--primary); color: var(--accent-ink); }
+        .btn-soft { background: var(--surface); }
+        .btn-danger { background: var(--danger); color: var(--ink); }
         .btn-danger-quiet { background: transparent; color: var(--danger); }
-        .btn-quiet { background: transparent; color: var(--accent); }
-        .btn-plain { background: transparent; color: var(--muted); font-weight: 600; }
-        .btn-lg { min-height: 54px; font-size: 17px; border-radius: 14px; }
-        .btn-sm { min-height: 36px; padding: 0 12px; font-size: 14px; border-radius: 10px; }
+        .btn-quiet { background: transparent; color: var(--accent); font-weight: 400; font-size: 17px; }
+        .btn-plain { background: transparent; color: var(--accent); font-weight: 400; }
+        .btn-lg { min-height: 54px; font-size: 17px; }
+        .btn-sm { min-height: 38px; padding: 0 14px; font-size: 15px; }
         .btn-block { display: flex; width: 100%; }
-        .icon-btn {
-            flex: none; width: 40px; height: 40px; border-radius: 50%;
-            display: grid; place-items: center;
-            background: var(--surface); color: var(--text);
-        }
+        .card .btn:not(.btn-primary):not(.btn-danger):not(.btn-plain):not(.btn-quiet):not(.btn-danger-quiet) { background: var(--ink); }
+        .icon-btn { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); color: var(--text); }
         .icon-btn svg { width: 20px; height: 20px; }
-        .icon-btn.is-off { color: var(--muted); }
-        .icon-btn.is-on { color: var(--lift); }
+        .icon-btn[disabled] { opacity: .3; }
         .sound-btn {
-            flex: none; display: inline-flex; align-items: center; gap: 5px;
-            height: 30px; padding: 0 11px; border-radius: 15px;
-            background: var(--raised); color: var(--muted);
-            font-size: 13px; font-weight: 700; white-space: nowrap;
+            flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+            min-width: 44px; height: 44px; color: var(--muted);
+            font-size: 15px; font-weight: 600; white-space: nowrap;
         }
-        .sound-btn svg { width: 16px; height: 16px; }
+        .sound-btn svg { width: 22px; height: 22px; }
         .sound-btn.is-on { color: var(--text); }
-        .sound-btn.is-on svg { color: var(--lift); }
-        .sound-btn.is-prompt { background: var(--accent); color: var(--accent-ink); animation: nudge 1.6s ease-in-out 3; }
-        @keyframes nudge { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
-        .voice-btn {
-            display: inline-flex; align-items: center; gap: 5px;
-            height: 40px; padding: 0 12px; border-radius: 20px;
-            background: var(--surface); color: var(--muted);
-            font-size: 13px; font-weight: 700; white-space: nowrap;
+        .sound-btn.is-on span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+        .sound-btn.is-prompt { height: 36px; padding: 0 14px 0 11px; margin: 0 4px; border-radius: 18px; background: var(--primary); color: var(--accent-ink); animation: nudge 1.6s ease-in-out 3; }
+        .sound-btn.is-prompt svg { width: 18px; height: 18px; }
+        @keyframes nudge { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+        /* Only on screen while voice control listens; it is switched on in Profile or in the exercise's information. */
+        .voice-btn { display: none; }
+        .voice-btn.is-on {
+            display: inline-flex; align-items: center; gap: 5px; height: 36px; padding: 0 3px 0 10px; border-radius: 18px;
+            background: var(--surface); color: var(--lift); font-size: 14px; font-weight: 600; white-space: nowrap;
         }
-        .voice-btn svg { width: 18px; height: 18px; }
-        .icon-btn { width: 40px; height: 40px; border-radius: 999px; display: grid; place-items: center; background: var(--surface); color: var(--text); border: 0; flex: none; }
-        .icon-btn svg { width: 19px; height: 19px; }
+        .voice-btn svg { width: 17px; height: 17px; }
+        .voice-btn .voice-stop { margin-left: 3px; height: 30px; padding: 0 11px; border-radius: 15px; display: inline-grid; place-items: center; background: var(--danger); color: var(--ink); }
         .update-btn.is-busy svg { animation: spin 1s linear infinite; }
         @keyframes spin { to { transform: rotate(360deg); } }
-        @media (prefers-reduced-motion: reduce) { .update-btn.is-busy svg { animation: none; } }
-        .anim-missing { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 16px; text-align: center; background: #f3f4f6; color: #111; }
-        .anim-missing .meta { color: #4b5563; }
-        .update-banner { position: fixed; left: 12px; right: 12px; bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 60; display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 14px; background: var(--raised); box-shadow: 0 8px 24px rgba(0,0,0,.5); }
+        .anim-missing { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 16px; text-align: center; background: #f2f2f5; color: #1d1d1f; border-radius: var(--radius); }
+        .anim-missing .meta { color: #55555a; }
+        .update-banner { position: absolute; left: 20px; right: 20px; bottom: calc(100px + var(--safe-bottom)); z-index: 60; display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 18px; border-radius: 28px; background: var(--glass); box-shadow: 0 0 0 1px var(--line), 0 8px 24px rgba(0, 0, 0, .16); }
         .update-banner .grow { flex: 1; }
-        .voice-btn.is-on { background: rgba(61, 220, 132, .16); color: var(--lift); padding-right: 4px; }
-        .voice-btn.is-unavailable { opacity: .55; }
-        .voice-btn .voice-stop { margin-left: 4px; height: 32px; padding: 0 10px; border-radius: 16px; display: inline-grid; place-items: center; background: var(--danger); color: #2a0503; }
-        details.help { background: var(--ink); border-radius: 12px; padding: 10px 12px; font-size: 14px; }
-        details.help summary { cursor: pointer; font-weight: 700; color: var(--accent); }
-        .airplay-btn {
-            display: inline-flex; align-items: center; gap: 6px;
-            height: 40px; padding: 0 12px; border-radius: 20px;
-            background: var(--surface); color: var(--text);
-            font-size: 13px; font-weight: 700; white-space: nowrap;
-        }
-        .airplay-btn svg { width: 18px; height: 18px; color: var(--accent); }
+        details.help { background: var(--ink); border-radius: 14px; padding: 12px 14px; font-size: 15px; }
+        details.help summary { cursor: pointer; color: var(--accent); }
+        .airplay-btn { display: inline-flex; align-items: center; gap: 8px; color: var(--text); }
+        .airplay-btn svg { width: 20px; height: 20px; }
 
-        /* ---------- Segmented control, chips, stepper ---------- */
-        .seg { display: flex; padding: 3px; border-radius: 12px; background: var(--surface); }
-        .seg button { flex: 1; min-height: 38px; border-radius: 9px; font-size: 14px; font-weight: 700; color: var(--muted); }
-        .seg button.is-active { background: var(--raised); color: var(--text); }
+        /* ---------- Segmented control, filters, stepper ---------- */
+        .seg { display: flex; padding: 3px; border-radius: 22px; background: var(--surface); }
+        .seg button { flex: 1; min-height: 38px; border-radius: 19px; font-size: 15px; font-weight: 500; color: var(--text); }
+        .seg button.is-active { background: var(--ink); font-weight: 600; box-shadow: 0 1px 4px rgba(0, 0, 0, .12); }
+        .card .seg, .sheet .seg { background: var(--raised); }
+        html[data-theme="dark"] .seg button.is-active { background: #636366; }
 
-        .chips { flex: none; display: flex; gap: 8px; overflow-x: auto; margin-left: -16px; margin-right: -16px; padding: 0 16px; }
-        .chip {
-            flex: none; min-height: 36px; padding: 0 14px; border-radius: 18px;
-            background: var(--surface); color: var(--muted);
-            font-size: 14px; font-weight: 600; white-space: nowrap;
-        }
-        .chip.is-active { background: var(--text); color: var(--ink); }
+        .chips { flex: none; display: flex; gap: 20px; overflow-x: auto; margin-left: calc(-1 * var(--side)); margin-right: calc(-1 * var(--side)); padding: 0 var(--side); }
+        .chip { flex: none; min-height: 44px; font-size: 16px; color: var(--text); white-space: nowrap; }
+        .chip.is-active { color: var(--accent); font-weight: 600; }
 
-        .stepper { display: inline-flex; align-items: center; gap: 4px; }
+        .stepper { display: inline-flex; align-items: center; gap: 2px; }
         .stepper button {
-            width: 40px; height: 40px; border-radius: 50%;
-            background: var(--raised); display: grid; place-items: center;
+            width: 44px; height: 44px; border-radius: 50%;
+            background: var(--ink); display: grid; place-items: center;
         }
         .stepper button svg { width: 18px; height: 18px; }
         .stepper button:active { transform: scale(.94); }
-        .stepper .value { min-width: 64px; text-align: center; font-size: 18px; }
-        .stepper .value small { font-size: 13px; color: var(--muted); font-weight: 600; }
+        .stepper .value { min-width: 66px; text-align: center; font-size: 17px; }
+        .stepper .value small { font-size: 15px; font-weight: 600; }
         .setting { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
         .setting + .setting { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
-        .setting .label { font-weight: 600; }
+        .card .setting + .setting { border-color: var(--raised); }
+        .setting .label { font-weight: 500; }
+        .setting .btn { flex: none; }
 
         /* ---------- Progress ---------- */
-        .progress { height: 8px; border-radius: 4px; background: var(--raised); overflow: hidden; }
-        .progress > span { display: block; height: 100%; border-radius: 4px; background: var(--accent); }
+        .progress { height: 4px; border-radius: 2px; background: var(--raised); overflow: hidden; }
+        .progress > span { display: block; height: 100%; border-radius: 2px; background: var(--text); }
         .steps { display: flex; gap: 4px; }
-        .steps > span { flex: 1; height: 4px; border-radius: 2px; background: var(--raised); }
-        .steps > span.is-done { background: var(--lift); }
-        .steps > span.is-now { background: var(--accent); }
+        .steps > span { flex: 1; height: 3px; border-radius: 2px; background: var(--track); }
+        .steps > span.is-done, .steps > span.is-now { background: var(--text); }
 
-        /* ---------- Lists ---------- */
-        .exlist { counter-reset: ex; }
-        .exlist li { counter-increment: ex; display: flex; gap: 10px; padding: 7px 0; font-size: 15px; }
-        .exlist li + li { border-top: 1px solid var(--line); }
-        .exlist li::before { content: counter(ex); flex: none; width: 20px; color: var(--muted); font-family: var(--font-num); font-weight: 700; }
+        /* ---------- Today ---------- */
+        .kicker { font-size: 15px; color: var(--muted); }
+        .week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin: 14px -6px 0 !important; }
+        .week button { height: 74px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+        .week .d { font-size: 12px; color: var(--muted); }
+        .week .n { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-size: 17px; font-variant-numeric: tabular-nums; }
+        .week .is-today .n { color: var(--accent); font-weight: 600; }
+        .week .is-shown .n { background: var(--text); color: var(--ink); font-weight: 600; }
+        .week svg { width: 12px; height: 12px; color: var(--muted); }
+        .today-pic { display: grid; place-items: center; margin-top: 0 !important; }
+        .today-pic img { width: 100%; max-width: 336px; height: min(36dvh, 320px); object-fit: contain; }
+        html[data-theme="dark"] .today-pic img { background: #fff; border-radius: 24px; max-width: none; margin-top: 8px; }
+        .facts { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 2px !important; min-height: 44px; font-size: 17px; }
+        .facts .stepper button { width: 44px; justify-content: center; background: var(--surface); color: var(--text); }
+        .facts > button { height: 44px; display: flex; align-items: center; gap: 2px; color: var(--accent); }
+        .facts svg { width: 16px; height: 16px; }
+        .today-act > * + * { margin-top: 8px; }
+        .back-link { display: inline-flex; align-items: center; gap: 2px; height: 44px; margin-left: -6px; color: var(--accent); font-size: 17px; }
+        .back-link svg { width: 20px; height: 20px; }
 
-        .daylist { background: var(--surface); border-radius: var(--radius); overflow: hidden; }
-        .day { display: flex; align-items: center; gap: 12px; padding: 12px 14px; }
+        /* ---------- Lists: small picture, name, one grey line ---------- */
+        .exrow { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 76px; padding: 6px 0; text-align: left; }
+        .exrow .thumb { flex: none; width: 64px; height: 64px; object-fit: contain; }
+        html[data-theme="dark"] .thumb { border-radius: 14px; background: #fff; }
+        .exrow .chev { flex: none; width: 20px; height: 20px; color: var(--muted); transition: transform .15s ease; }
+        .exlist > * + *, .exmore + .exmore { border-top: 1px solid var(--line); }
+        .exmore summary { list-style: none; cursor: pointer; }
+        .exmore summary::-webkit-details-marker { display: none; }
+        .exmore[open] .chev { transform: rotate(90deg); }
+        .exmore-body { padding: 0 0 20px; }
+        .exmore-body > * + * { margin-top: 12px; }
+        .exmore-body img { width: 100%; height: 240px; object-fit: contain; }
+        html[data-theme="dark"] .exmore-body img { background: #fff; border-radius: 20px; }
+
+        .daylist { border-top: 1px solid var(--line); }
+        .day { display: flex; align-items: center; gap: 12px; padding: 12px 0; }
         .day + .day { border-top: 1px solid var(--line); }
-        .day.is-today { background: var(--raised); }
-        .day.is-rest .day-title { color: var(--muted); font-weight: 600; }
+        .day.is-rest .day-title { color: var(--muted); }
         .day-check {
-            flex: none; width: 28px; height: 28px; border-radius: 50%;
-            border: 2px solid var(--line); display: grid; place-items: center; color: transparent;
+            flex: none; width: 44px; height: 44px; margin: 0 -4px 0 -10px; display: grid; place-items: center;
         }
-        .day-check svg { width: 16px; height: 16px; }
-        .day.is-done .day-check { background: var(--lift); border-color: var(--lift); color: #04210f; }
-        .day.is-today:not(.is-done) .day-check { border-color: var(--accent); }
-        .day-when { font-size: 12px; font-weight: 700; color: var(--muted); }
-        .day.is-today .day-when { color: var(--accent); }
-        .day-title { font-size: 15px; font-weight: 700; line-height: 1.25; }
+        .day-check span { width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid var(--muted); display: grid; place-items: center; color: transparent; }
+        .day-check svg { width: 15px; height: 15px; }
+        .day.is-done .day-check span { background: var(--text); border-color: var(--text); color: var(--ink); }
+        .day-open { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; text-align: left; }
+        .day-open svg { flex: none; width: 20px; height: 20px; color: var(--muted); }
+        .day-when { font-size: 14px; color: var(--muted); }
+        .day.is-today .day-when { color: var(--accent); font-weight: 600; }
+        .day-title { font-size: 17px; font-weight: 600; line-height: 1.25; }
+
+        .linklist { border-top: 1px solid var(--line); }
+        .linklist button { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 54px; font-size: 17px; text-align: left; border-bottom: 1px solid var(--line); }
+        .linklist svg { flex: none; width: 20px; height: 20px; color: var(--muted); }
+        .linklist .val { color: var(--muted); margin-left: auto; }
 
         .routine { display: flex; gap: 12px; align-items: flex-start; }
-        .ex { display: grid; grid-template-columns: 76px 1fr; gap: 12px; align-items: start; }
-        .ex-thumb { width: 76px; height: 76px; border-radius: 12px; background: #fff; object-fit: contain; }
-        .ex-foot { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-        .ex-desc { grid-column: 1 / -1; font-size: 14px; color: var(--muted); }
-
         .history-item { display: flex; align-items: center; gap: 12px; padding: 12px 0; }
-        .history-item + .history-item { border-top: 1px solid var(--line); }
+        .history-item + .history-item { border-top: 1px solid var(--raised); }
 
         /* ---------- Search ---------- */
         .search { position: relative; }
-        .search svg { position: absolute; left: 14px; top: 13px; width: 18px; height: 18px; color: var(--muted); }
+        .search svg { position: absolute; left: 15px; top: 13px; width: 18px; height: 18px; color: var(--muted); }
         .search input, .field {
-            width: 100%; height: 44px; padding: 0 14px;
-            border-radius: 12px; border: 1px solid var(--line);
+            width: 100%; height: 44px; padding: 0 16px;
+            border-radius: 22px; border: 1px solid transparent;
             background: var(--surface); color: var(--text);
-            font-size: 16px; /* 16px stops iOS zooming on focus */
+            font-size: 17px; /* 16px or more stops iOS zooming on focus */
             -webkit-user-select: text; user-select: text;
         }
-        .search input { padding-left: 42px; }
+        .search input { padding-left: 42px; -webkit-appearance: none; appearance: none; }
         .search input::placeholder, .field::placeholder { color: var(--muted); }
-        .search input:focus, .field:focus { outline: none; border-color: var(--accent); }
-        .field.field-date { width: auto; flex: none; min-height: 44px; padding: 0 12px; font-size: 16px; color-scheme: dark; }
-        label.field-label { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+        .search input:focus, .field:focus { outline: none; border-color: var(--primary); }
+        .card .field { background: var(--ink); }
+        .field.field-date { width: auto; flex: none; min-height: 44px; padding: 0 14px; font-size: 16px; }
+        label.field-label { display: block; font-size: 15px; color: var(--muted); margin-bottom: 6px; }
 
-        /* ---------- Workout screen ---------- */
-        .stage {
-            position: relative; background: #fff; border-radius: var(--radius);
-            height: calc(32.2vh + 44px); min-height: 254px; max-height: 380px;
-            display: flex; align-items: center; justify-content: center; overflow: hidden;
-        }
-        @media (max-height: 720px) { .stage { height: calc(28vh + 44px); min-height: 226px; } }
-        /* While the heart rate banner is showing, the picture gives up its height so the numbers stay in view. */
-        #hr-alert:not(.hidden) ~ #main-content .stage { height: calc(32.2vh - 32px); min-height: 180px; }
-        @media (max-height: 720px) { #hr-alert:not(.hidden) ~ #main-content .stage { height: calc(28vh - 32px); min-height: 150px; } }
-        .stage img, .stage canvas { position: absolute; top: 0; left: 0; display: block; width: 100%; height: calc(100% - 44px); object-fit: contain; pointer-events: none; }
+        /* ---------- Workout, get-ready and rest: one layout that fits the screen ----------
+           Name, picture with the move word and bar under it (never over it), reps or rest and heart rate,
+           three values to change, two buttons. Everything else is in the exercise's information sheet. */
+        .screen.workout { height: 100%; }
+        .screen.workout > * + * { margin-top: 0; }
+        .fold { height: 100%; display: flex; flex-direction: column; padding-bottom: calc(66px + max(12px, var(--safe-bottom))); }
+        .wk-title { display: flex; align-items: flex-start; gap: 8px; margin-top: 16px; }
+        .wk-title .name { font-size: 28px; line-height: 1.12; font-weight: 700; letter-spacing: -0.015em; text-wrap: balance; }
+        .wk-title .name.is-long { font-size: 23px; }
+        .wk-title .icon-btn { margin: -6px -10px 0 0; background: none; color: var(--accent); }
+        .wk-title .icon-btn svg { width: 24px; height: 24px; }
+        .wk-top { display: none; }      /* only sideways */
+
+        .stage { flex: 1 1 308px; min-height: 120px; max-height: 420px; display: flex; flex-direction: column; margin-top: 4px; }
+        .stage-pic { position: relative; flex: 1; min-height: 0; }
+        .stage-pic img, .stage-pic canvas { position: absolute; top: 0; left: 0; display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+        html[data-theme="dark"] .stage { margin-top: 10px; }
+        html[data-theme="dark"] .stage-pic { background: #fff; border-radius: 24px; overflow: hidden; }
         .stage-overlay {
-            position: absolute; inset: 0; background: rgba(10, 10, 12, .88);
+            position: absolute; inset: 0; background: var(--shade);
             display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
         }
-        .stage-overlay .h1 { color: var(--hold); }
-        .stage-chips { position: absolute; top: 8px; right: 8px; display: flex; gap: 8px; }
-        .stage-chips .airplay-btn { height: 34px; font-size: 13px; background: rgba(10, 10, 12, .86); color: var(--text); }
-        .screen.workout > * + * { margin-top: 12px; }
-        .hud-sticky {
-            position: sticky; bottom: -28px; z-index: 5;
-            margin: 12px -16px -28px !important; padding: 10px 16px 14px;
-            background: var(--ink); border-top: 1px solid var(--line);
-        }
+        .stage-bar { flex: none; padding-top: 8px; }
+        .stage-move { display: block; min-height: 28px; font-family: var(--font-num); font-size: 24px; line-height: 28px; font-weight: 600; text-align: center; white-space: nowrap; }
+        .stage-track { height: 4px; margin-top: 8px; border-radius: 2px; background: var(--track); overflow: hidden; }
+        .stage-track > div { height: 100%; width: 0; border-radius: 2px; }
 
-        /* Picture on top, the move word and bar under it (never over it), then one line with the live numbers. */
-        .stage-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 44px; display: flex; align-items: center; gap: 14px; padding: 0 14px; background: var(--raised); }
-        .stage-move { font-family: var(--font-num); font-size: 21px; font-weight: 800; white-space: nowrap; min-width: 76px; }
-        .stage-track { flex: 1; height: 10px; border-radius: 5px; background: rgba(255, 255, 255, .14); overflow: hidden; }
-        .stage-track > div { height: 100%; width: 0; border-radius: 5px; }
+        .live-row { flex: none; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin: 18px 0 16px; }
+        .live-num { display: block; font-size: 76px; line-height: .95; font-weight: 600; letter-spacing: -0.03em; font-variant-numeric: normal; }
+        .live-num.is-clock { font-variant-numeric: tabular-nums; }
+        .live-side:not(:empty)::before { content: ', '; }
+        .live-side { text-transform: lowercase; }
+        .live-of { margin-top: 5px; font-size: 15px; line-height: 1.3; color: var(--muted); }
 
-        .card.live-row { display: flex; align-items: center; gap: 8px; padding: 8px 12px; min-height: 64px; }
-        .card.live-row > * + * { margin-top: 0; }
-        .live-num { font-size: 40px; line-height: 1; min-width: 1.2em; text-align: center; }
-        .live-rest { flex: none; min-width: 50px; text-align: center; }
-        .live-rest .num { font-size: 34px; line-height: 1; color: var(--lift); }
-        .live-rest .meta { font-size: 12px; line-height: 1.2; }
-        .live-rest ~ .hr-chip { margin-left: auto; }
-        .live-of { font-size: 16px; font-weight: 700; line-height: 1.25; }
-        .live-row .hr-chip { flex: none; max-width: 190px; background: var(--raised); }
-        .live-row .hr-chip.is-live { height: 48px; }
-        .rest-adjust { display: flex; gap: 6px; flex: none; }
-        .rest-adjust .btn { width: 42px; min-height: 42px; padding: 0; font-size: 15px; }
-        .rest-adjust + .hr-chip { max-width: 160px; padding: 0 10px; gap: 6px; font-size: 13px; line-height: 1.2; text-align: left; }
-        .rest-adjust + .hr-chip:not(.is-live) { height: 42px; }
-        .rest-adjust + .hr-chip.is-live svg { display: none; }
-        .rest-adjust + .hr-chip .hr-bpm { font-size: 26px; }
-        .rest-adjust + .hr-chip .hr-unit { white-space: nowrap; }
-
-        .hud-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-        .hud-cell { background: var(--surface); border-radius: 14px; padding: 10px 8px 12px; text-align: center; }
-        .hud-cell .meta { font-weight: 600; }
-        .hud-cell .stepper { margin-top: 4px; }
-        .hud-cell .stepper .value { min-width: 58px; font-size: 20px; }
-        .hud-text { margin-top: 10px; font-size: 16px; font-weight: 700; }
-        .hud-actions { display: grid; grid-template-columns: 1fr 1.3fr; gap: 10px; }
-
-        .hr-pill {
-            flex: none; display: inline-flex; align-items: center; gap: 5px;
-            height: 30px; padding: 0 11px; border-radius: 15px;
-            background: var(--raised); color: var(--muted); font-size: 15px;
-        }
-        .hr-pill svg { width: 15px; height: 15px; color: var(--danger); }
+        .hr-pill { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 44px; font-size: 17px; color: var(--text); }
+        .hr-pill svg { width: 18px; height: 18px; color: var(--heart); fill: currentColor; stroke: none; }
         .hr-pill.is-live svg { animation: beat 1s ease-in-out infinite; }
         .hr-pill.is-busy svg { opacity: .5; }
         .hr-pill.hidden { display: none; }
-        .hr-chip {
-            display: inline-flex; align-items: center; gap: 6px;
-            height: 36px; padding: 0 12px; border-radius: 18px;
-            background: var(--surface); font-size: 14px; font-weight: 700;
-        }
-        .hr-chip svg { width: 16px; height: 16px; color: var(--danger); }
-        .hr-chip.is-live { height: 52px; padding: 0 14px 0 12px; gap: 8px; }
-        .hr-chip.is-live svg { width: 22px; height: 22px; }
-        .hr-bpm { font-size: 30px; line-height: 1; }
-        .hr-unit { font-size: 11px; line-height: 1.2; text-align: left; color: var(--muted); }
-        .hr-unit b { font-size: 12px; }
-        .hr-chip.is-live svg { animation: beat 1s ease-in-out infinite; }
-        .hr-zone-checking { color: var(--muted); }
-        .hr-zone-below { color: var(--accent); }
-        .hr-zone-in { color: var(--lift); }
+        .hr-pill.hr-zone-high, .hr-pill.hr-zone-low { color: var(--danger); }
+        .hr-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; max-width: 180px; font-size: 15px; line-height: 1.3; text-align: left; color: var(--accent); }
+        .hr-chip svg { flex: none; width: 20px; height: 20px; color: var(--heart); fill: currentColor; stroke: none; }
+        .hr-chip.is-live { display: grid; grid-template-columns: auto auto; justify-content: end; align-items: center; column-gap: 8px; row-gap: 5px; text-align: right; color: var(--text); }
+        .hr-chip.is-live svg { width: 24px; height: 24px; justify-self: end; animation: beat 1s ease-in-out infinite; }
+        .hr-bpm { font-size: 46px; line-height: 1; letter-spacing: -0.01em; font-variant-numeric: normal; }
+        .hr-unit { grid-column: 1 / -1; font-size: 15px; line-height: 1.3; color: var(--muted); }
+        .hr-unit b { font-weight: 400; }
+        .hr-unit b.hr-zone-above { color: var(--hold); font-weight: 600; }
+        .hr-unit b.hr-zone-high, .hr-unit b.hr-zone-low { color: var(--danger); font-weight: 700; }
         .hr-zone-above { color: var(--hold); }
         .hr-zone-high, .hr-zone-low { color: var(--danger); }
-        .hr-alert { flex: none; padding: 8px 16px 10px; background: #8c1d18; color: #fff; font-size: 13px; line-height: 1.35; }
+        .hr-alert { flex: none; padding: 8px 20px 10px; background: #8c1d18; color: #fff; font-size: 14px; line-height: 1.35; }
         .hr-alert .h3 { font-size: 17px; }
-        @keyframes beat { 0%, 100% { transform: scale(1); } 15% { transform: scale(1.25); } 30% { transform: scale(1); } }
+        @keyframes beat { 0%, 100% { transform: scale(1); } 15% { transform: scale(1.18); } 30% { transform: scale(1); } }
 
-        .big-time { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-weight: 700; font-size: 76px; line-height: 1; letter-spacing: -0.02em; text-align: center; padding: 20px 0; }
+        /* Set, weight, reps: tap one and its - and + appear in the same place. */
+        .qs { flex: none; display: flex; align-items: stretch; height: 64px; padding: 0 6px; border-radius: 20px; background: var(--surface); }
+        .qs-cell { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 6px; }
+        .qs-main { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; }
+        .qs-main .lbl { font-size: 13px; color: var(--muted); }
+        .qs-main .val { display: flex; align-items: center; gap: 2px; font-size: 17px; line-height: 1.25; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .qs-main .val small { font-size: 17px; font-weight: 600; }
+        .qs-main .val svg { width: 16px; height: 16px; color: var(--muted); }
+        .qs-main.is-text .val { font-size: 15px; }
+        .qs-step { display: none; flex: none; width: 46px; height: 46px; border-radius: 50%; background: var(--ink); place-items: center; }
+        .qs-step svg { width: 20px; height: 20px; }
+        .qs-done { display: none; flex: none; padding: 0 14px 0 10px; color: var(--accent); font-size: 17px; font-weight: 600; }
+        .qs.has-open .qs-cell:not(.is-open) { display: none; }
+        .qs.has-open .qs-done { display: block; }
+        .qs-cell.is-open .qs-step { display: grid; }
+        .qs-cell.is-open .val svg { display: none; }
 
-        .bmi-bar { position: relative; height: 8px; border-radius: 4px; display: flex; overflow: visible; }
-        .bmi-bar > span { height: 100%; }
-        .bmi-bar > span:first-child { border-radius: 4px 0 0 4px; }
-        .bmi-bar > span:nth-child(4) { border-radius: 0 4px 4px 0; }
-        .bmi-marker { position: absolute; top: -4px; width: 4px; height: 16px; border-radius: 2px; background: var(--text); transform: translateX(-2px); }
+        /* Outside the scrolling part, so always in reach. */
+        .hud-actions { display: grid; grid-template-columns: 1fr 2fr; gap: 10px; }
+        .hud-sticky { position: absolute; z-index: 5; left: var(--side); right: var(--side); bottom: max(12px, var(--safe-bottom)); }
+        .hud-sticky .btn:not(.btn-primary) { background: var(--surface); }
+
+        .big-time { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-weight: 600; font-size: 88px; line-height: 1; letter-spacing: -0.03em; text-align: center; padding: 48px 0 40px; }
+
+        .bmi-bar { position: relative; height: 4px; border-radius: 2px; display: flex; gap: 2px; overflow: visible; }
+        .bmi-bar > span { height: 100%; border-radius: 2px; background: var(--raised); }
+        .bmi-bar > span:nth-child(2) { background: var(--muted); }
+        .bmi-marker { position: absolute; top: -6px; width: 4px; height: 16px; border-radius: 2px; background: var(--text); box-shadow: 0 0 0 2px var(--surface); transform: translateX(-2px); }
 
         .empty { text-align: center; padding: 56px 16px; }
         .empty > * + * { margin-top: 12px; }
@@ -429,29 +488,26 @@
         /* ---------- Sheets (modals) ---------- */
         .modal {
             position: absolute; inset: 0; z-index: 50;
-            background: rgba(0, 0, 0, .66);
+            background: rgba(0, 0, 0, .4);
             display: flex; align-items: flex-end; justify-content: center;
         }
         .sheet {
             width: 100%; max-height: 90%;
             display: flex; flex-direction: column;
-            background: var(--surface);
-            border-radius: 24px 24px 0 0;
-            padding: 20px 16px calc(16px + var(--safe-bottom));
+            background: var(--ink);
+            border-radius: 28px 28px 0 0;
+            padding: 24px var(--side) calc(16px + var(--safe-bottom));
             animation: sheetUp .22s cubic-bezier(.2, .8, .2, 1);
         }
+        html[data-theme="dark"] .sheet { --ink: #1c1c1e; --surface: #2c2c2e; --raised: #3a3a3c; --line: #3a3a3c; }
+        .sheet > * { flex: none; }
         .sheet > * + * { margin-top: 14px; }
-        .sheet-scroll { flex: 1; min-height: 0; overflow-y: auto; }
-        .sheet .card { background: var(--raised); }
-        .sheet .tile { background: var(--surface); }
-        .sheet .btn-soft { background: var(--surface); }
-        .sheet .chip { background: var(--raised); }
-        .sheet .chip.is-active { background: var(--text); }
-        .sheet .field { background: var(--ink); }
-        .card.is-selected { box-shadow: inset 0 0 0 2px var(--accent); }
+        .sheet .sheet-scroll, .sheet-scroll { flex: 0 1 auto; min-height: 0; overflow-y: auto; }
+        .sheet .stepper button { background: var(--surface); }
+        .card.is-selected { box-shadow: inset 0 0 0 2px var(--primary); }
         .steps-guide li { display: flex; gap: 12px; padding: 10px 0; }
         .steps-guide li + li { border-top: 1px solid var(--line); }
-        .steps-guide .n { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--raised); display: grid; place-items: center; font-size: 13px; font-weight: 700; }
+        .steps-guide .n { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--raised); display: grid; place-items: center; font-size: 13px; font-weight: 600; }
         @keyframes sheetUp { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
 
         @media (prefers-reduced-motion: reduce) {
@@ -459,112 +515,124 @@
         }
 
         .feel-word { text-align: center; font-size: 22px; margin-top: 12px; }
-        .feel-note { margin-top: 8px; min-height: 36px; }
+        .feel-note { margin-top: 8px; min-height: 40px; }
         .feel-slider { -webkit-appearance: none; appearance: none; width: 100%; height: 44px; background: transparent; }
-        .feel-slider::-webkit-slider-runnable-track { height: 10px; border-radius: 5px; background: linear-gradient(90deg, var(--accent), var(--lift), var(--hold), #ff453a); }
-        .feel-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 32px; height: 32px; margin-top: -11px; border-radius: 50%; background: #fff; border: 4px solid var(--ink); }
+        .feel-slider::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: var(--raised); }
+        .feel-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 32px; height: 32px; margin-top: -13px; border-radius: 50%; background: var(--primary); border: 4px solid var(--ink); box-shadow: 0 1px 5px rgba(0, 0, 0, .25); }
 
-        /* Time of day (only sideways, see the landscape rules) above the workout time. */
+        /* Time of day: only sideways, see the landscape rules. */
         .wall-clock { display: none; }
-        .times { flex: none; display: flex; flex-direction: column; align-items: flex-end; font-size: 22px; }
-        .times-label { display: none; }
 
         /* ---------- Landscape: phone on its side, and the TV picture through AirPlay (Dec 25 2026) ----------
            The app fills the screen. On the workout, get-ready and rest screens (body.workout-on) the top bar,
            coach line and tab bar hide: the picture fills the left side at full height and a side panel holds
-           the exercise, the rep count, the heart rate and the buttons. Other screens keep slimmer bars. */
+           the exercise, the time, the rep count, the heart rate and the buttons. Other screens keep slimmer bars. */
         @media (orientation: landscape) and (max-height: 600px) {
-            /* One slim row on top: profile and buttons on the left, the coach line and heart rate on the right. */
-            #app-container {
-                max-width: none; height: 100vh; height: 100dvh; border: 0; border-radius: 0;
-                display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto;
-            }
-            .topbar { grid-row: 1; grid-column: 1; padding: 6px 8px 6px calc(14px + env(safe-area-inset-left)); border-bottom: 1px solid var(--line); }
-            .profile-btn { height: 34px; }
-            .topbar .airplay-btn, .topbar .voice-btn { height: 34px; }
-            .topbar .icon-btn { width: 34px; height: 34px; }
-            .coachline { grid-row: 1; grid-column: 2; min-height: 0; padding: 6px calc(16px + env(safe-area-inset-right)) 6px 8px; }
-            .coachline .wall-clock { display: inline; flex: none; font-size: 17px; font-weight: 700; }
-            #hr-alert { grid-row: 2; grid-column: 1 / -1; }
-            #main-content { grid-row: 3; grid-column: 1 / -1; }
-            .tabbar { grid-row: 4; grid-column: 1 / -1; }
-            .sheet { max-width: 560px; max-height: 100%; overflow-y: auto; }
+            #app-container { max-width: none; height: 100vh; height: 100dvh; border: 0; border-radius: 0; }
+            .topbar { padding: 2px calc(12px + env(safe-area-inset-right)) 0 calc(20px + env(safe-area-inset-left)); }
+            .topbar .wall-clock { display: inline; flex: none; margin-left: 10px; font-size: 17px; }
+            #main-content { padding: 2px calc(20px + env(safe-area-inset-right)) 84px calc(20px + env(safe-area-inset-left)); }
+            #main-content > * { max-width: 760px; margin-left: auto; margin-right: auto; }
+            .tabfade { height: 70px; }
+            .tabbar { left: 50%; right: auto; width: 440px; margin-left: -220px; bottom: max(8px, calc(var(--safe-bottom) - 8px)); height: 48px; padding: 3px; border-radius: 24px; }
+            .tab { flex-direction: row; gap: 6px; border-radius: 21px; font-size: 13px; }
+            .tab svg { width: 18px; height: 18px; }
+            .return-bar { left: 50%; right: auto; width: 300px; margin-left: -150px; bottom: calc(max(8px, calc(var(--safe-bottom) - 8px)) + 54px); height: 42px; }
+            .update-banner { bottom: 64px; left: auto; right: calc(20px + env(safe-area-inset-right)); max-width: 420px; }
+            .sheet { max-width: 560px; max-height: 100%; overflow-y: auto; padding-top: 18px; }
             #feel-modal .sheet { padding-top: 12px; padding-bottom: calc(10px + var(--safe-bottom)); }
             #feel-modal .sheet > * + * { margin-top: 6px; }
             .feel-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
             .feel-word { font-size: 18px; margin-top: 0; }
             .feel-slider { height: 34px; }
-            .feel-note { min-height: 32px; margin-top: 4px; }
-            #main-content { padding: 12px calc(16px + env(safe-area-inset-right)) 20px calc(16px + env(safe-area-inset-left)); }
-            #main-content > * { max-width: 760px; margin-left: auto; margin-right: auto; }
-            .tabbar { padding: 2px calc(4px + env(safe-area-inset-right)) calc(2px + var(--safe-bottom)) calc(4px + env(safe-area-inset-left)); }
-            .tab { flex-direction: row; justify-content: center; gap: 6px; padding: 6px 0; font-size: 12px; }
-            .tab svg { width: 18px; height: 18px; }
-            .tab.is-live::after { top: 3px; left: calc(50% - 30px); }
-            .update-banner { bottom: calc(52px + env(safe-area-inset-bottom)); left: auto; right: calc(12px + env(safe-area-inset-right)); max-width: 420px; }
+            .feel-note { min-height: 36px; margin-top: 4px; }
+            .today { display: grid; grid-template-columns: 300px minmax(0, 1fr); column-gap: 28px; align-items: start; }
+            .coachline { padding-left: calc(20px + env(safe-area-inset-left)); padding-right: calc(20px + env(safe-area-inset-right)); }
+            .today .h1 { font-size: 24px; }
+            .today .week { margin-top: 6px !important; }
+            .week button { height: 60px; gap: 1px; }
+            .week .n { width: 32px; height: 32px; }
+            .today > * { grid-column: 2; }
+            .today > .today-act { margin-top: 4px; }
+            .today > .today-pic { grid-column: 1; grid-row: 1 / span 4; }
+            .today-pic img { height: 270px; }
+            .big-time { padding: 20px 0; }
         }
         @media (orientation: landscape) and (max-height: 600px), (orientation: landscape) and (min-width: 700px) and (pointer: coarse) {
+            body.workout-on { --panel: clamp(300px, 46vw, 520px); --pad: calc(22px + env(safe-area-inset-right)); }
             body.workout-on #app-container { max-width: none; height: 100vh; height: 100dvh; border: 0; border-radius: 0; }
             body.workout-on .topbar, body.workout-on .coachline, body.workout-on .tabbar { display: none; }
-            body.workout-on #main-content { padding: 0 calc(14px + env(safe-area-inset-right)) 0 env(safe-area-inset-left); }
-            body.workout-on #main-content > .screen.workout {
-                max-width: none; margin: 0; min-height: 100%;
-                display: grid; grid-template-columns: minmax(0, 1fr) clamp(260px, 34vw, 380px);
-                grid-template-rows: repeat(12, auto) 1fr; column-gap: 14px; align-items: start;
+            body.workout-on #main-content { padding: 0 var(--pad) 0 calc(18px + env(safe-area-inset-left)); }
+            body.workout-on #main-content > .screen.workout { max-width: none; margin: 0; }
+            body.workout-on .fold {
+                display: grid; grid-template-columns: minmax(0, 1fr) calc(var(--panel) - 44px); grid-template-rows: auto auto minmax(0, 1fr) auto;
+                column-gap: 22px; padding: 6px 0 calc(66px + max(12px, var(--safe-bottom)));
             }
-            body.workout-on .screen.workout > * { grid-column: 2; margin-top: 10px; min-width: 0; }
-            body.workout-on .screen.workout > :first-child { margin-top: 12px; }
-            body.workout-on .screen.workout > .stage {
-                grid-column: 1; grid-row: 1 / -1; align-self: start; position: sticky; top: 0;
-                height: 100vh; height: 100dvh; min-height: 0; max-height: none; margin: 0; border-radius: 0;
+            body.workout-on .fold > * { grid-column: 2; }
+            body.workout-on .fold > .steps { display: none; }
+            body.workout-on .wk-top { grid-row: 1; display: flex; align-items: center; gap: 2px; }
+            body.workout-on .wk-top .icon-btn, body.workout-on .wk-top .airplay-btn { width: 44px; height: 44px; justify-content: center; background: none; color: var(--text); }
+            body.workout-on .wk-top .airplay-btn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+            body.workout-on .wk-top svg { width: 22px; height: 22px; }
+            body.workout-on .wk-title { grid-row: 2; margin-top: 2px; }
+            body.workout-on .wk-title .name { font-size: 24px; }
+            body.workout-on .wk-title .name.is-long { font-size: 20px; }
+            body.workout-on .wk-title .icon-btn { display: none; }
+            body.workout-on .fold > .stage {
+                grid-column: 1; grid-row: 1 / -1; position: relative; max-height: none; min-height: 0; margin: 0;
+                height: calc(100% + 54px);      /* down to the bottom edge, beside the buttons */
             }
-            body.workout-on #hr-alert:not(.hidden) ~ #main-content .stage { height: 100vh; height: 100dvh; min-height: 0; }
-            body.workout-on .screen.workout.no-stage { grid-template-columns: minmax(0, 520px); justify-content: center; }
-            body.workout-on .screen.workout.no-stage > * { grid-column: 1; }
-            body.workout-on .screen.workout .h2 { font-size: 20px; }
-            body.workout-on .times .wall-clock { display: inline; font-size: 34px; line-height: 1; }
-            body.workout-on .times { font-size: 14px; gap: 3px; color: var(--muted); }
-            body.workout-on .times .wall-clock { color: var(--text); }
-            body.workout-on .times-label { display: inline; font-size: 12px; }
-            body.workout-on .live-num { font-size: 52px; }
-            body.workout-on .live-rest .num { font-size: 44px; }
-            body.workout-on .card.live-row { flex-wrap: wrap; row-gap: 8px; }
-            body.workout-on .hud-grid { grid-template-columns: 1fr; }
-            body.workout-on .screen.workout > .row { flex-wrap: wrap; row-gap: 6px; }
-            body.workout-on .live-row .hr-chip { max-width: none; flex: 1 1 100%; justify-content: center; margin-left: 0; }
-            body.workout-on .live-row .hr-chip.is-live { height: 56px; }
-            body.workout-on .live-row .hr-bpm { font-size: 36px; }
-            body.workout-on .hud-sticky {
-                position: sticky; bottom: 0; margin: 10px 0 0 !important;
-                padding: 10px 0 calc(10px + var(--safe-bottom)); border-top: 0;
-            }
-            body.workout-on .stage-chips .airplay-btn { height: 38px; }
+            body.workout-on .live-row { grid-row: 3; align-self: center; align-items: center; margin: 4px 0; }
+            body.workout-on .qs { grid-row: 4; }
+            body.workout-on .times { margin-left: 8px; }
+            body.workout-on .times .wall-clock { display: inline; font-size: 30px; line-height: 1; font-weight: 500; }
+            body.workout-on .live-num { font-size: clamp(72px, 24vh, 180px); line-height: .85; }
+            body.workout-on .live-num.is-clock { font-size: clamp(64px, 21vh, 150px); }
+            body.workout-on .hr-bpm { font-size: clamp(54px, 16vh, 120px); }
+            body.workout-on .hr-chip { max-width: 210px; row-gap: 2px; }
+            body.workout-on .hr-chip.is-live svg { width: 32px; height: 32px; }
+            body.workout-on .hud-sticky { left: auto; right: var(--pad); width: calc(var(--panel) - 44px); }
             /* A heart rate warning sits over the top of the side panel, so the picture keeps its size. */
             body.workout-on #hr-alert:not(.hidden) {
                 position: fixed; z-index: 40; top: 8px; right: calc(8px + env(safe-area-inset-right));
-                width: clamp(260px, 34vw, 380px); border-radius: 14px; box-shadow: 0 8px 24px rgba(0, 0, 0, .5);
+                width: calc(var(--panel) - 20px); border-radius: 18px; box-shadow: 0 8px 24px rgba(0, 0, 0, .3);
             }
+        }
+        /* Small phones upright. */
+        @media (orientation: portrait) and (max-height: 700px) {
+            .live-num { font-size: 60px; }
+            .hr-bpm { font-size: 38px; }
+            .wk-title { margin-top: 10px; }
+            .wk-title .name { font-size: 24px; }
+            .live-row { margin: 12px 0 10px; }
+            .week button { height: 66px; }
         }
     </style>
 </head>
 <body>
     <div id="app-container">
+        <div class="status-strip"></div>
 
-        <!-- Header: profile, AirPlay (always visible), voice control, coach sound -->
+        <!-- Top row. Normal screens: heart rate, AirPlay, sound, profile. During a workout: End, place in the workout, AirPlay, sound. -->
         <header class="topbar">
-            <button class="profile-btn" onclick="openProfileSwitcherModal()" id="header-profile-btn" aria-label="Switch profile">
-                <span class="avatar" id="header-profile-avatar">🏋️‍♂️</span>
-                <span class="name" id="header-profile-name">Alex</span>
-            </button>
+            <button class="wk-only wk-end" onclick="confirmStopWorkout()">End</button>
+            <div class="topbar-info wk-not">
+                <button class="hr-pill" onclick="onHeartRateChipTap()" id="hr-pill" aria-label="Heart rate"></button>
+                <span id="offline-pill" class="pill pill-warn hidden">Offline</span>
+                <span class="wall-clock num" role="img" aria-label="Time now"></span>
+            </div>
+            <p class="wk-only wk-status" id="wk-progress"></p>
             <div class="topbar-actions">
+                <button class="voice-btn" onclick="toggleVoiceRecognition()" id="mic-toggle-btn" aria-label="Turn on voice control"></button>
                 <button class="airplay-btn" onclick="triggerAirPlay()" id="global-airplay-btn" aria-label="AirPlay to Apple TV">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-1"/><polygon points="12 15 17 21 7 21 12 15"/></svg>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-1"/><polygon points="12 15 17 21 7 21 12 15"/></svg>
                     <span>AirPlay TV</span>
                 </button>
-<button class="icon-btn update-btn" onclick="checkForUpdates()" id="header-update-btn" aria-label="Check for updates">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
+                <button class="sound-btn" onclick="toggleAudioCoach()" id="audio-coach-toggle-btn" aria-label="Coach sound"></button>
+                <button class="profile-btn wk-not" onclick="openProfileSwitcherModal()" id="header-profile-btn" aria-label="Switch profile">
+                    <span class="avatar" id="header-profile-avatar"></span>
+                    <span class="sr-only" id="header-profile-name"></span>
                 </button>
-                <button class="voice-btn" onclick="toggleVoiceRecognition()" id="mic-toggle-btn" aria-label="Turn on voice control"></button>
             </div>
         </header>
 
@@ -574,14 +642,10 @@
             <button class="btn btn-primary btn-sm" onclick="reloadApp()">Update</button>
         </div>
 
-        <!-- Coach caption: what the voice coach just said, and what voice control heard -->
+        <!-- Voice control and update messages: only while there is something to say (showCaption) -->
         <div class="coachline" id="coach-subtitle-bar">
             <span id="coach-subtitle-text">Ready when you are.</span>
             <span id="recognized-speech-badge" class="pill hidden"></span>
-            <span id="offline-pill" class="pill pill-warn hidden">Offline</span>
-            <span class="wall-clock num" role="img" aria-label="Time now"></span>
-            <button class="hr-pill" onclick="onHeartRateChipTap()" id="hr-pill" aria-label="Heart rate"></button>
-            <button class="sound-btn" onclick="toggleAudioCoach()" id="audio-coach-toggle-btn" aria-label="Coach sound"></button>
         </div>
 
         <!-- Heart rate too high or too low -->
@@ -589,28 +653,37 @@
 
         <main id="main-content"></main>
 
+        <div class="tabfade"></div>
+        <button onclick="switchTab('active')" id="tab-active" class="return-bar"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg>Return to workout</button>
         <nav class="tabbar">
-            <button onclick="switchTab('programs')" id="tab-programs" class="tab is-active">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-                <span>Programs</span>
-            </button>
-            <button onclick="switchTab('active')" id="tab-active" class="tab">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
-                <span>Workout</span>
+            <button onclick="openToday()" id="tab-programs" class="tab is-active">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3.5"/><line x1="16" y1="3" x2="16" y2="7"/><line x1="8" y1="3" x2="8" y2="7"/><line x1="3" y1="10.5" x2="21" y2="10.5"/></svg>
+                <span>Today</span>
             </button>
             <button onclick="switchTab('library')" id="tab-library" class="tab">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="9" y1="6" x2="21" y2="6"/><line x1="9" y1="12" x2="21" y2="12"/><line x1="9" y1="18" x2="21" y2="18"/><line x1="4" y1="6" x2="4.01" y2="6"/><line x1="4" y1="12" x2="4.01" y2="12"/><line x1="4" y1="18" x2="4.01" y2="18"/></svg>
                 <span>Library</span>
             </button>
             <button onclick="switchTab('timer')" id="tab-timer" class="tab">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8.5"/><polyline points="12 8.5 12 13 15 15"/><line x1="9.5" y1="2" x2="14.5" y2="2"/></svg>
                 <span>Timer</span>
             </button>
             <button onclick="switchTab('profile')" id="tab-profile" class="tab">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="8" r="4.5"/></svg>
                 <span>Profile</span>
             </button>
         </nav>
+
+        <!-- One sheet for information: today's exercises, and the exercise you are doing -->
+        <div id="info-modal" class="modal hidden" onclick="if (event.target === this) closeInfoSheet()">
+            <div class="sheet">
+                <div class="row">
+                    <h3 id="info-title" class="h2 grow"></h3>
+                    <button onclick="closeInfoSheet()" class="icon-btn" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+                </div>
+                <div id="info-body" class="sheet-scroll"></div>
+            </div>
+        </div>
 
         <!-- Hidden video element: gives Safari an AirPlay target picker -->
         <video id="coach-video-player" x-webkit-airplay="allow" airplay="allow" playsinline webkit-playsinline loop muted class="hidden"></video>
@@ -661,7 +734,7 @@
                 </div>
                 <div>
                     <p class="label" style="margin-bottom:6px">Next workout</p>
-                    <div class="seg" style="background:var(--ink)">
+                    <div class="seg">
                         <button id="feel-step-easier" onclick="setFeelStep('easier')">Easier</button>
                         <button id="feel-step-same" onclick="setFeelStep('same')">Same</button>
                         <button id="feel-step-harder" onclick="setFeelStep('harder')">Harder</button>
@@ -681,7 +754,8 @@
                 <h3 class="h2">End this workout?</h3>
                 <p id="stop-workout-info" class="meta" style="font-size:15px">What you have done so far is saved to your history.</p>
                 <button onclick="stopActiveWorkout()" class="btn btn-danger btn-lg btn-block">End and save</button>
-                <button onclick="closeStopConfirmModal()" class="btn btn-lg btn-block">Keep going</button>
+                <button onclick="keepGoing()" class="btn btn-lg btn-block">Keep going</button>
+                <button onclick="leaveWorkout()" class="btn btn-plain btn-block">Pause and look around the app</button>
             </div>
         </div>
 
@@ -693,7 +767,7 @@
                         <h3 class="h2">Choose a schedule</h3>
                         <p class="meta" id="schedules-picker-count">Plans from 1 to 7 months</p>
                     </div>
-                    <button onclick="closeSchedulesPickerModal()" class="icon-btn" aria-label="Close" style="background:var(--raised)">
+                    <button onclick="closeSchedulesPickerModal()" class="icon-btn" aria-label="Close">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                     </button>
                 </div>
@@ -749,7 +823,7 @@
                         <input id="new-profile-height" class="field" type="number" inputmode="decimal" value="175">
                     </div>
                 </div>
-                <div>
+                <div class="hidden">
                     <label class="field-label" for="new-profile-avatar">Avatar</label>
                     <select id="new-profile-avatar" class="field">
                         <option value="🏋️‍♂️">🏋️‍♂️ Lifter</option>
@@ -19091,6 +19165,8 @@
             pause: '<rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>',
             skip: '<polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/>',
             check: '<polyline points="20 6 9 17 4 12"/>',
+            updown: '<polyline points="8 9.5 12 5.5 16 9.5"/><polyline points="8 14.5 12 18.5 16 14.5"/>',
+            info: '<path d="M12 2.5a9.5 9.5 0 1 1 0 19a9.5 9.5 0 1 1 0-19z"/><line x1="12" y1="11" x2="12" y2="16.5"/><line x1="12" y1="7.6" x2="12.01" y2="7.6"/>',
             plus: '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
             minus: '<line x1="5" y1="12" x2="19" y2="12"/>',
             left: '<polyline points="15 18 9 12 15 6"/>',
@@ -19106,7 +19182,7 @@
         };
 
         function icon(name) {
-            return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ''}</svg>`;
+            return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ''}</svg>`;
         }
 
         // A "- value +" control. minusAction / plusAction are onclick strings.
@@ -19131,9 +19207,78 @@
         }
 
         // The workout, get-ready and rest screens fill the screen in landscape (see the landscape CSS).
+        // ---------- Light (standard) or dark. The head of the page sets it before the first picture. ----------
+        const STORAGE_KEY_THEME = 'dumbbell_theme';
+        let appTheme = 'light';
+        try { if (localStorage.getItem(STORAGE_KEY_THEME) === 'dark') appTheme = 'dark'; } catch (e) {}
+
+        function applyTheme() {
+            const root = document.documentElement;
+            if (root && root.setAttribute) root.setAttribute('data-theme', appTheme);
+            const bar = typeof document.querySelector === 'function' && document.querySelector('meta[name="theme-color"]');
+            if (bar) bar.content = appTheme === 'dark' ? '#000000' : '#ffffff';
+        }
+
+        function setTheme(name) {
+            appTheme = name === 'dark' ? 'dark' : 'light';
+            try { localStorage.setItem(STORAGE_KEY_THEME, appTheme); } catch (e) {}
+            applyTheme();
+            refreshCurrentTab();
+        }
+
+        // ---------- Exercise lists: a small still picture, the name and one grey line ----------
+        function thumbUrl(ex) {
+            return String((ex && ex.gifUrl) || 'animations/goblet_squat.gif').replace(/^animations\/(.+)\.gif$/, 'animations/thumbs/$1.webp');
+        }
+
+        function thumbHtml(ex) {
+            return `<img class="thumb" src="${esc(thumbUrl(ex))}" alt="" loading="lazy" onerror="this.onerror=null;this.src='${esc((ex && ex.gifUrl) || '')}'">`;
+        }
+
+        // Tap the row: the moving picture and how to do it. more: extra HTML under the instructions.
+        function exerciseRowHtml(ex, line, more, options) {
+            const o = options || {};
+            return `
+                <details class="exmore" ${o.open ? 'open' : ''} ${o.onToggle ? `ontoggle="${o.onToggle}"` : ''}>
+                    <summary class="exrow">
+                        ${thumbHtml(ex)}
+                        <span class="grow"><span class="h3" style="display:block">${esc(ex.name)}</span><span class="meta" style="display:block">${esc(line)}</span></span>
+                        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS.right}</svg>
+                    </summary>
+                    <div class="exmore-body">
+                        <img src="${esc(ex.gifUrl || '')}" alt="${esc(ex.name)} demonstration" loading="lazy">
+                        <p>${esc(ex.desc || '')}</p>
+                        ${more || ''}
+                    </div>
+                </details>`;
+        }
+
+        function listenButtonHtml(ex) {
+            return `<button onclick="speakExerciseInstructions('${ex.id}')" class="btn btn-soft">${icon('sound')}<span>Listen</span></button>`;
+        }
+
+        // ---------- The information sheet ----------
+        function openInfoSheet(title, html) {
+            const modal = $('info-modal');
+            if (!modal) return;
+            $('info-title').textContent = title;
+            $('info-body').innerHTML = html;
+            $('info-body').scrollTop = 0;
+            modal.classList.remove('hidden');
+        }
+
+        function closeInfoSheet() {
+            const modal = $('info-modal');
+            if (modal) modal.classList.add('hidden');
+            const body = $('info-body');
+            if (body) body.innerHTML = '';
+        }
+
         function updateShellMode() {
             const body = document.body;
             if (body && body.classList) body.classList.toggle('workout-on', currentTab === 'active' && hasActiveWorkout());
+            const place = $('wk-progress');
+            if (place && hasActiveWorkout()) place.textContent = `${activeWorkout.currentExIndex + 1} of ${activeWorkout.exercises.length}`;
         }
 
         function refreshCurrentTab() {
@@ -19567,7 +19712,7 @@
             const nameEl = $('header-profile-name');
             const avatarEl = $('header-profile-avatar');
             if (nameEl) nameEl.textContent = p.name;
-            if (avatarEl) avatarEl.textContent = p.avatar || '👤';
+            if (avatarEl) avatarEl.textContent = String(p.name || '?').trim().charAt(0).toUpperCase();
         }
 
         // ---------- Plans with a start date ----------
@@ -20509,6 +20654,21 @@
         function updateCoachSubtitle(msg) {
             const el = $('coach-subtitle-text');
             if (el) el.textContent = msg;
+        }
+
+        // The line under the top row: while voice control listens, or for a few seconds when there is a message.
+        let captionUntil = 0;
+        function showCaption(ms) {
+            captionUntil = Date.now() + ms;
+            updateCaption();
+            setTimeout(updateCaption, ms + 50);
+        }
+
+        function updateCaption() {
+            const body = document.body;
+            if (!body || !body.classList) return;
+            if (voiceRecognitionActive || Date.now() < captionUntil) body.classList.add('caption-on');
+            else body.classList.remove('caption-on');
         }
 
         function updateSoundButton() {
@@ -21710,7 +21870,7 @@
         function voiceUnavailableText() {
             if (voiceBlockedHere()) {
                 const url = (typeof location !== 'undefined') ? location.origin + location.pathname : 'this page';
-                return `Voice control doesn't work in apps opened from the Home Screen: Apple blocks it. To use it, open ${url} in Safari and tap Voice there. Dictation must be on (Settings > General > Keyboard > Dictation). Everything else works the same.`;
+                return `Voice control doesn't work in apps opened from the Home Screen: Apple blocks it. To use it, open ${url} in Safari and turn on Voice control in Profile there. Dictation must be on (Settings > General > Keyboard > Dictation). Everything else works the same.`;
             }
             return 'This browser does not support voice commands. Use Safari or Chrome, or the on-screen buttons.';
         }
@@ -21778,7 +21938,7 @@
                     if (fromTap) setVoiceControlWanted(false);
                     updateVoiceStatus(fromTap
                         ? 'Voice control needs the microphone and Dictation. Allow the microphone for this site, and turn on Settings > General > Keyboard > Dictation.'
-                        : 'Voice control paused. Tap Voice to turn it back on.', false);
+                        : 'Voice control paused. Turn it back on in Profile.', false);
                 } else if (err && err !== 'no-speech' && err !== 'aborted') {
                     recognitionFailures++;
                 }
@@ -21792,7 +21952,7 @@
                     }, recognitionFailures ? 1000 : 150);
                 } else {
                     voiceRecognitionActive = false;
-                    updateVoiceStatus(recognitionFailures >= 6 ? 'Voice control stopped: speech recognition is not responding. Tap Voice to try again.' : null, false);
+                    updateVoiceStatus(recognitionFailures >= 6 ? 'Voice control stopped: speech recognition is not responding. Try again in Profile.' : null, false);
                     recognitionFailures = 0;
                 }
             };
@@ -21910,7 +22070,8 @@
             }
             const card = $('voice-card');
             if (card) card.innerHTML = voiceCardInner();
-            if (message) updateCoachSubtitle(message);
+            if (message) { updateCoachSubtitle(message); showCaption(6000); }
+            else updateCaption();
         }
 
         // Whole-word match, so "go" does not match "going" and the like.
@@ -22168,7 +22329,7 @@
             }
         }
 
-        const PHASE_COLOR = { hold: 'var(--hold)', lift: 'var(--lift)', lower: 'var(--accent)', go: 'var(--text)' };
+
 
         // How full the bar under the picture is. Rep: fills during the first move, stays full during the
         // hold, empties during the second. Timed hold: fills over the whole hold (done = 0 to 1).
@@ -22190,11 +22351,9 @@
             const fill = $('stage-sync-fill');
             const word = $('stage-sync-pill');
             if (!fill || !word) return;
-            const color = PHASE_COLOR[phase.key] || PHASE_COLOR.lower;
             fill.style.width = `${percent.toFixed(1)}%`;
-            fill.style.background = color;
+            fill.style.background = 'var(--text)';
             if (word.textContent !== phase.label) word.textContent = phase.label;
-            word.style.color = color;
         }
 
         function updateCadenceUI() {
@@ -22205,11 +22364,10 @@
             updateStageBar(currentPhase(ex), stageBarPercent(ex, activeWorkout.repCycleProgress, Math.min(1, held)));
         }
 
-        // "Set 1 of 2", with the side for holds done one side at a time.
+        // Which side, for holds done one side at a time. Nothing for other moves.
         function setLineText(ex) {
-            const set = `Set ${activeWorkout.currentSet} of ${activeWorkout.sets}`;
-            if (!isHoldExercise(ex) || !ex.bilateral) return set;
-            return `${set}, ${activeWorkout.currentRep < Math.round(activeWorkout.targetReps / 2) ? 'first' : 'second'} side`;
+            if (!isHoldExercise(ex) || !ex.bilateral) return '';
+            return `${activeWorkout.currentRep < Math.round(activeWorkout.targetReps / 2) ? 'First' : 'Second'} side`;
         }
 
         // ==========================================
@@ -22483,10 +22641,10 @@
             return activeWorkout.isPaused ? 'Paused' : 'Rest';
         }
 
-        // Plain seconds are easier to read from across the room: "45", and "2:00" for long rests.
+        // "0:45": with minutes, so a rest is never mistaken for a rep count.
         function restClockText() {
             const s = Math.max(0, activeWorkout.restRemainingSeconds);
-            return s < 100 ? `${s}` : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+            return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
         }
 
         // Before a set and during rest: the demonstration, with the word the coach will say for each move.
@@ -22685,7 +22843,43 @@
 
         function setProgramsTabMode(mode) {
             programsTabMode = mode;
-            if (currentTab === 'programs') renderProgramsView($('main-content'));
+            if (currentTab !== 'programs') return;
+            const main = $('main-content');
+            main.scrollTop = 0;
+            renderProgramsView(main);
+        }
+
+        // The Today tab always opens on today.
+        function openToday() {
+            programsTabMode = 'schedule';
+            scheduleViewingWeek = null;
+            shownDay = null;
+            switchTab('programs');
+        }
+
+        // Another day of the plan, at the top of the Today screen.
+        let shownDay = null;            // { tier, week, day }, or null for today
+        function showPlanDay(week, day) {
+            shownDay = { tier: getActiveProgramTier(getActiveUserProfile()), week, day };
+            const main = $('main-content');
+            renderProgramsView(main);
+            main.scrollTop = 0;
+        }
+
+        // The sets in the line under the picture: tap it and - and + appear.
+        let todaySetsOpen = false;
+        function toggleTodaySets() {
+            todaySetsOpen = !todaySetsOpen;
+            renderProgramsView($('main-content'));
+        }
+
+        function openDayExercises(week, day) {
+            const plan = multiMonthPrograms[getActiveProgramTier(getActiveUserProfile())];
+            const d = getScheduleDays(plan, week).find(x => x.day === day);
+            if (!d) return;
+            const rows = fitSession(d).exercises.map(id => exercisesDB.find(e => e.id === id)).filter(Boolean)
+                .map(ex => exerciseRowHtml(ex, `${targetText(ex.id, getRepTarget(ex.id))}${usesWeight(ex) ? `, ${getExerciseWeight(ex.id)} kg` : ''}`, listenButtonHtml(ex)));
+            openInfoSheet(d.title, `<div class="exlist">${rows.join('')}</div>`);
         }
 
         function changeScheduleWeek(delta) {
@@ -22808,6 +23002,7 @@
             if (!progData.completedDays.includes(dayKey)) progData.completedDays.push(dayKey);
             advanceScheduleAfter(progData, tierId, weekNum, dayNum);
             scheduleViewingWeek = progData.currentWeek;
+            shownDay = null;
             saveUserProfiles();
             renderProgramsView($('main-content'));
         }
@@ -22822,6 +23017,7 @@
             profile.scheduleProgress[tierId] = { currentWeek: 1, currentDay: 1, completedDays: [] };
             if (dated) profile.scheduleProgress[tierId].startDate = todayIso();
             scheduleViewingWeek = 1;
+            shownDay = null;
             saveUserProfiles();
             refreshCurrentTab();
         }
@@ -22863,7 +23059,7 @@
         }
 
 
-        // The "Refresh Programs & App" buttons use the same update steps as the header button:
+        // "Check for updates" on the Today screen uses the same update steps as the button in Profile:
         // download the newest version, wait until it is ready, then reload.
         function refreshProgramsAndApp(btn) {
             return checkForUpdates();
@@ -22918,12 +23114,9 @@
                     const isSelected = (s.id === activeId);
                     return `
                         <div class="card ${isSelected ? 'is-selected' : ''}">
-                            <div class="row-start">
-                                <span class="tile">${s.icon || '🏋️'}</span>
-                                <div class="grow">
-                                    <h4 class="h3">${esc(s.title)}</h4>
-                                    <p class="meta">${esc(s.tier)}, ${s.durationWeeks} weeks</p>
-                                </div>
+                            <div>
+                                <h4 class="h3">${esc(s.title)}</h4>
+                                <p class="meta">${esc(s.tier)}, ${s.durationWeeks} weeks</p>
                             </div>
                             <p class="meta clamp-2">${esc(s.desc)}</p>
                             <p class="meta">${esc(s.weeklySplit || '7-day plan')}</p>
@@ -22932,14 +23125,14 @@
                                 return `<p class="meta">${formatPlanDate(from, true)} to ${formatPlanDate(planDayIso(from, s.durationWeeks, 7), true)}</p>`;
                             })() : ''}
                             ${isSelected
-                                ? `<p><span class="pill pill-ok">Current schedule</span></p>`
-                                : `<button onclick="selectScheduleFromPicker('${s.id}')" class="btn btn-primary btn-block">Use this schedule</button>`}
+                                ? `<p class="label" style="font-weight:600">Your schedule now</p>`
+                                : `<button onclick="selectScheduleFromPicker('${s.id}')" class="btn btn-block" style="color:var(--accent)">Use this schedule</button>`}
                         </div>`;
                 }).join('');
         }
 
         // ==========================================
-        // VIEW: PROGRAMS
+        // VIEW: TODAY (the schedule), with the quick routines behind it
         // ==========================================
         function renderProgramsView(container) {
             const profile = getActiveUserProfile();
@@ -22950,24 +23143,13 @@
             if (scheduleViewingWeek === null) {
                 scheduleViewingWeek = progData.currentWeek || 1;
             }
-
-            let html = `
-                <div class="screen">
-                    <h1 class="h1">Programs</h1>
-                    <div class="seg">
-                        <button onclick="setProgramsTabMode('schedule')" class="${programsTabMode === 'schedule' ? 'is-active' : ''}">My schedule</button>
-                        <button onclick="setProgramsTabMode('standalone')" class="${programsTabMode === 'standalone' ? 'is-active' : ''}">Quick routines</button>
-                    </div>
-            `;
-
-            if (programsTabMode === 'schedule') {
-                html += renderDailySchedulePlanner(profile, activeTier, currentProg, progData);
-            } else {
-                html += renderStandaloneRoutinesView(profile);
-            }
-
-            html += `</div>`;
-            container.innerHTML = html;
+            container.innerHTML = programsTabMode === 'schedule'
+                ? renderDailySchedulePlanner(profile, activeTier, currentProg, progData)
+                : `<div class="screen">
+                    <button onclick="openToday()" class="back-link">${icon('left')}Today</button>
+                    <h1 class="h1" style="margin-top:0">Quick routines</h1>
+                    ${renderStandaloneRoutinesView(profile)}
+                </div>`;
         }
 
         function shortDayName(day) {
@@ -22975,133 +23157,153 @@
             return m ? m[1] : `Day ${day.day}`;
         }
 
+        // "Friday 1 January"
+        function longPlanDate(iso) {
+            const d = dateFromIso(iso);
+            return `${['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][d.getDay()]} ${d.getDate()} ${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][d.getMonth()]}`;
+        }
+
         function renderDailySchedulePlanner(profile, activeTier, currentProg, progData) {
             const totalProgramDays = currentProg.durationWeeks * 7;
-            const completedDaysCount = (progData.completedDays || []).length;
-            const percentCompleted = Math.min(100, Math.round((completedDaysCount / totalProgramDays) * 100));
+            const completed = progData.completedDays || [];
+            const percentCompleted = Math.min(100, Math.round((completed.length / totalProgramDays) * 100));
+            const isDone = (week, day) => completed.includes(`${activeTier}_w${week}_d${day}`);
 
             const curWeek = progData.currentWeek || 1;
             const curDay = progData.currentDay || 1;
             const viewingWeek = scheduleViewingWeek || curWeek;
-            const templateDays = getScheduleDays(currentProg, viewingWeek);
             const phase = getSchedulePhase(currentProg, viewingWeek);
 
-            const daysNow = getScheduleDays(currentProg, curWeek);
-            const today = daysNow.find(d => d.day === curDay) || daysNow[0];
-            const todayFit = fitSession(today);
-            const todayDone = (progData.completedDays || []).includes(`${activeTier}_w${curWeek}_d${curDay}`);
+            // The day at the top: today, unless another one was tapped.
+            const shown = shownDay && shownDay.tier === activeTier ? shownDay : { week: curWeek, day: curDay };
+            const weekDays = getScheduleDays(currentProg, shown.week);
+            const day = weekDays.find(d => d.day === shown.day) || weekDays[0];
+            const fit = fitSession(day);
+            const done = isDone(shown.week, shown.day);
+            const isCurrent = shown.week === curWeek && shown.day === curDay;
 
             // Dated plans: real dates everywhere, and the day changes with the calendar.
             const start = getPlanStart(activeTier, progData);
             const planState = start ? planPosition(activeTier, start).state : null;
-            const weekDay = `week ${curWeek}, day ${curDay}`;
-            let todayLine = `Today: ${weekDay}`;
-            if (planState === 'running') todayLine = `Today, ${formatPlanDate(todayIso())}: ${weekDay}`;
-            if (planState === 'before') todayLine = `Starts ${formatPlanDate(start)}: ${weekDay}`;
-            if (planState === 'after') todayLine = `Plan finished ${formatPlanDate(planDayIso(start, currentProg.durationWeeks, 7))}: ${weekDay}`;
+            const isToday = (week, d) => week === curWeek && d === curDay && (!start || planState === 'running');
+            let dayLine = start ? `${longPlanDate(planDayIso(start, shown.week, shown.day))}, week ${shown.week}` : `Week ${shown.week}, day ${shown.day}`;
+            if (isCurrent && planState === 'before') dayLine = `Starts ${longPlanDate(start)}`;
+            if (isCurrent && planState === 'after') dayLine = `Plan finished ${longPlanDate(planDayIso(start, currentProg.durationWeeks, 7))}`;
+
             let afterDone = '';
-            if (start && todayDone) {
-                const next = planPosition(activeTier, start, addDaysIso(todayIso(), 1));
-                const nextDay = getScheduleDays(currentProg, next.week).find(d => d.day === next.day);
-                afterDone = `<p class="meta">Done for today.${next.state === 'running' && nextDay ? ` Tomorrow: ${esc(nextDay.title)}` : ''}</p>`;
+            if (done) {
+                afterDone = '';
+                if (start && isToday(shown.week, shown.day)) {
+                    const next = planPosition(activeTier, start, addDaysIso(todayIso(), 1));
+                    const nextDay = getScheduleDays(currentProg, next.week).find(d => d.day === next.day);
+                    afterDone = `Done for today.${next.state === 'running' && nextDay ? ` Tomorrow: ${nextDay.title}` : ''}`;
+                }
             }
-            const dayLabel = (week, day) => (start ? formatPlanDate(planDayIso(start, week, day.day)) : shortDayName(day));
-            const doneButton = (label, again) => (start && todayDone ? afterDone
-                : `<button onclick="completeScheduledDay('${activeTier}', ${curWeek}, ${curDay})" class="btn ${label === 'Rest day done' ? 'btn-primary btn-lg' : 'btn-quiet'} btn-block">${todayDone ? again : label}</button>`);
 
-            let content = `
-                <!-- Today -->
-                <section class="card card-hero">
-                    <div class="stack-sm">
-                        <p class="meta">${todayLine}${todayDone ? ' (done)' : ''}</p>
-                        <h2 class="h2">${esc(today.title)}</h2>
-                        <p class="meta">${today.isRest ? 'Rest day' : `${esc(dayLengthText(today))}, ${plural(todayFit.exercises.length, today.focus === 'cardio' ? 'part' : 'exercise')}, ${today.focus === 'cardio' ? 'stay in your heart rate zone' : '5 s per rep'}`}</p>
-                    </div>
-                    ${today.isRest ? `
-                        <p>No workout today. Tendons need about 48 hours to recover after slow, heavy loading.</p>
-                        ${doneButton('Rest day done', 'Rest day done')}
-                    ` : `
-                        <ol class="exlist">
-                            ${todayFit.exercises.map(eid => {
-                                const ex = exercisesDB.find(e => e.id === eid);
-                                return `<li>${esc(ex ? ex.name : eid)}${isRide(ex) ? `, ${secondsText(ex, getRepTarget(eid))} min` : ''}</li>`;
-                            }).join('')}
-                        </ol>
-                        ${today.sets ? '' : `<div class="card-inset">${setsSettingHtml()}</div>`}
-                        ${nextStepLineHtml()}
-                        <button onclick="startScheduledWorkout('${activeTier}', ${curWeek}, ${curDay})" class="btn btn-primary btn-lg btn-block">
-                            ${icon('play')}<span>Start today's workout</span>
-                        </button>
-                        ${doneButton('Mark as done without starting', 'Go to the next day')}
-                    `}
-                </section>
+            const strip = weekDays.map(d => {
+                const name = start ? longPlanDate(planDayIso(start, shown.week, d.day)) : shortDayName(d);
+                const letter = /^Day/.test(name) ? 'Day' : name.charAt(0);
+                const number = start ? dateFromIso(planDayIso(start, shown.week, d.day)).getDate() : d.day;
+                const marks = `${isToday(shown.week, d.day) ? 'is-today' : ''} ${d.day === shown.day ? 'is-shown' : ''}`;
+                return `<button onclick="showPlanDay(${shown.week}, ${d.day})" class="${marks}" aria-label="${esc(name)}: ${esc(d.title)}${isDone(shown.week, d.day) ? ', done' : ''}"><span class="d">${letter}</span><span class="n">${number}</span>${isDone(shown.week, d.day) ? icon('check') : ''}</button>`;
+            }).join('');
 
-                <!-- This week -->
-                <div class="row section-title">
-                    <div>
-                        <h2 class="h2">Week ${viewingWeek} of ${currentProg.durationWeeks}</h2>
-                        ${phase ? `<p class="meta">Phase ${currentProg.phases.indexOf(phase) + 1} of ${currentProg.phases.length}: ${esc(phase.name)}, weeks ${phase.weeks[0]} to ${phase.weeks[1]}</p>` : ''}
-                        ${start ? `<p class="meta">${formatPlanDate(planDayIso(start, viewingWeek, 1))} to ${formatPlanDate(planDayIso(start, viewingWeek, 7), true)}</p>` : ''}
-                    </div>
-                    <div class="row-start" style="gap:8px">
-                        <button onclick="changeScheduleWeek(-1)" class="icon-btn" aria-label="Previous week" ${viewingWeek <= 1 ? 'disabled style="opacity:.3"' : ''}>${icon('left')}</button>
-                        <button onclick="changeScheduleWeek(1)" class="icon-btn" aria-label="Next week" ${viewingWeek >= currentProg.durationWeeks ? 'disabled style="opacity:.3"' : ''}>${icon('right')}</button>
-                    </div>
+            const firstEx = exercisesDB.find(e => e.id === fit.exercises[0]);
+            const minutes = day.targetMinutes ? `${fit.minutes} min` : plainText(day.duration || '');
+            const fixedSets = !!day.sets;
+            const sets = day.sets || rememberedDefaultSets;
+
+            const todayHtml = day.isRest ? `
+                <p>No workout on this day. Tendons need about 48 hours to recover after slow, heavy loading.</p>
+                <button onclick="completeScheduledDay('${activeTier}', ${shown.week}, ${shown.day})" class="btn btn-primary btn-lg btn-block">Rest day done</button>` : `
+                <div class="today-pic">${firstEx ? `<img src="${esc(firstEx.gifUrl)}" alt="First exercise: ${esc(firstEx.name)}">` : ''}</div>
+                <div class="facts">
+                    ${todaySetsOpen && !fixedSets ? `
+                        <span>Sets</span>
+                        ${stepperHtml(`${rememberedDefaultSets}`, 'adjustGlobalSets(-1)', 'adjustGlobalSets(1)', 'sets')}
+                        <button onclick="toggleTodaySets()">Done</button>` : `
+                        <span>${esc(minutes)}</span>
+                        <span>${plural(fit.exercises.length, day.focus === 'cardio' ? 'part' : 'exercise')}</span>
+                        ${fixedSets ? `<span>${plural(sets, day.focus === 'cardio' ? 'round' : 'set')}</span>` : `<button onclick="toggleTodaySets()" aria-label="${plural(sets, 'set')} per exercise. Change">${plural(sets, 'set')}${icon('updown')}</button>`}`}
                 </div>
-                <ul class="daylist">
-            `;
+                ${isCurrent ? nextStepLineHtml() : ''}
+                <div class="today-act">
+                    <button onclick="startScheduledWorkout('${activeTier}', ${shown.week}, ${shown.day})" class="btn btn-primary btn-lg btn-block">${done ? 'Start again' : 'Start'}</button>
+                    <div class="row" style="justify-content:space-evenly">
+                        <button onclick="openDayExercises(${shown.week}, ${shown.day})" class="btn btn-quiet">See the exercises</button>
+                        ${done ? '' : `<button onclick="${isCurrent ? 'completeScheduledDay' : 'toggleScheduledDayCompleted'}('${activeTier}', ${shown.week}, ${shown.day})" class="btn btn-quiet">Mark as done</button>`}
+                    </div>
+                    ${afterDone ? `<p class="meta" style="text-align:center">${esc(afterDone)}</p>` : ''}
+                </div>`;
 
-            templateDays.forEach(day => {
-                const dayKey = `${activeTier}_w${viewingWeek}_d${day.day}`;
-                const isCompleted = (progData.completedDays || []).includes(dayKey);
-                const isToday = (viewingWeek === curWeek && day.day === curDay && (!start || planState === 'running'));
-                const tag = plainText(day.tag);
+            const list = getScheduleDays(currentProg, viewingWeek).map(d => {
+                const isCompleted = isDone(viewingWeek, d.day);
+                const now = isToday(viewingWeek, d.day);
+                const when = start ? formatPlanDate(planDayIso(start, viewingWeek, d.day)) : shortDayName(d);
+                return `
+                    <li class="day ${now ? 'is-today' : ''} ${isCompleted ? 'is-done' : ''} ${d.isRest ? 'is-rest' : ''}">
+                        <button class="day-check" onclick="toggleScheduledDayCompleted('${activeTier}', ${viewingWeek}, ${d.day}, event)" aria-label="${isCompleted ? 'Mark as not done' : 'Mark as done'}"><span>${icon('check')}</span></button>
+                        <button class="day-open" onclick="showPlanDay(${viewingWeek}, ${d.day})">
+                            <span class="grow">
+                                <span class="day-when" style="display:block">${now ? 'Today' : esc(when)}${d.isRest ? '' : `, ${esc(dayLengthText(d))}`}</span>
+                                <span class="day-title" style="display:block">${esc(d.title)}</span>
+                            </span>
+                            ${icon('right')}
+                        </button>
+                    </li>`;
+            }).join('');
 
-                content += `
-                    <li class="day ${isToday ? 'is-today' : ''} ${isCompleted ? 'is-done' : ''} ${day.isRest ? 'is-rest' : ''}">
-                        <button class="day-check" onclick="toggleScheduledDayCompleted('${activeTier}', ${viewingWeek}, ${day.day}, event)" aria-label="${isCompleted ? 'Mark as not done' : 'Mark as done'}">${icon('check')}</button>
-                        <div class="grow">
-                            <p class="day-when">${esc(dayLabel(viewingWeek, day))}${isToday ? ', today' : ''}</p>
-                            <p class="day-title">${esc(day.title)}</p>
-                            <p class="meta truncate">${day.isRest ? 'Rest' : `${esc(dayLengthText(day))}, ${esc(tag)}`}</p>
+            return `
+                <div class="screen today">
+                    <div>
+                        <p class="kicker">${esc(dayLine)}${done ? ', done' : ''}</p>
+                        <h1 class="h1 ${day.title.length > 22 ? 'is-long' : ''}">${esc(day.title)}</h1>
+                    </div>
+                    <div class="week">${strip}</div>
+                    ${todayHtml}
+                </div>
+                <div class="screen">
+                    <div class="row section-title">
+                        <div>
+                            <h2 class="h2">Week ${viewingWeek} of ${currentProg.durationWeeks}</h2>
+                            ${phase ? `<p class="meta">Phase ${currentProg.phases.indexOf(phase) + 1} of ${currentProg.phases.length}: ${esc(phase.name)}</p>` : ''}
+                            ${start ? `<p class="meta">${formatPlanDate(planDayIso(start, viewingWeek, 1))} to ${formatPlanDate(planDayIso(start, viewingWeek, 7), true)}</p>` : ''}
                         </div>
-                        ${!day.isRest ? `<button onclick="startScheduledWorkout('${activeTier}', ${viewingWeek}, ${day.day})" class="btn btn-sm">Start</button>` : ''}
-                    </li>
-                `;
-            });
+                        <div class="row-start" style="gap:8px">
+                            <button onclick="changeScheduleWeek(-1)" class="icon-btn" aria-label="Previous week" ${viewingWeek <= 1 ? 'disabled' : ''}>${icon('left')}</button>
+                            <button onclick="changeScheduleWeek(1)" class="icon-btn" aria-label="Next week" ${viewingWeek >= currentProg.durationWeeks ? 'disabled' : ''}>${icon('right')}</button>
+                        </div>
+                    </div>
+                    <ul class="daylist">${list}</ul>
 
-            content += `
-                </ul>
+                    <div class="linklist" style="margin-top:36px">
+                        <button onclick="setProgramsTabMode('standalone')">Quick routines<span class="val">${workoutPrograms.length}</span>${icon('right')}</button>
+                        <button onclick="openSchedulesPickerModal()">Change schedule<span class="val">${getDistinctSchedules().length}</span>${icon('right')}</button>
+                        <button onclick="refreshProgramsAndApp(this)" class="update-btn">Check for updates</button>
+                    </div>
 
-                <!-- The schedule you are on -->
-                <h2 class="h2 section-title">Your schedule</h2>
-                <section class="card">
-                    <div class="row-start">
-                        <span class="tile">${currentProg.icon || '🏋️'}</span>
-                        <div class="grow">
+                    <h2 class="h2 section-title">Your schedule</h2>
+                    <section class="card">
+                        <div>
                             <h3 class="h3">${esc(currentProg.title)}</h3>
                             <p class="meta">${esc(currentProg.tier)}, ${currentProg.durationWeeks} weeks</p>
                         </div>
-                    </div>
-                    <div class="stack-sm">
-                        <div class="progress"><span style="width:${percentCompleted}%"></span></div>
-                        <p class="meta">${completedDaysCount} of ${totalProgramDays} days done (${percentCompleted}%)</p>
-                    </div>
-                    ${start ? `
-                    <div class="setting">
-                        <div>
-                            <p class="label">First day</p>
-                            <p class="meta">Last day: ${formatPlanDate(planDayIso(start, currentProg.durationWeeks, 7), true)}</p>
+                        <div class="stack-sm">
+                            <div class="progress"><span style="width:${percentCompleted}%"></span></div>
+                            <p class="meta">${completed.length} of ${totalProgramDays} days done (${percentCompleted}%)</p>
                         </div>
-                        <input type="date" id="plan-start-input" class="field field-date" value="${start}" onchange="setPlanStart('${activeTier}', this.value)" aria-label="First day of the plan">
-                    </div>` : ''}
-                    <button onclick="openSchedulesPickerModal()" class="btn btn-block">Change schedule (${Object.keys(multiMonthPrograms).filter(k => !["beginner","intermediate","advanced"].includes(k)).length} to choose from)</button>
-                    <button onclick="refreshProgramsAndApp(this)" class="btn btn-block update-btn">🔄 Refresh Programs &amp; App</button>
-                    <button onclick="resetProgramSchedule('${activeTier}')" class="btn btn-plain btn-sm btn-block">${start ? 'Start again from today' : 'Reset progress'}</button>
-                </section>
+                        ${start ? `
+                        <div class="setting">
+                            <div>
+                                <p class="label">First day</p>
+                                <p class="meta">Last day: ${formatPlanDate(planDayIso(start, currentProg.durationWeeks, 7), true)}</p>
+                            </div>
+                            <input type="date" id="plan-start-input" class="field field-date" value="${start}" onchange="setPlanStart('${activeTier}', this.value)" aria-label="First day of the plan">
+                        </div>` : ''}
+                        <button onclick="resetProgramSchedule('${activeTier}')" class="btn btn-plain btn-sm btn-block">${start ? 'Start again from today' : 'Reset progress'}</button>
+                    </section>
+                </div>
             `;
-
-            return content;
         }
 
         const ROUTINE_FILTERS = [
@@ -23125,36 +23327,30 @@
         }
 
         function renderStandaloneRoutinesView(profile) {
-            let content = `
+            const rows = workoutPrograms.filter(p => routineMatchesFilter(p, programFilterCategory)).map(prog => {
+                const names = prog.exercises.map(id => exercisesDB.find(e => e.id === id)).filter(Boolean);
+                return `
+                    <details class="exmore">
+                        <summary class="exrow">
+                            ${thumbHtml(names[0])}
+                            <span class="grow"><span class="h3" style="display:block">${esc(prog.title)}</span><span class="meta" style="display:block">${esc(prog.duration)}, ${plural(prog.exercises.length, 'exercise')}</span></span>
+                            <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS.right}</svg>
+                        </summary>
+                        <div class="exmore-body">
+                            <p>${esc(prog.desc)}</p>
+                            <p class="meta">${esc(prog.level)}: ${esc(names.map(e => e.name).join(', '))}</p>
+                            <button onclick="startProgram('${prog.id}')" class="btn btn-primary btn-lg btn-block">Start</button>
+                        </div>
+                    </details>`;
+            });
+
+            return `
                 ${renderAiRecommendationHeroCard()}
                 <div class="card">${setsSettingHtml()}</div>
                 <div class="chips">
-                    ${ROUTINE_FILTERS.map(f => {
-                        const count = workoutPrograms.filter(p => routineMatchesFilter(p, f.id)).length;
-                        return `<button onclick="setProgramCategory('${f.id}')" class="chip ${programFilterCategory === f.id ? 'is-active' : ''}">${f.label} (${count})</button>`;
-                    }).join('')}
+                    ${ROUTINE_FILTERS.map(f => `<button onclick="setProgramCategory('${f.id}')" class="chip ${programFilterCategory === f.id ? 'is-active' : ''}">${f.label}</button>`).join('')}
                 </div>
-                <div class="stack">
-            `;
-
-            workoutPrograms.filter(p => routineMatchesFilter(p, programFilterCategory)).forEach(prog => {
-                content += `
-                    <section class="card">
-                        <div class="routine">
-                            <span class="tile">${prog.icon || '🏋️'}</span>
-                            <div class="grow">
-                                <h3 class="h3">${esc(prog.title)}</h3>
-                                <p class="meta">${esc(prog.duration)}, ${plural(prog.exercises.length, 'exercise')}, ${esc(prog.level)}</p>
-                            </div>
-                        </div>
-                        <p class="meta clamp-2">${esc(prog.desc)}</p>
-                        <button onclick="startProgram('${prog.id}')" class="btn btn-block">${icon('play')}<span>Start routine</span></button>
-                    </section>
-                `;
-            });
-
-            content += `</div>`;
-            return content;
+                <div class="exlist" style="margin-top:4px">${rows.join('')}</div>`;
         }
 
         function renderAiRecommendationHeroCard() {
@@ -23163,14 +23359,14 @@
             const prog = rec.program;
 
             return `
-                <section class="card card-hero">
+                <section class="card">
                     <div class="stack-sm">
-                        <p class="meta">Suggested next for ${esc(profile.name)}</p>
+                        <p class="meta">Suggested for ${esc(profile.name)}</p>
                         <h2 class="h2">${esc(prog.title)}</h2>
                         <p class="meta">${esc(prog.duration)}, ${plural(prog.exercises.length, 'exercise')}</p>
                     </div>
-                    <p class="meta" style="font-size:14px">${esc(rec.rationaleDesc)}</p>
-                    <button onclick="startProgram('${prog.id}')" class="btn btn-primary btn-lg btn-block">${icon('play')}<span>Start suggested routine</span></button>
+                    <p>${esc(rec.rationaleDesc)}</p>
+                    <button onclick="startProgram('${prog.id}')" class="btn btn-primary btn-lg btn-block">Start</button>
                 </section>
             `;
         }
@@ -23432,8 +23628,8 @@
         function nextStepLineHtml() {
             const p = getActiveUserProfile();
             if (!p || !p.nextStep) return '';
-            return `<div class="row"><p class="meta grow" style="color:${p.nextStep === 'harder' ? 'var(--accent)' : 'var(--hold)'}">Next workout: a little ${p.nextStep}, from your last answer</p>
-                <button onclick="keepNextTheSame()" class="btn btn-sm">Keep the same</button></div>`;
+            return `<div class="row"><p class="meta grow">This one is a little ${p.nextStep}, from your last answer.</p>
+                <button onclick="keepNextTheSame()" class="btn btn-soft btn-sm">Keep the same</button></div>`;
         }
 
         // Repeat a session from history, whatever kind it was.
@@ -23470,25 +23666,92 @@
         updateClocks();
         setInterval(updateClocks, 1000);
 
-        function workoutHeaderHtml(ex, line) {
+        // Steps, name and one grey line. Sideways (wk-top): the place in the workout, AirPlay, information and the time.
+        function workoutHeaderHtml(ex, line, grey) {
             const total = activeWorkout.exercises.length;
             const steps = activeWorkout.exercises.map((_, i) => (
                 `<span class="${i < activeWorkout.currentExIndex ? 'is-done' : (i === activeWorkout.currentExIndex ? 'is-now' : '')}"></span>`
             )).join('');
+            const name = ex ? ex.name : activeWorkout.programTitle;
+            const infoButton = ex ? `<button onclick="openWorkoutInfo('${ex.id}')" class="icon-btn" aria-label="How to do it, and more settings">${icon('info')}</button>` : '';
 
             return `
-                <div class="row">
-                    <div class="grow">
-                        <h2 class="h2 clamp-2">${esc(ex ? ex.name : activeWorkout.programTitle)}</h2>
-                        <p class="meta">${line || `Exercise ${activeWorkout.currentExIndex + 1} of ${total}`}</p>
-                    </div>
-                    <div class="times">
-                        ${wallClockHtml()}
-                        <span><span id="active-workout-total-timer" class="num" aria-label="Time elapsed">${formatTime(activeWorkout.totalElapsedSeconds)}</span><span class="times-label meta"> workout</span></span>
-                    </div>
-                </div>
                 <div class="steps">${steps}</div>
+                <div class="wk-top">
+                    <p class="meta grow">${line || `Exercise ${activeWorkout.currentExIndex + 1} of ${total}`}</p>
+                    ${airPlayChipHtml()}
+                    ${infoButton}
+                    <div class="times">${wallClockHtml()}</div>
+                </div>
+                <div class="wk-title">
+                    <div class="grow">
+                        <h2 class="name ${name.length > 24 ? 'is-long' : ''}">${esc(name)}</h2>
+                        <p class="meta truncate">${esc(grey)}</p>
+                    </div>
+                    ${infoButton}
+                </div>
             `;
+        }
+
+        // Set, weight and reps in one row: the value, and after a tap its - and + in the same place.
+        let openQuick = null;           // { key, at }: closes by itself at the next set or exercise
+        function quickPlace() {
+            return `${activeWorkout.currentExIndex}/${activeWorkout.currentSet}/${activeWorkout.isRestMode ? 'rest' : 'set'}`;
+        }
+
+        function toggleQuick(key) {
+            openQuick = key && !(openQuick && openQuick.key === key) ? { key, at: quickPlace() } : null;
+            const row = $('quick-settings');
+            if (!row) return;
+            row.classList.toggle('has-open', !!openQuick);
+            Array.from(row.children).forEach(c => c.classList.toggle('is-open', !!openQuick && c.dataset.key === openQuick.key));
+        }
+
+        // cells: { key, label, value, less, more } or { label, text } for something that cannot be changed.
+        function quickSettingsHtml(cells) {
+            const open = openQuick && openQuick.at === quickPlace() ? openQuick.key : null;
+            if (!open) openQuick = null;
+            return `
+                <div id="quick-settings" class="qs ${open ? 'has-open' : ''}">
+                    ${cells.map(c => (c.text ? `
+                        <div class="qs-cell"><span class="qs-main is-text"><span class="lbl">${c.label}</span><span class="val">${c.text}</span></span></div>` : `
+                        <div class="qs-cell ${open === c.key ? 'is-open' : ''}" data-key="${c.key}">
+                            <button class="qs-step" onclick="${c.less}" aria-label="Less ${c.label.toLowerCase()}">${icon('minus')}</button>
+                            <button class="qs-main" onclick="toggleQuick('${c.key}')" aria-label="Change ${c.label.toLowerCase()}"><span class="lbl">${c.label}</span><span class="val num">${c.value}${icon('updown')}</span></button>
+                            <button class="qs-step" onclick="${c.more}" aria-label="More ${c.label.toLowerCase()}">${icon('plus')}</button>
+                        </div>`)).join('')}
+                    <button class="qs-done" onclick="toggleQuick(null)">Done</button>
+                </div>`;
+        }
+
+        // What the exercise uses, when it is not a dumbbell.
+        function loadText(ex) {
+            return ex.equipment === 'Pull-up Bar' ? 'Pull-up bar' : (isRide(ex) ? 'Bike' : 'Bodyweight');
+        }
+
+        // Everything that is not needed during a set: how to do it, tempo, voice control, skip, end.
+        function openWorkoutInfo(exId) {
+            const ex = exercisesDB.find(e => e.id === exId);
+            if (!ex || !hasActiveWorkout()) return;
+            const now = exId === activeWorkout.exercises[activeWorkout.currentExIndex] && !activeWorkout.isRestMode;
+            const style = exerciseStyle(ex);
+            let pace = '';
+            if (isRide(ex)) pace = `<div class="setting"><p class="label">Pedal at about</p><span class="num">${ex.rpm} rpm</span></div>`;
+            else if (style === 'hold') pace = `<div class="setting"><p class="label">Sides</p><span>${ex.bilateral ? 'Switch halfway' : (ex.oneSide ? 'Swap each set' : 'Both together')}</span></div>`;
+            else if (now) pace = `<div class="setting"><p class="label">${style === 'flow' ? 'Pace' : (style === 'breath' ? 'Breath' : 'Rep tempo')}</p>${stepperHtml(`<span id="active-rep-speed-display">${activeWorkout.repSpeedSeconds.toFixed(1)}<small> s</small></span>`, 'adjustRepCadence(-1.0)', 'adjustRepCadence(1.0)', 'seconds per rep')}</div>`;
+            openInfoSheet(ex.name, `
+                <div class="stack">
+                    <p>${esc(ex.desc || '')}</p>
+                    <p class="meta">${esc([ex.primaryMuscles, ex.equipment].filter(Boolean).join('. '))}</p>
+                    <div class="row-start">${listenButtonHtml(ex)}${now ? `<button onclick="closeInfoSheet(); skipExercise()" class="btn btn-soft">${icon('skip')}<span>Skip exercise</span></button>` : ''}</div>
+                    <div style="margin-top:20px">
+                        ${pace}
+                        ${isVoiceControlSupported() ? `<div class="setting"><div><p class="label">Voice control</p><p class="meta">Say "pause", "12 reps" or "skip"</p></div>
+                            <button onclick="closeInfoSheet(); toggleVoiceRecognition()" class="btn btn-sm">${voiceRecognitionActive ? 'Stop' : 'Turn on'}</button></div>` : ''}
+                        <div class="setting"><p class="label">Time so far</p><span id="active-workout-total-timer" class="num">${formatTime(activeWorkout.totalElapsedSeconds)}</span></div>
+                    </div>
+                    <button onclick="closeInfoSheet(); confirmStopWorkout()" class="btn btn-danger-quiet btn-block">End workout</button>
+                </div>`);
         }
 
         function airPlayChipHtml() {
@@ -23501,8 +23764,8 @@
                 container.innerHTML = `
                     <div class="empty">
                         <h2 class="h2">No workout running</h2>
-                        <p class="meta">Start today's workout from Programs, or pick any exercise in the Library.</p>
-                        <button onclick="switchTab('programs')" class="btn btn-primary btn-lg">Go to Programs</button>
+                        <p class="meta">Start today's workout, or pick any exercise in the Library.</p>
+                        <button onclick="openToday()" class="btn btn-primary btn-lg">Go to Today</button>
                     </div>
                 `;
                 return;
@@ -23516,90 +23779,53 @@
             }
 
             const isHold = isHoldExercise(exData);
-            const style = exerciseStyle(exData);
+            const ready = activeWorkout.isGetReady;
 
             container.innerHTML = `
                 <div class="screen workout">
-                    ${workoutHeaderHtml(exData)}
+                    <div class="fold">
+                        ${workoutHeaderHtml(exData, '', exData.primaryMuscles || '')}
 
-                    <div class="stage">
-                        <img id="stage-img" src="${esc(exData.gifUrl || 'animations/goblet_squat.gif')}" alt="${esc(exData.name)} demonstration" onerror="onAnimationError(this)">
-                        ${stageBarHtml()}
-                        ${activeWorkout.isPaused ? `
-                            <div class="stage-overlay">
-                                <p class="h1">Paused</p>
-                                <p class="meta">Timer and tempo are stopped</p>
+                        <div class="stage">
+                            <div class="stage-pic">
+                                <img id="stage-img" src="${esc(exData.gifUrl || 'animations/goblet_squat.gif')}" alt="${esc(exData.name)} demonstration" onerror="onAnimationError(this)">
+                                ${activeWorkout.isPaused ? '<div class="stage-overlay"><p class="h1">Paused</p></div>' : ''}
                             </div>
-                        ` : ''}
-                        <div class="stage-chips">${airPlayChipHtml()}</div>
-                    </div>
+                            ${stageBarHtml()}
+                        </div>
 
-                    <div class="card live-row">
-                        ${activeWorkout.isGetReady ? `
-                        <span id="getready-display" class="num live-num">${Math.max(0, activeWorkout.getReadyRemaining || 0)}</span>
-                        <div class="grow">
-                            <p class="live-of">Get ready</p>
-                            <p class="meta">${setLineText(exData)}</p>
+                        <div class="live-row">
+                            <div>
+                                ${ready ? `
+                                <span id="getready-display" class="num live-num">${Math.max(0, activeWorkout.getReadyRemaining || 0)}</span>
+                                <p class="live-of">Get ready</p>` : `
+                                <span id="active-current-rep-display" class="num live-num">${isHold ? secondsText(exData, Math.max(0, activeWorkout.targetReps - activeWorkout.currentRep)) : repsShown()}</span>
+                                <p class="live-of"><span id="active-reps-of">${isHold ? leftText(exData) : `of ${activeWorkout.targetReps} reps`}</span><span id="active-set-line" class="live-side">${setLineText(exData)}</span></p>`}
+                            </div>
+                            ${heartRateChipHtml()}
                         </div>
-                        ` : `
-                        <span id="active-current-rep-display" class="num live-num">${isHold ? secondsText(exData, Math.max(0, activeWorkout.targetReps - activeWorkout.currentRep)) : repsShown()}</span>
-                        <div class="grow">
-                            <p class="live-of" id="active-reps-of">${isHold ? leftText(exData) : `of ${activeWorkout.targetReps} reps`}</p>
-                            <p class="meta" id="active-set-line">${setLineText(exData)}</p>
-                        </div>
-                        `}
-                        ${heartRateChipHtml()}
-                    </div>
 
-                    <div class="row">
-                        <p class="meta grow">${esc(exData.primaryMuscles || '')}</p>
-                        <button onclick="speakExerciseInstructions('${exData.id}')" class="icon-btn" aria-label="Hear how to do this exercise">${icon('sound')}</button>
-                    </div>
-
-                    <div class="hud-grid">
-                        <div class="hud-cell">
-                            <p class="meta">${targetLabel(exData)}</p>
-                            ${stepperHtml(`<span id="active-reps-display">${targetHtml(exData, activeWorkout.targetReps)}</span>`, 'adjustRepTarget(-1)', 'adjustRepTarget(1)', targetLabel(exData).toLowerCase())}
-                        </div>
-                        <div class="hud-cell">
-                            <p class="meta">Set</p>
-                            ${stepperHtml(`${activeWorkout.currentSet}<small> of ${activeWorkout.sets}</small>`, 'adjustActiveWorkoutSets(-1)', 'adjustActiveWorkoutSets(1)', 'sets')}
-                        </div>
-                        <div class="hud-cell">
-                            <p class="meta">${usesWeight(exData) ? 'Weight' : 'Load'}</p>
-                            ${!usesWeight(exData)
-                                ? `<p class="hud-text">${exData.equipment === 'Pull-up Bar' ? 'Pull-up bar' : (isRide(exData) ? 'Peloton bike' : 'Bodyweight')}</p>`
-                                : stepperHtml(`<span id="active-weight-display">${activeWorkout.weight}<small> kg</small></span>`, 'adjustWeight(-2)', 'adjustWeight(2)', 'weight')}
-                        </div>
-                        <div class="hud-cell">
-                            ${isRide(exData)
-                                ? `<p class="meta">Pedal at about</p><p class="hud-text">${exData.rpm} rpm</p>`
-                                : isHold
-                                ? `<p class="meta">Sides</p><p class="hud-text">${exData.bilateral ? 'Switch halfway' : (exData.oneSide ? 'Swap each set' : 'Both together')}</p>`
-                                : `<p class="meta">${style === 'flow' ? 'Pace' : (style === 'breath' ? 'Breath' : 'Rep tempo')}</p>
-                            ${stepperHtml(`<span id="active-rep-speed-display">${activeWorkout.repSpeedSeconds.toFixed(1)}<small> s</small></span>`, 'adjustRepCadence(-1.0)', 'adjustRepCadence(1.0)', 'seconds per rep')}`}
-                        </div>
-                    </div>
-
-                    <p class="meta" style="font-size:14px">${esc(exData.desc || '')}</p>
-
-                    <div class="row">
-                        <button onclick="skipExercise()" class="btn btn-plain">${icon('skip')}<span>Skip exercise</span></button>
-                        <button onclick="confirmStopWorkout()" class="btn btn-danger-quiet">End workout</button>
+                        ${quickSettingsHtml([
+                            { key: 'set', label: 'Set', value: `${activeWorkout.currentSet} of ${activeWorkout.sets}`, less: 'adjustActiveWorkoutSets(-1)', more: 'adjustActiveWorkoutSets(1)' },
+                            usesWeight(exData)
+                                ? { key: 'weight', label: 'Weight', value: `<span id="active-weight-display">${activeWorkout.weight}<small> kg</small></span>`, less: 'adjustWeight(-2)', more: 'adjustWeight(2)' }
+                                : { label: 'With', text: loadText(exData) },
+                            { key: 'reps', label: targetLabel(exData), value: `<span id="active-reps-display">${targetHtml(exData, activeWorkout.targetReps)}</span>`, less: 'adjustRepTarget(-1)', more: 'adjustRepTarget(1)' }
+                        ])}
                     </div>
 
                     <div class="hud-sticky hud-actions">
                         ${activeWorkout.isPaused
-                            ? `<button onclick="resumeActiveWorkout()" class="btn btn-go btn-lg">${icon('play')}<span>Resume</span></button>`
-                            : `<button onclick="pauseActiveWorkout()" class="btn btn-hold btn-lg">${icon('pause')}<span>Pause</span></button>`}
-                        ${activeWorkout.isGetReady
-                            ? `<button onclick="endGetReady()" class="btn btn-primary btn-lg">${icon('play')}<span>Start now</span></button>`
-                            : `<button onclick="completeSetAndTriggerBreak()" class="btn btn-primary btn-lg">${icon('check')}<span>Finish set</span></button>`}
+                            ? `<button onclick="resumeActiveWorkout()" class="btn btn-lg">Resume</button>`
+                            : `<button onclick="pauseActiveWorkout()" class="btn btn-lg">Pause</button>`}
+                        ${ready
+                            ? `<button onclick="endGetReady()" class="btn btn-primary btn-lg">Start now</button>`
+                            : `<button onclick="completeSetAndTriggerBreak()" class="btn btn-primary btn-lg">Finish set</button>`}
                     </div>
                 </div>
             `;
             StageAnim.attach(exData);
-            if (activeWorkout.isGetReady) updateDemo();
+            if (ready) updateDemo();
             else updateCadenceUI();
         }
 
@@ -23613,66 +23839,44 @@
             const nextExData = nextExId ? (exercisesDB.find(e => e.id === nextExId) || currentExData) : null;
 
             const target = nextExData ? repControlTarget() : null;
-            const nextLine = sameExercise ? `Same again, exercise ${activeWorkout.currentExIndex + 1} of ${activeWorkout.exercises.length}`
-                : `Up next, exercise ${activeWorkout.currentExIndex + 2} of ${activeWorkout.exercises.length}`;
+            const total = activeWorkout.exercises.length;
+            const nextLine = sameExercise ? `Exercise ${activeWorkout.currentExIndex + 1} of ${total}` : `Exercise ${activeWorkout.currentExIndex + 2} of ${total}`;
+            const greyLine = nextExData ? `${sameExercise ? 'Same again' : 'Up next'}, set ${nextSetNum} of ${activeWorkout.sets}` : 'That was the last set';
 
             container.innerHTML = `
-                <div class="screen workout${nextExData ? '' : ' no-stage'}">
-                    ${workoutHeaderHtml(nextExData, nextLine)}
+                <div class="screen workout">
+                    <div class="fold">
+                        ${workoutHeaderHtml(nextExData, nextLine, greyLine)}
 
-                    ${nextExData ? `
-                    <div class="stage">
-                        <img id="stage-img" src="${esc(nextExData.gifUrl || '')}" alt="${esc(nextExData.name)} demonstration" onerror="onAnimationError(this)">
-                        ${stageBarHtml()}
-                        <div class="stage-chips">${airPlayChipHtml()}</div>
-                    </div>` : ''}
-
-                    <div class="card live-row">
-                        <div class="live-rest">
-                            <p id="rest-countdown-display" class="num">${restClockText()}</p>
-                            <p class="meta" id="rest-title">${restTitle()}</p>
+                        <div class="stage">
+                            ${nextExData ? `
+                            <div class="stage-pic"><img id="stage-img" src="${esc(nextExData.gifUrl || '')}" alt="${esc(nextExData.name)} demonstration" onerror="onAnimationError(this)"></div>
+                            ${stageBarHtml()}` : ''}
                         </div>
-                        <div class="rest-adjust">
-                            <button onclick="adjustBreakTime(-5)" class="btn" aria-label="5 seconds less rest">−5</button>
-                            <button onclick="adjustBreakTime(5)" class="btn" aria-label="5 seconds more rest">+5</button>
-                        </div>
-                        ${heartRateChipHtml()}
-                    </div>
 
-                    ${nextExData ? `
-                    <div class="card">
-                        <div class="row">
-                            <div class="grow">
-                                <p class="h3">Set ${nextSetNum} of ${activeWorkout.sets}, <span id="next-reps-text">${targetText(target.exId, target.reps)}</span>${usesWeight(nextExData) ? `, <span id="next-weight-text">${getExerciseWeight(nextExData.id)} kg</span>` : ''}</p>
+                        <div class="live-row">
+                            <div>
+                                <span id="rest-countdown-display" class="num live-num is-clock">${restClockText()}</span>
+                                <p class="live-of" id="rest-title">${restTitle()}</p>
                             </div>
-                            <button onclick="speakExerciseInstructions('${nextExData.id}')" class="icon-btn" aria-label="Hear how to do the next exercise">${icon('sound')}</button>
+                            ${heartRateChipHtml()}
                         </div>
-                        ${nextExData.desc ? `<p style="font-size:14px;line-height:1.45">${esc(nextExData.desc)}</p>` : ''}
-                        ${nextExData.equipment ? `<p class="meta">${esc(nextExData.equipment)}</p>` : ''}
-                        <div class="setting">
-                            <p class="label">${targetLabel(nextExData)}</p>
-                            ${stepperHtml(`<span id="next-reps-display">${targetHtml(nextExData, target.reps)}</span>`, 'adjustRepTarget(-1)', 'adjustRepTarget(1)', targetLabel(nextExData).toLowerCase())}
-                        </div>
-                        ${usesWeight(nextExData) ? `
-                        <div class="setting">
-                            <p class="label">Weight</p>
-                            ${stepperHtml(`<span id="next-weight-display">${getExerciseWeight(nextExData.id)}<small> kg</small></span>`, 'adjustWeight(-2)', 'adjustWeight(2)', 'weight')}
-                        </div>` : ''}
-                    </div>
-                    ` : `
-                    <div class="card"><p class="h3">That was the last set</p></div>
-                    `}
-                    <p class="meta" style="text-align:center">Rest length is remembered: <span id="rest-default-display">${rememberedDefaultRest} s</span></p>
 
-                    <div class="row">
+                        ${quickSettingsHtml([
+                            { key: 'rest', label: 'Rest', value: `<span id="rest-default-display">${rememberedDefaultRest} s</span>`, less: 'adjustBreakTime(-5)', more: 'adjustBreakTime(5)' }
+                        ].concat(nextExData ? [
+                            usesWeight(nextExData)
+                                ? { key: 'weight', label: 'Weight', value: `<span id="next-weight-display">${getExerciseWeight(nextExData.id)}<small> kg</small></span>`, less: 'adjustWeight(-2)', more: 'adjustWeight(2)' }
+                                : { label: 'With', text: loadText(nextExData) },
+                            { key: 'reps', label: targetLabel(nextExData), value: `<span id="next-reps-display">${targetHtml(nextExData, target.reps)}</span>`, less: 'adjustRepTarget(-1)', more: 'adjustRepTarget(1)' }
+                        ] : []))}
+                    </div>
+
+                    <div class="hud-sticky hud-actions">
                         ${activeWorkout.isPaused
-                            ? `<button onclick="resumeActiveWorkout()" class="btn btn-plain">${icon('play')}<span>Resume</span></button>`
-                            : `<button onclick="pauseActiveWorkout()" class="btn btn-plain">${icon('pause')}<span>Pause</span></button>`}
-                        <button onclick="confirmStopWorkout()" class="btn btn-danger-quiet">End workout</button>
-                    </div>
-
-                    <div class="hud-sticky">
-                        <button onclick="skipRestBreak()" class="btn btn-go btn-lg btn-block">${icon('skip')}<span>${nextExData ? 'Skip rest' : 'Finish workout'}</span></button>
+                            ? `<button onclick="resumeActiveWorkout()" class="btn btn-lg">Resume</button>`
+                            : `<button onclick="pauseActiveWorkout()" class="btn btn-lg">Pause</button>`}
+                        <button onclick="skipRestBreak()" class="btn btn-primary btn-lg">${nextExData ? 'Skip rest' : 'Finish workout'}</button>
                     </div>
                 </div>
             `;
@@ -23740,6 +23944,14 @@
             });
         }
 
+        let libraryOpenId = null;       // the exercise that is folded open
+        function onLibraryToggle(el, id) {
+            if (el.open) {
+                libraryOpenId = id;
+                document.querySelectorAll('#library-results details[open]').forEach(d => { if (d !== el) d.open = false; });
+            } else if (libraryOpenId === id) libraryOpenId = null;
+        }
+
         function libraryResultsHtml() {
             const filtered = getFilteredLibrary();
             const displayed = filtered.slice(0, libraryDisplayLimit);
@@ -23752,33 +23964,20 @@
                     </div>`;
             }
 
-            let html = `<p class="meta">${plural(filtered.length, 'exercise')}</p><div class="stack" style="margin-top:10px">`;
+            const rows = displayed.map(ex => exerciseRowHtml(ex, ex.primaryMuscles || '', `
+                <p class="meta">${esc(ex.equipment || '')}</p>
+                <div class="card">${setsSettingHtml()}</div>
+                <div class="hud-actions">
+                    ${listenButtonHtml(ex)}
+                    <button onclick="startSingleExerciseWorkout('${ex.id}')" class="btn btn-primary">Start, ${plural(rememberedDefaultSets, 'set')} × ${isRide(ex) ? secondsText(ex, getRepTarget(ex.id)) + ' min' : (isHoldExercise(ex) ? getRepTarget(ex.id) + ' s' : getRepTarget(ex.id))}</button>
+                </div>`, { open: ex.id === libraryOpenId, onToggle: `onLibraryToggle(this, '${ex.id}')` }));
 
-            displayed.forEach(ex => {
-                html += `
-                    <section class="card ex">
-                        <img class="ex-thumb" src="${esc(ex.gifUrl || 'animations/goblet_squat.gif')}" alt="" loading="lazy">
-                        <div class="stack-sm" style="margin-top:0">
-                            <h3 class="h3">${esc(ex.name)}</h3>
-                            <p class="meta">${esc(ex.primaryMuscles || '')}</p>
-                            <p class="meta">${esc(ex.equipment || '')}</p>
-                        </div>
-                        <p class="ex-desc" style="margin-top:0">${esc(ex.desc || '')}</p>
-                        <div class="ex-foot" style="margin-top:0">
-                            <button onclick="speakExerciseInstructions('${ex.id}')" class="btn btn-sm btn-plain" aria-label="Hear instructions">${icon('sound')}<span>Listen</span></button>
-                            <button onclick="startSingleExerciseWorkout('${ex.id}')" class="btn btn-sm btn-primary">${icon('play')}<span>Start (${plural(rememberedDefaultSets, 'set')} × ${isRide(ex) ? secondsText(ex, getRepTarget(ex.id)) + ' min' : (isHoldExercise(ex) ? getRepTarget(ex.id) + ' s' : getRepTarget(ex.id))})</span></button>
-                        </div>
-                    </section>
-                `;
-            });
-
-            html += `</div>`;
-
+            let html = `<div class="exlist">${rows.join('')}</div>`;
             if (libraryDisplayLimit < filtered.length) {
                 html += `
                     <div class="stack" style="margin-top:16px">
-                        <button onclick="loadMoreLibraryExercises()" class="btn btn-block">Show 20 more (${filtered.length - displayed.length} left)</button>
-                        <button onclick="showAllLibraryExercises()" class="btn btn-plain btn-sm btn-block">Show all ${filtered.length}</button>
+                        <button onclick="loadMoreLibraryExercises()" class="btn btn-soft btn-block">Show 20 more</button>
+                        <button onclick="showAllLibraryExercises()" class="btn btn-plain btn-block">Show all ${filtered.length}</button>
                     </div>
                 `;
             }
@@ -23786,32 +23985,19 @@
         }
 
         function renderLibraryView(container) {
-            let html = `
+            container.innerHTML = `
                 <div class="screen">
-                    <div>
-                        <h1 class="h1">Library</h1>
-                        <p class="meta">${exercisesDB.length} exercises: dumbbells, kettlebell, pull-up bar, Peloton, bodyweight</p>
-                    </div>
-
+                    <h1 class="h1">Library</h1>
                     <div class="search">
                         ${icon('search')}
-                        <input type="search" placeholder="Search by name or muscle" value="${esc(librarySearchQuery)}" oninput="onLibrarySearch(this.value)" autocomplete="off" autocapitalize="off" aria-label="Search exercises">
+                        <input type="search" placeholder="Search ${exercisesDB.length} exercises" value="${esc(librarySearchQuery)}" oninput="onLibrarySearch(this.value)" autocomplete="off" autocapitalize="off" aria-label="Search exercises by name or muscle">
                     </div>
-
-                    <div class="chips">
-            `;
-
-            LIBRARY_CATEGORIES.forEach(cat => {
-                html += `<button onclick="setLibraryCategory('${cat.id}')" class="chip ${libraryFilterCategory === cat.id ? 'is-active' : ''}">${cat.label}</button>`;
-            });
-
-            html += `
+                    <div class="chips" id="library-filters" style="margin-top:6px">
+                        ${LIBRARY_CATEGORIES.map(cat => `<button onclick="setLibraryCategory('${cat.id}')" class="chip ${libraryFilterCategory === cat.id ? 'is-active' : ''}">${cat.label}</button>`).join('')}
                     </div>
-                    <div class="card">${setsSettingHtml()}</div>
-                    <div id="library-results">${libraryResultsHtml()}</div>
+                    <div id="library-results" style="margin-top:2px">${libraryResultsHtml()}</div>
                 </div>
             `;
-            container.innerHTML = html;
         }
 
         // Update only the results, so the search box keeps focus while typing.
@@ -23833,7 +24019,12 @@
         function setLibraryCategory(cat) {
             libraryFilterCategory = cat;
             libraryDisplayLimit = 20;
+            libraryOpenId = null;
+            const before = $('library-filters');
+            const at = before ? before.scrollLeft : 0;
             renderLibraryView($('main-content'));
+            const now = $('library-filters');
+            if (now) now.scrollLeft = at;       // the filters stay where they were
         }
 
         function onLibrarySearch(val) {
@@ -23859,28 +24050,28 @@
                         <button onclick="setTimerMode('stopwatch')" id="mode-stop-btn" class="${!isRest ? 'is-active' : ''}">Stopwatch</button>
                     </div>
 
-                    <div id="timer-mode-content" class="card">
+                    <div id="timer-mode-content">
                         <div id="rest-container" class="stack ${isRest ? '' : 'hidden'}">
-                            <div class="big-time" style="color:var(--accent)" id="standalone-rest-display">${formatTime(standaloneTimer.seconds)}</div>
-                            <div class="seg" style="background:var(--ink)">
+                            <div class="big-time" id="standalone-rest-display">${formatTime(standaloneTimer.seconds)}</div>
+                            <div class="seg">
                                 ${[30, 45, 60, 90].map(s => `<button onclick="setStandaloneRestPreset(${s})" class="${standaloneTimer.initialSeconds === s ? 'is-active' : ''}">${s} s</button>`).join('')}
                             </div>
-                            <div class="hud-actions" style="grid-template-columns:1.6fr 1fr">
+                            <div class="hud-actions" style="grid-template-columns:2fr 1fr;margin-top:20px">
                                 <button onclick="toggleStandaloneRestTimer()" id="standalone-rest-btn" class="btn btn-primary btn-lg">${restLabel}</button>
-                                <button onclick="resetStandaloneRestTimer()" class="btn btn-lg">Reset</button>
+                                <button onclick="resetStandaloneRestTimer()" class="btn btn-soft btn-lg">Reset</button>
                             </div>
                         </div>
 
                         <div id="stopwatch-container" class="stack ${!isRest ? '' : 'hidden'}" style="margin-top:0">
-                            <div class="big-time" style="color:var(--lift)" id="stopwatch-display">${formatStopwatchTime(stopwatchState.seconds)}</div>
-                            <div class="hud-actions" style="grid-template-columns:1.6fr 1fr">
-                                <button onclick="toggleStopwatch()" id="stop-start-btn" class="btn btn-go btn-lg">${swLabel}</button>
-                                <button onclick="resetStopwatch()" class="btn btn-lg">Reset</button>
+                            <div class="big-time" id="stopwatch-display">${formatStopwatchTime(stopwatchState.seconds)}</div>
+                            <div class="hud-actions" style="grid-template-columns:2fr 1fr;margin-top:20px">
+                                <button onclick="toggleStopwatch()" id="stop-start-btn" class="btn btn-primary btn-lg">${swLabel}</button>
+                                <button onclick="resetStopwatch()" class="btn btn-soft btn-lg">Reset</button>
                             </div>
                         </div>
                     </div>
 
-                    <div class="card">
+                    <div class="card" style="margin-top:32px">
                         <div class="setting">
                             <div>
                                 <p class="label">Rest between sets</p>
@@ -24026,8 +24217,10 @@
         // ==========================================
         // END WORKOUT & CONFIRMATION
         // ==========================================
+        let runningBeforeStop = false;
         function confirmStopWorkout() {
             if (!hasActiveWorkout()) return;
+            runningBeforeStop = !activeWorkout.isPaused;
             pauseActiveWorkout();
             const profile = getActiveUserProfile();
             const info = $('stop-workout-info');
@@ -24036,6 +24229,18 @@
             }
             const modal = $('stop-workout-modal');
             if (modal) modal.classList.remove('hidden');
+        }
+
+        // "Keep going" goes on where it was; it stays paused only if it was paused before.
+        function keepGoing() {
+            closeStopConfirmModal();
+            if (runningBeforeStop && hasActiveWorkout() && activeWorkout.isPaused) resumeActiveWorkout();
+        }
+
+        // The workout waits, paused. "Return to workout" above the tabs brings it back.
+        function leaveWorkout() {
+            closeStopConfirmModal();
+            openToday();
         }
 
         function closeStopConfirmModal() {
@@ -25025,7 +25230,7 @@
                     <div class="setting">
                         <div>
                             <p class="label">Coach voice</p>
-                            <p class="meta">Says each move on every rep (lower, hold, raise), counts reps, and talks you through rests</p>
+                            <p class="meta">Says each move, counts reps and talks you through rests</p>
                         </div>
                         <button onclick="toggleAudioCoach(); refreshCurrentTab();" class="btn btn-sm ${voiceCoachEnabled ? 'btn-primary' : ''}">${voiceCoachEnabled ? 'On' : 'Off'}</button>
                     </div>
@@ -25042,7 +25247,7 @@
                         <div>
                             <p class="label">Voice control</p>
                             <p class="meta">${supported
-                                ? (voiceRecognitionActive ? 'Listening now. Stops by itself when you leave the app.' : 'Say "pause", "resume", "12 reps", "more reps", "fewer reps", "3 sets", "faster", "slower" or "skip". Only listens while the app is open.')
+                                ? (voiceRecognitionActive ? 'Listening now. Stops by itself when you leave the app.' : 'Say "pause", "resume", "12 reps", "more reps", "3 sets", "faster", "slower" or "skip". Only listens while the app is open.')
                                 : voiceUnavailableText()}</p>
                         </div>
                         ${supported ? `<button onclick="toggleVoiceRecognition()" class="btn btn-sm ${voiceRecognitionActive ? 'btn-danger' : ''}">${voiceRecognitionActive ? 'Stop' : 'Turn on'}</button>` : ''}
@@ -25051,7 +25256,7 @@
                 <button onclick="Coach.unlock(); Coach.say(['welcome', 'form_squat_1', 'enc_7'], P_TIMING)" class="btn btn-plain btn-sm btn-block">${icon('sound')}<span>Play a sample</span></button>
                 <details class="help">
                     <summary>Coach silent or distorted? Sound details</summary>
-                    <p class="meta" style="margin:8px 0;font-size:14px">Tap <b style="color:var(--text)">Sound on</b> at the top twice (off, then on). That restarts the sound and plays it another way. If that does not help, take a screenshot of this list.</p>
+                    <p class="meta" style="margin:8px 0;font-size:14px">Tap the <b style="color:var(--text)">speaker</b> at the top twice (off, then on). That restarts the sound and plays it another way. If that does not help, take a screenshot of this list.</p>
                     <p class="meta" style="font-size:12px;line-height:1.5">${SoundLog.lines().map(esc).join('<br>') || 'Nothing yet.'}</p>
                 </details>`;
         }
@@ -25181,7 +25386,7 @@
             const el = $('update-status-text');
             if (el) el.textContent = msg;
             const pill = $('coach-subtitle-text');
-            if (pill && msg) pill.textContent = msg;
+            if (pill && msg) { pill.textContent = msg; showCaption(6000); }
         }
 
         let reloadingApp = false;
@@ -25308,7 +25513,6 @@
             const profile = getActiveUserProfile();
             const heightM = (profile.heightCm || 175) / 100;
             const bmi = (profile.weightKg || 75) / (heightM * heightM);
-            const rec = generateNextWorkoutSuggestion(profile);
             const history = profile.history || [];
 
             let bmiCategory = 'Healthy range';
@@ -25329,14 +25533,23 @@
                 <div class="screen">
                     <div class="row">
                         <div class="row-start grow">
-                            <span class="tile">${esc(profile.avatar || '👤')}</span>
                             <div class="grow">
                                 <h1 class="h1 truncate">${esc(profile.name)}</h1>
                                 <p class="meta">${plural(history.length, 'workout')} logged</p>
                             </div>
                         </div>
-                        <button onclick="openProfileSwitcherModal()" class="btn btn-sm">Switch</button>
+                        <button onclick="openProfileSwitcherModal()" class="btn btn-soft btn-sm">Switch</button>
                     </div>
+
+                    <section class="card">
+                        <div class="setting">
+                            <p class="label">Appearance</p>
+                            <div class="seg" style="width:180px">
+                                <button onclick="setTheme('light')" class="${appTheme === 'light' ? 'is-active' : ''}" aria-pressed="${appTheme === 'light'}">Light</button>
+                                <button onclick="setTheme('dark')" class="${appTheme === 'dark' ? 'is-active' : ''}" aria-pressed="${appTheme === 'dark'}">Dark</button>
+                            </div>
+                        </div>
+                    </section>
 
                     <!-- Body -->
                     <section class="card">
@@ -25356,10 +25569,10 @@
                                     <p><span class="num" style="font-size:18px">${bmi.toFixed(1)}</span> <span class="meta">${bmiCategory}</span></p>
                                 </div>
                                 <div class="bmi-bar" style="margin-top:10px">
-                                    <span style="width:17.5%;background:var(--accent)"></span>
-                                    <span style="width:32.5%;background:var(--lift)"></span>
-                                    <span style="width:25%;background:var(--hold)"></span>
-                                    <span style="width:25%;background:var(--danger)"></span>
+                                    <span style="width:17.5%"></span>
+                                    <span style="width:32.5%"></span>
+                                    <span style="width:25%"></span>
+                                    <span style="width:25%"></span>
                                     <i class="bmi-marker" style="left:${bmiMarker.toFixed(1)}%"></i>
                                 </div>
                             </div>
@@ -25399,36 +25612,20 @@
 
                     <section class="card" id="hr-card">${heartRateCardInner()}</section>
 
-                    <section class="card stack-sm" id="update-card">${updateCardInner()}</section>
-                    <section class="card" id="offline-card">${offlineCardInner()}</section>
+
 
                     <!-- Schedule -->
                     <section class="card">
                         <h2 class="h3">Schedule</h2>
-                        <div class="row-start">
-                            <span class="tile">${sched.icon || '🏋️'}</span>
-                            <div class="grow">
-                                <p style="font-weight:700">${esc(sched.title)}</p>
-                                <p class="meta">Week ${progData.currentWeek || 1} of ${sched.durationWeeks}, day ${progData.currentDay || 1}${sched.startDate ? ` (${formatPlanDate(todayIso())})` : ''}</p>
-                            </div>
+                        <div>
+                            <p class="label">${esc(sched.title)}</p>
+                            <p class="meta">Week ${progData.currentWeek || 1} of ${sched.durationWeeks}, day ${progData.currentDay || 1}</p>
                         </div>
                         <div class="stack-sm">
                             <div class="progress"><span style="width:${pct}%"></span></div>
                             <p class="meta">${doneDays} of ${totalDays} days done (${pct}%)</p>
                         </div>
-                        <button onclick="setProgramsTabMode('schedule'); switchTab('programs');" class="btn btn-primary btn-block">Open today's workout</button>
-                        <button onclick="openSchedulesPickerModal()" class="btn btn-block">Change schedule (${Object.keys(multiMonthPrograms).filter(k => !["beginner","intermediate","advanced"].includes(k)).length} to choose from)</button>
-                    <button onclick="refreshProgramsAndApp(this)" class="btn btn-block update-btn">🔄 Refresh Programs &amp; App</button>
-                    </section>
-
-                    <!-- Suggested next -->
-                    <section class="card">
-                        <div class="stack-sm">
-                            <p class="meta">Suggested quick routine</p>
-                            <h2 class="h3">${esc(rec.program.title)}</h2>
-                        </div>
-                        <p class="meta" style="font-size:14px">${esc(rec.rationaleDesc)}</p>
-                        <button onclick="startProgram('${rec.program.id}')" class="btn btn-block">${icon('play')}<span>Start (${esc(rec.program.duration)})</span></button>
+                        <button onclick="openSchedulesPickerModal()" class="btn btn-plain btn-block">Change schedule</button>
                     </section>
 
                     <!-- History -->
@@ -25446,10 +25643,10 @@
                     html += `
                         <div class="history-item">
                             <div class="grow">
-                                <p style="font-weight:700" class="clamp-2">${esc(session.programTitle)}</p>
+                                <p class="label clamp-2">${esc(session.programTitle)}</p>
                                 <p class="meta">${esc(session.dateStr)}, ${[esc(session.durationFormatted), sessionWeightText(session)].filter(Boolean).join(', ')}${hr}</p>
                                 ${session.effort ? `<p class="meta">Felt ${session.effort} of 10, ${FEEL_WORDS[session.effort].toLowerCase()}</p>` : ''}
-                                <p class="meta" style="color:${isCompleted ? 'var(--lift)' : 'var(--hold)'}">${isCompleted ? 'Completed' : `Ended early at exercise ${(session.completedIndex || 0) + 1} of ${session.totalExercises || '?'}`}</p>
+                                ${isCompleted ? '' : `<p class="meta">Ended early at exercise ${(session.completedIndex || 0) + 1} of ${session.totalExercises || '?'}</p>`}
                             </div>
                             <button onclick="repeatSession('${esc(session.programId)}')" class="btn btn-sm">Repeat</button>
                         </div>
@@ -25458,7 +25655,10 @@
                 html += `</div>`;
             }
 
-            html += `</section></div>`;
+            html += `</section>
+                    <section class="card stack-sm" id="update-card">${updateCardInner()}</section>
+                    <section class="card" id="offline-card">${offlineCardInner()}</section>
+                </div>`;
             container.innerHTML = html;
         }
 
@@ -25492,7 +25692,6 @@
                 html += `
                     <div class="card row ${isActive ? 'is-selected' : ''}" style="padding:12px">
                         <button onclick="setActiveUserProfile('${p.id}'); closeProfileSwitcherModal();" class="row-start grow" style="text-align:left">
-                            <span class="tile">${esc(p.avatar || '👤')}</span>
                             <span class="grow">
                                 <span class="h3" style="display:block">${esc(p.name)}${isActive ? ' (current)' : ''}</span>
                                 <span class="meta">${p.weightKg} kg, ${p.heightCm} cm, ${plural((p.history || []).length, 'workout')}</span>
