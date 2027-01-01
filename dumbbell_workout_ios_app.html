@@ -713,6 +713,10 @@
                     <li><span class="n">3</span><div>Turn the iPhone on its side (Portrait Orientation Lock off in Control Center): the workout fills the TV, with the picture large and your heart rate beside it.</div></li>
                     <li><span class="n">4</span><div><b>Mac:</b> open Control Center in the menu bar, click <b>Screen Mirroring</b> and pick your Apple TV.</div></li>
                 </ol>
+                <div class="row" style="justify-content:space-between;gap:12px">
+                    <div><b>TV sound</b><p class="meta">Turn this on if the coach sounds distorted on the TV.</p></div>
+                    <button id="tv-sound-btn" onclick="toggleTvSound()" class="btn btn-sm" aria-pressed="false">Off</button>
+                </div>
                 <button onclick="closeAirPlayGuideModal()" class="btn btn-primary btn-lg btn-block">Done</button>
             </div>
         </div>
@@ -2206,7 +2210,7 @@
         "difficulty": "All Levels",
         "repPacing": 5.0,
         "desc": "Step backward with control on mat, dropping rear knee to 90 degrees, drive upward through front heel.",
-        "gifUrl": "animations/reverse_lunge.gif",
+        "gifUrl": "animations/reverse_lunge_db.gif",
         "moves": [
             "lower",
             "drive"
@@ -2222,7 +2226,7 @@
         "difficulty": "All Levels",
         "repPacing": 5.0,
         "desc": "Lie on mat, dumbbell on hip crease. Drive heels through floor into full hip extension with 2s lockout.",
-        "gifUrl": "animations/glute_bridge.gif",
+        "gifUrl": "animations/glute_bridge_db.gif",
         "moves": [
             "raise",
             "lower"
@@ -2561,7 +2565,7 @@
         "difficulty": "All Levels",
         "repPacing": 5.0,
         "desc": "Hold dumbbells at your sides. Step back and lower your back knee towards the floor, then drive through the front heel to stand.",
-        "gifUrl": "animations/reverse_lunge.gif",
+        "gifUrl": "animations/reverse_lunge_db.gif",
         "moves": [
             "lower",
             "drive"
@@ -2724,7 +2728,7 @@
         "difficulty": "All Levels",
         "repPacing": 5.0,
         "desc": "Lie on the mat with a dumbbell on one hip and that foot planted. Drive up through the heel, pause at the top, and lower over 3 seconds.",
-        "gifUrl": "animations/glute_bridge.gif",
+        "gifUrl": "animations/glute_bridge_db.gif",
         "moves": [
             "raise",
             "lower"
@@ -3264,7 +3268,7 @@
         "difficulty": "Intermediate",
         "repPacing": 5.0,
         "desc": "Lie supine on mat, place dumbbell across hips. Extend one leg straight in air, drive through working heel to full 2s glute lockout.",
-        "gifUrl": "animations/glute_bridge.gif",
+        "gifUrl": "animations/glute_bridge_db.gif",
         "moves": [
             "raise",
             "lower"
@@ -3280,7 +3284,7 @@
         "difficulty": "Intermediate",
         "repPacing": 5.0,
         "desc": "Step working trail leg diagonally behind lead leg. Lower hips until front thigh is parallel to mat, loading outer hip and glute medius.",
-        "gifUrl": "animations/reverse_lunge.gif",
+        "gifUrl": "animations/reverse_lunge_db.gif",
         "moves": [
             "lower",
             "drive"
@@ -3312,7 +3316,7 @@
         "difficulty": "Beginner",
         "repPacing": 5.0,
         "desc": "Lie on mat with soles of feet pressed together and knees flared wide. Rest dumbbell across lower pelvis. Bridge hips into peak glute contraction.",
-        "gifUrl": "animations/glute_bridge.gif",
+        "gifUrl": "animations/glute_bridge_db.gif",
         "moves": [
             "raise",
             "lower"
@@ -8263,7 +8267,7 @@
         "difficulty": "Intermediate",
         "repPacing": 5.0,
         "desc": "Supine on mat in deadbug position. Hold dumbbell pressed overhead while extending opposite arm and leg straight to hover 5cm off mat.",
-        "gifUrl": "animations/dead_bug.gif",
+        "gifUrl": "animations/dead_bug_db.gif",
         "moves": [
             "extend",
             "return"
@@ -9338,7 +9342,7 @@
         "difficulty": "Intermediate",
         "repPacing": 5.0,
         "desc": "Hold a light dumbbell in each hand over your chest. Lower one arm overhead and the opposite leg towards the floor, then return and switch.",
-        "gifUrl": "animations/dead_bug.gif",
+        "gifUrl": "animations/dead_bug_db.gif",
         "moves": [
             "lower",
             "return"
@@ -9635,7 +9639,7 @@
         "difficulty": "Intermediate",
         "repPacing": 5.0,
         "desc": "Sit with your upper back against the bench and a dumbbell on your hips. Drive your hips up until your body is flat, squeeze, then lower slowly.",
-        "gifUrl": "animations/glute_bridge.gif",
+        "gifUrl": "animations/glute_bridge_db.gif",
         "moves": [
             "raise",
             "lower"
@@ -9839,7 +9843,7 @@
         "difficulty": "Intermediate",
         "repPacing": 5.0,
         "desc": "Step back into a lunge, hold the bottom for two seconds, then drive back up. Alternate legs.",
-        "gifUrl": "animations/reverse_lunge.gif",
+        "gifUrl": "animations/reverse_lunge_db.gif",
         "moves": [
             "lower",
             "drive"
@@ -10951,7 +10955,7 @@
         "desc": "Hold dumbbells at your shoulders. Step back into a lunge, stand up and press overhead. Alternate legs.",
         "style": "flow",
         "defaultReps": 12,
-        "gifUrl": "animations/reverse_lunge.gif",
+        "gifUrl": "animations/reverse_lunge_db.gif",
         "tips": "lunge"
     },
     {
@@ -19867,9 +19871,15 @@
         // Waits for an answer from the audio engine, but never longer than ms: iPhone sometimes does not answer at all.
         const soundLimit = (promise, ms) => Promise.race([Promise.resolve(promise).catch(() => {}), soundWait(ms)]);
 
+        // "TV sound" (AirPlay screen): the voice was distorted over AirPlay, also after a restart of the phone (Jan 1, 2027).
+        // The audio engine is made for the phone's own speaker; the ordinary media player buffers more and follows the TV.
+        const STORAGE_KEY_TV_SOUND = 'dumbbell_tv_sound';
+        let tvSound = false;
+        try { tvSound = localStorage.getItem(STORAGE_KEY_TV_SOUND) === '1'; } catch (e) {}
+
         const Coach = {
             ctx: null,
-            player: 'web',          // 'web': audio engine. 'element': backup, plays through an <audio> element
+            player: tvSound ? 'element' : 'web',   // 'web': audio engine. 'element': plays through an <audio> element (TV sound, backup)
             el: null,
             stale: true,            // iPhone: the engine must be stopped and started once before it can be trusted
             refreshing: null,
@@ -19932,11 +19942,12 @@
                 this.applySession(refresh);
                 if (this.ctx && (this.dead || this.ctx.state === 'closed')) this.dropContext();
                 if (!this.ctx) {
-                    try { this.ctx = new AC(); } catch (e) { this.ctx = null; SoundLog.add('no audio engine'); return; }
-                    const ctx = this.ctx;
-                    try { ctx.onstatechange = () => { if (ctx === this.ctx) { SoundLog.add(`engine ${ctx.state}`); this.verify(250); } }; } catch (e) {}
+                    const made = this.newEngine(AC);
+                    if (!made) { SoundLog.add('no audio engine'); return; }
+                    this.adopt(made);
                 }
                 if (refresh || this.player === 'element') this.wakeElement();
+                if (this.player === 'element') { this.stale = false; this.rest(); this.verify(350); return; }
                 if (refresh) this.refresh();
                 else this.resume();
                 // Play one silent sample: completes the unlock on older iOS.
@@ -19952,11 +19963,83 @@
                 this.verify(350);
             },
 
+            // "playback" asks for a larger sound buffer: with the small one the voice crackles while the phone is busy
+            // drawing. Clips are kept at the rate of the engine: another rate means decoding them again, or they sound dull.
+            newEngine(AC) {
+                let ctx = null;
+                try { ctx = new AC({ latencyHint: 'playback' }); } catch (e) { try { ctx = new AC(); } catch (e2) { return null; } }
+                return ctx;
+            },
+
+            // With the ordinary player the engine only decodes clips; standing still it cannot disturb the sound on the TV.
+            rest() {
+                const ctx = this.ctx;
+                if (ctx && ctx.state === 'running' && typeof ctx.suspend === 'function') soundLimit(ctx.suspend(), 500);
+            },
+
+            adopt(ctx) {
+                if (this.rate && ctx.sampleRate && ctx.sampleRate !== this.rate) { this.buffers = {}; this.pending = {}; }
+                this.rate = ctx.sampleRate || this.rate;
+                this.pace = null;
+                this.ctx = ctx;
+                SoundLog.add(`new engine, ${this.rate || '?'} Hz`);
+                try { ctx.onstatechange = () => { if (ctx === this.ctx) { this.pace = null; SoundLog.add(`engine ${ctx.state}`); if (this.player === 'element') this.rest(); this.verify(250); } }; } catch (e) {}
+            },
+
+            // AirPlay, a headset or a speaker can use another audio rate than the phone itself. The engine keeps the rate it
+            // started with, so after such a change it is replaced. The new one must run first: iPhone may refuse to start
+            // it without a tap, and then the old one stays until the next tap (dead).
+            followRoute(force) {
+                const ctx = this.ctx, AC = typeof window !== 'undefined' && (window.AudioContext || window.webkitAudioContext);
+                if (!AC || !ctx || ctx.state !== 'running' || this.player !== 'web' || this.refreshing || this.moving || !isIOSDevice()) return null;
+                if (!force && this.routeAt && Date.now() - this.routeAt < 60000) return null;
+                this.routeAt = Date.now();
+                const next = this.newEngine(AC);
+                const drop = (c) => { try { const q = c.close && c.close(); if (q && q.catch) q.catch(() => {}); } catch (e) {} };
+                if (!next) return null;
+                if (!next.sampleRate || next.sampleRate === ctx.sampleRate) { drop(next); return null; }
+                SoundLog.add(`phone plays at ${next.sampleRate} Hz now, was ${ctx.sampleRate}`);
+                this.moving = true;
+                let asked;
+                try { asked = next.resume(); } catch (e) { asked = null; }
+                return soundLimit(asked, 800).then(() => {
+                    this.moving = false;
+                    if (ctx !== this.ctx || next.state !== 'running') { drop(next); if (ctx === this.ctx) this.dead = true; return; }
+                    this.stop();
+                    ctx.onstatechange = null;
+                    this.adopt(next);
+                    drop(ctx);
+                });
+            },
+
+            // Distorted, slow or robot-like sound: the phone changed its audio rate (Bluetooth, a call, another app) and
+            // the engine still works at the old one. It gives no error, but its clock then runs too slow or too fast
+            // compared with real time. Called each time the coach speaks; true when it was repaired.
+            checkPace() {
+                const ctx = this.ctx;
+                if (!ctx || ctx.state !== 'running' || this.refreshing || this.player !== 'web') { this.pace = null; return false; }
+                const now = nowMs() / 1000, was = this.pace;
+                if (!was || was.ctx !== ctx || now - was.real > 60) { this.pace = { ctx, real: now, clock: ctx.currentTime }; return false; }
+                const real = now - was.real;
+                if (real < 8) return false;
+                const ratio = (ctx.currentTime - was.clock) / real;
+                this.pace = { ctx, real: now, clock: ctx.currentTime };
+                if (ratio > 0.94 && ratio < 1.06) { this.badPace = 0; return false; }
+                this.badPace = (this.badPace || 0) + 1;
+                SoundLog.add(`sound runs at ${Math.round(ratio * 100)}%`);
+                // First stop and start it (that needs no tap), then a new engine, then the other player.
+                if (this.badPace === 1) this.refresh();
+                else if (this.badPace === 2) { this.dropContext(); this.buffers = {}; this.unlock(); }
+                else { this.badPace = 0; this.switchPlayer(); }
+                return true;
+            },
+
             // Stop and start the engine. resume() is asked for first, inside the tap.
             refresh() {
                 if (this.refreshing) return this.refreshing;
                 const ctx = this.ctx;
                 this.stale = false;
+                this.pace = null;
                 const job = this.resume().then(() => {
                     if (ctx !== this.ctx || ctx.state !== 'running' || typeof ctx.suspend !== 'function') return null;
                     return soundLimit(ctx.suspend(), 500).then(() => soundLimit(ctx.resume(), 1200));
@@ -19968,14 +20051,15 @@
                 return job;
             },
 
+            // (At 48000 Hz, the phone's own rate: a lower one can pull the whole phone down to it, and distort the voice.)
             // A moment of silence through an <audio> element, inside a tap: it wakes the iPhone's audio session,
             // and allows this element to play the coach later (the backup player).
             wakeElement() {
                 if (typeof Audio !== 'function') return;
-                if (!this.el) { this.el = new Audio(); this.el.setAttribute && this.el.setAttribute('playsinline', ''); }
+                if (!this.el) { this.el = new Audio(); if (this.el.setAttribute) { this.el.setAttribute('playsinline', ''); this.el.setAttribute('x-webkit-airplay', 'deny'); } this.el.disableRemotePlayback = true; }   // part of the mirrored screen, never a stream of its own
                 if (this.playing && this.player === 'element') return;
                 try {
-                    this.el.src = URL.createObjectURL(wavBlob([new Float32Array(2400)], 24000));
+                    this.el.src = URL.createObjectURL(wavBlob([new Float32Array(4800)], 48000));
                     const p = this.el.play();
                     if (p && p.then) p.then(() => { this.elOk = true; }, (e) => { if (e && e.name === 'AbortError') return; this.elOk = false; SoundLog.add(`element refused: ${e && e.name}`); });
                 } catch (e) { this.elOk = false; }
@@ -19986,6 +20070,15 @@
                 this.dropContext();
                 this.player = this.player === 'web' ? 'element' : 'web';
                 SoundLog.add(`switched to ${this.player}`);
+                this.unlock();
+            },
+
+            setTvSound(on) {
+                tvSound = !!on;
+                try { localStorage.setItem(STORAGE_KEY_TV_SOUND, tvSound ? '1' : '0'); } catch (e) {}
+                this.dropContext();
+                this.player = tvSound ? 'element' : 'web';
+                SoundLog.add(tvSound ? 'TV sound on' : 'TV sound off');
                 this.unlock();
             },
 
@@ -20035,6 +20128,7 @@
                 if (!this.ctx) return;
                 const ios = isIOSDevice();
                 this.applySession(ios);
+                if (this.player === 'element') { this.rest(); this.verify(350); return; }
                 (ios ? this.refresh() : this.resume()).then(() => this.verify(350));
             },
 
@@ -20085,7 +20179,7 @@
                         const p = ctx.decodeAudioData(data, resolve, () => resolve(null));
                         if (p && typeof p.catch === 'function') p.catch(() => resolve(null));
                     }) : null))
-                    .then(buf => { if (buf) this.buffers[id] = buf; return buf; })
+                    .then(buf => { if (buf && ctx.sampleRate === this.rate) this.buffers[id] = buf; return buf; })
                     .catch(() => null);
                 // A download or decode that never answers must not block this clip for good: give up and allow another try.
                 const mine = Promise.race([work, new Promise(r => setTimeout(() => r(null), 8000))]).then(buf => {
@@ -20135,11 +20229,18 @@
                 // Incrementing seq cancels any in-flight async loads/resumes so stale audio never echoes.
                 this.seq++;
                 if (this.activeSources && this.activeSources.length) {
+                    // Fade out in 20 ms: a hard cut in the middle of a word is heard as a click.
+                    const out = this.out, at = this.ctx && this.ctx.currentTime;
+                    let fading = false;
+                    if (out && this.ctx && this.ctx.state === 'running') {
+                        try { out.gain.setValueAtTime(1, at); out.gain.linearRampToValueAtTime(0, at + 0.02); fading = true; } catch (e) {}
+                    }
                     this.activeSources.forEach(s => {
-                        try { s.stop(0); } catch (e) {}
-                        try { s.disconnect(); } catch (e) {}
+                        try { s.stop(fading ? at + 0.025 : 0); } catch (e) {}
+                        if (!fading) { try { s.disconnect(); } catch (e) {} }
                     });
                     this.activeSources = [];
+                    this.out = null;
                 }
                 if (this.playing) {
                     clearTimeout(this.playing.timer);
@@ -20156,14 +20257,18 @@
 
             _scheduleBuffers(buffers, priority, token) {
                 if (token !== this.seq || !this.ctx || this.ctx.state !== 'running') return;
-                let t = this.ctx.currentTime + 0.01;
+                let t = this.ctx.currentTime + 0.03;                  // after the fade of what was cut off
                 const sources = [];
+                let out = null;
+                try { out = this.ctx.createGain(); out.connect(this.ctx.destination); } catch (e) { out = null; }
+                this.out = out;
                 buffers.forEach(buf => {
                     const src = this.ctx.createBufferSource();
                     src.buffer = buf;
-                    src.connect(this.ctx.destination);
+                    src.connect(out || this.ctx.destination);
                     src.onended = () => {
                         try { src.disconnect(); } catch (e) {}
+                        if (out && src === sources[sources.length - 1]) { try { out.disconnect(); } catch (e) {} }
                         const idx = this.activeSources.indexOf(src);
                         if (idx >= 0) this.activeSources.splice(idx, 1);
                     };
@@ -20246,6 +20351,7 @@
                     if (priority === P_FILLER) return;   // never cut a sentence off for small talk
                 }
                 this.stop();
+                if (!this.checkPace()) this.followRoute();
 
                 const token = this.seq;
                 const allClips = list.every(it => typeof it === 'string' && this.has(it));
@@ -20716,6 +20822,7 @@
             db_snatch: { first: 'lift' },
             db_swing: { first: 'lift' },
             dead_bug: { first: 'lower', sides: true },
+            dead_bug_db: { first: 'lower', sides: true },
             dead_hang: { still: true },
             decline_push_up: { first: 'lower' },
             donkey_kick: { first: 'lift' },
@@ -20728,6 +20835,7 @@
             frog_rock: { first: 'lift' },
             getup: { first: 'lift' },
             glute_bridge: { first: 'lift' },
+            glute_bridge_db: { first: 'lift' },
             goblet_squat: { first: 'lower' },
             halo: { first: 'lift' },
             hammer: { first: 'lift' },
@@ -20773,6 +20881,7 @@
             rdl: { first: 'lift' },
             reverse_crunch: { first: 'lift' },
             reverse_lunge: { first: 'lower' },
+            reverse_lunge_db: { first: 'lower' },
             russian_twist: { first: 'lower' },
             scap_pull: { first: 'lift' },
             scaption_raise: { first: 'lift' },
@@ -23888,7 +23997,23 @@
             showAirPlayGuideModal();
         }
 
+        function updateTvSoundButton() {
+            const b = $('tv-sound-btn');
+            if (!b) return;
+            b.textContent = tvSound ? 'On' : 'Off';
+            b.className = `btn btn-sm ${tvSound ? 'btn-primary' : ''}`;
+            b.setAttribute('aria-pressed', tvSound ? 'true' : 'false');
+        }
+
+        // Says a few words straight away, so the difference can be heard on the TV.
+        function toggleTvSound() {
+            Coach.setTvSound(!tvSound);
+            updateTvSoundButton();
+            setTimeout(() => Coach.say(['welcome', 'enc_7'], P_TIMING), 700);
+        }
+
         function showAirPlayGuideModal() {
+            updateTvSoundButton();
             const modal = $('airplay-guide-modal');
             if (modal) modal.classList.remove('hidden');
         }
@@ -24925,7 +25050,7 @@
                 </div>
                 <button onclick="Coach.unlock(); Coach.say(['welcome', 'form_squat_1', 'enc_7'], P_TIMING)" class="btn btn-plain btn-sm btn-block">${icon('sound')}<span>Play a sample</span></button>
                 <details class="help">
-                    <summary>Coach silent? Sound details</summary>
+                    <summary>Coach silent or distorted? Sound details</summary>
                     <p class="meta" style="margin:8px 0;font-size:14px">Tap <b style="color:var(--text)">Sound on</b> at the top twice (off, then on). That restarts the sound and plays it another way. If that does not help, take a screenshot of this list.</p>
                     <p class="meta" style="font-size:12px;line-height:1.5">${SoundLog.lines().map(esc).join('<br>') || 'Nothing yet.'}</p>
                 </details>`;

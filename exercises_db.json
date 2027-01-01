@@ -1436,7 +1436,7 @@
     "difficulty": "All Levels",
     "repPacing": 5.0,
     "desc": "Step backward with control on mat, dropping rear knee to 90 degrees, drive upward through front heel.",
-    "gifUrl": "animations/reverse_lunge.gif",
+    "gifUrl": "animations/reverse_lunge_db.gif",
     "moves": [
       "lower",
       "drive"
@@ -1452,7 +1452,7 @@
     "difficulty": "All Levels",
     "repPacing": 5.0,
     "desc": "Lie on mat, dumbbell on hip crease. Drive heels through floor into full hip extension with 2s lockout.",
-    "gifUrl": "animations/glute_bridge.gif",
+    "gifUrl": "animations/glute_bridge_db.gif",
     "moves": [
       "raise",
       "lower"
@@ -1791,7 +1791,7 @@
     "difficulty": "All Levels",
     "repPacing": 5.0,
     "desc": "Hold dumbbells at your sides. Step back and lower your back knee towards the floor, then drive through the front heel to stand.",
-    "gifUrl": "animations/reverse_lunge.gif",
+    "gifUrl": "animations/reverse_lunge_db.gif",
     "moves": [
       "lower",
       "drive"
@@ -1954,7 +1954,7 @@
     "difficulty": "All Levels",
     "repPacing": 5.0,
     "desc": "Lie on the mat with a dumbbell on one hip and that foot planted. Drive up through the heel, pause at the top, and lower over 3 seconds.",
-    "gifUrl": "animations/glute_bridge.gif",
+    "gifUrl": "animations/glute_bridge_db.gif",
     "moves": [
       "raise",
       "lower"
@@ -2494,7 +2494,7 @@
     "difficulty": "Intermediate",
     "repPacing": 5.0,
     "desc": "Lie supine on mat, place dumbbell across hips. Extend one leg straight in air, drive through working heel to full 2s glute lockout.",
-    "gifUrl": "animations/glute_bridge.gif",
+    "gifUrl": "animations/glute_bridge_db.gif",
     "moves": [
       "raise",
       "lower"
@@ -2510,7 +2510,7 @@
     "difficulty": "Intermediate",
     "repPacing": 5.0,
     "desc": "Step working trail leg diagonally behind lead leg. Lower hips until front thigh is parallel to mat, loading outer hip and glute medius.",
-    "gifUrl": "animations/reverse_lunge.gif",
+    "gifUrl": "animations/reverse_lunge_db.gif",
     "moves": [
       "lower",
       "drive"
@@ -2542,7 +2542,7 @@
     "difficulty": "Beginner",
     "repPacing": 5.0,
     "desc": "Lie on mat with soles of feet pressed together and knees flared wide. Rest dumbbell across lower pelvis. Bridge hips into peak glute contraction.",
-    "gifUrl": "animations/glute_bridge.gif",
+    "gifUrl": "animations/glute_bridge_db.gif",
     "moves": [
       "raise",
       "lower"
@@ -7493,7 +7493,7 @@
     "difficulty": "Intermediate",
     "repPacing": 5.0,
     "desc": "Supine on mat in deadbug position. Hold dumbbell pressed overhead while extending opposite arm and leg straight to hover 5cm off mat.",
-    "gifUrl": "animations/dead_bug.gif",
+    "gifUrl": "animations/dead_bug_db.gif",
     "moves": [
       "extend",
       "return"
@@ -8568,7 +8568,7 @@
     "difficulty": "Intermediate",
     "repPacing": 5.0,
     "desc": "Hold a light dumbbell in each hand over your chest. Lower one arm overhead and the opposite leg towards the floor, then return and switch.",
-    "gifUrl": "animations/dead_bug.gif",
+    "gifUrl": "animations/dead_bug_db.gif",
     "moves": [
       "lower",
       "return"
@@ -8865,7 +8865,7 @@
     "difficulty": "Intermediate",
     "repPacing": 5.0,
     "desc": "Sit with your upper back against the bench and a dumbbell on your hips. Drive your hips up until your body is flat, squeeze, then lower slowly.",
-    "gifUrl": "animations/glute_bridge.gif",
+    "gifUrl": "animations/glute_bridge_db.gif",
     "moves": [
       "raise",
       "lower"
@@ -9069,7 +9069,7 @@
     "difficulty": "Intermediate",
     "repPacing": 5.0,
     "desc": "Step back into a lunge, hold the bottom for two seconds, then drive back up. Alternate legs.",
-    "gifUrl": "animations/reverse_lunge.gif",
+    "gifUrl": "animations/reverse_lunge_db.gif",
     "moves": [
       "lower",
       "drive"
@@ -10181,7 +10181,7 @@
     "desc": "Hold dumbbells at your shoulders. Step back into a lunge, stand up and press overhead. Alternate legs.",
     "style": "flow",
     "defaultReps": 12,
-    "gifUrl": "animations/reverse_lunge.gif",
+    "gifUrl": "animations/reverse_lunge_db.gif",
     "tips": "lunge"
   },
   {
